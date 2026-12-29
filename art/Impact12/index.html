@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rushyard • Impact frames</title>
+<style>
+@font-face{font-family:Anton;src:url(anton.woff2)}*{box-sizing:border-box}
+body{background:#070c10;color:#f4f9fc;margin:0;font:15px system-ui,sans-serif}
+main{max-width:1800px;margin:auto;padding:0 4vw 50px}
+header,nav,section,footer,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:22px 0;border-bottom:1px solid #2a363c}
+b{font:italic 24px Anton,Impact,sans-serif;letter-spacing:.05em}
+small,figcaption,footer{font:600 12px monospace;letter-spacing:.1em;text-transform:uppercase;color:#a3b6c2}
+section{margin:26px 0 22px;flex-wrap:wrap}
+h1{font:normal clamp(32px,4vw,68px)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+em{color:#58d7ff;font-style:normal}
+button,a{color:inherit;cursor:pointer}button{background:#10191e;border:1px solid #344149;padding:11px 15px;font:bold 14px system-ui;border-radius:3px}
+button:hover,a:hover{color:#80e6ff}button:focus-visible,a:focus-visible{outline:2px solid #70d8ff}
+#pair{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+figure{margin:0}img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0a1925}
+figcaption{padding:12px 0;letter-spacing:.07em}figure:last-child em{color:#ff6e53}
+#strip{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 10px;margin:24px 0}
+#strip button{padding:0;text-align:left;border:none;background:none;font:600 13px system-ui;align-self:start;color:#a4b4bd}
+#strip img{margin-bottom:8px;opacity:.74}
+#strip button:is([aria-current=true],:hover) img{opacity:1;outline:2px solid #5adcff}#strip button[aria-current=true]{color:white}
+#pair.single{grid-template-columns:1fr;max-width:1180px;margin:auto}
+footer{border-top:1px solid #2a363c;border-bottom:0;flex-wrap:wrap}
+@media(max-width:950px){#strip{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:680px){header{padding:14px 0}#pair{grid-template-columns:1fr;gap:4px}#strip{grid-template-columns:repeat(3,1fr)}figcaption,small{font-size:10px}nav{width:100%}section{margin:16px 0}button{padding:8px 12px}}
+</style>
+<main>
+<header><b>RUSHYARD</b><small>Impact replay &nbsp; / &nbsp; 12 shots</small></header>
+<section><h1 aria-live="polite"></h1><nav><button id="prev" aria-label="Previous injury">←</button><button id="mode">Show impact only</button><button id="next" aria-label="Next injury">→</button></nav></section>
+<div id="pair">
+<figure><img alt=""><figcaption><em>First frame</em><a target="_blank">Open PNG ↗</a></figcaption></figure>
+<figure><img alt=""><figcaption><em>Last frame</em><a target="_blank">Open PNG ↗</a></figcaption></figure>
+</div>
+<div id="strip"></div>
+<footer><span>← → &nbsp; Change shot &nbsp; / &nbsp; Space &nbsp; Change view</span><a href="prompts.json">Image prompts ↗</a></footer>
+</main>
+<script>
+const shots=[["01-skull","Skull fracture"],["02-brain","Concussion"],["03-neck","Broken neck vertebrae"],["04-spine","Spinal fracture"],["05-shoulder","Shoulder dislocation"],["06-ribs","Broken ribs"],["07-clavicle","Broken collarbone"],["08-forearm","Double forearm fracture"],["09-hand","Broken fingers"],["10-pelvis","Shattered pelvis"],["11-knee","ACL tear and kneecap fracture"],["12-tibia","Shattered tibia"]];
+const $=s=>document.querySelector(s), cards=$('#strip'), frames=[...document.querySelectorAll('figure')];
+let n=0,view=0;
+for(const [i,[id,name]] of shots.entries()){
+ const button=document.createElement('button');
+ button.innerHTML='<img alt="" src="'+id+'/last.png">'+name;
+ button.onclick=()=>select(i);cards.append(button);
+}
+function select(index){
+ n=(index+shots.length)%shots.length;
+ const [id,name]=shots[n];
+ $('h1').innerHTML='<em>'+id.slice(0,2)+'</em> &nbsp;'+name;
+ frames.forEach((f,i)=>{
+ const url=id+(i?'/last.png':'/first.png');
+ f.querySelector('img').src=url; f.querySelector('img').alt=name+(i?' at impact':' before impact'); f.querySelector('a').href=url;
+ });
+ [...cards.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===n)));
+ history.replaceState(null,'','#'+id);
+}
+function toggle(){
+ view=(view+1)%3;
+ $('#pair').classList.toggle('single',!!view);
+ frames.forEach((f,i)=>f.hidden=view===i+1);
+ $('#mode').textContent=['Show impact only','Show first only','Show both'][view]
+}
+$('#mode').onclick=toggle; $('#prev').onclick=()=>select(n-1); $('#next').onclick=()=>select(n+1);
+document.onkeydown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')select(n+1);if(e.key==='ArrowLeft')select(n-1);
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
+};
+select(Math.max(0,shots.findIndex(s=>s[0]===location.hash.slice(1))));
+</script>
+</html>

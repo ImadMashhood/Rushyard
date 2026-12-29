@@ -1,0 +1,19 @@
+{
+  "simulation_steps": 286,
+  "release_last_held_tick": 55,
+  "first_possession_tick": 75,
+  "grip_max_cm": 8.0,
+  "throwing_hand_max_cm": 5.0,
+  "first_flight_gap_cm": 69.004,
+  "reception_farthest_hand_cm": 9.982,
+  "last_approach_wrist_cm": -2.718,
+  "middle_band_wrist_cm": -2.005,
+  "absolute_middle_band_difference_cm": 0.713,
+  "checks": {
+    "grip_max_under_11cm": true,
+    "windup_max_under_9cm": true,
+    "released_over_15cm": true,
+    "possession_max_under_13cm": true
+  },
+  "scope": "Single standard right pass. Palm proxies to ball center, not full mesh contact. Wrist band is a calibration diagnostic, not independent accuracy."
+}

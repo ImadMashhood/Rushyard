@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field tests • Rushyard Motion Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Anton;src:url(../Unreal/Rushyard/Content/Data/Anton.ttf)}
+@font-face{font-family:Barlow;src:url(../Unreal/Rushyard/Content/Data/Barlow.ttf)}
+*{box-sizing:border-box}
+body{--lime:#bcfb39;--ice:#55dfff;--dim:#a0b7c9;--edge:#2a404f;--card:#11212e;
+background:#08111a;color:#f3f8fc;font:17px/1.32 Barlow,sans-serif;margin:0 auto;max-width:1680px;padding:20px clamp(13px,3vw,55px)}
+header,.line,nav,footer,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--edge);padding-bottom:14px}nav{gap:19px}
+a{color:var(--lime);text-underline-offset:4px}a:hover{color:white}
+b,h1,h2{font:normal 27px/1.18 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+b{color:var(--lime)}h1{font-size:clamp(32px,3vw,47px);margin:18px 0 14px}h2{font-size:clamp(24px,2.5vw,37px);margin:10px 0}
+.micro,output,small,time{font:600 12px/1.3 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,2.24fr) minmax(322px,1fr);gap:clamp(16px,2vw,34px)}
+.deck,aside{background:var(--card);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+video{width:100%;display:block;background:black;aspect-ratio:16/9;cursor:pointer}
+.screen{position:relative}
+#badge{pointer-events:none;position:absolute;left:2.4%;top:11.5%;display:flex;align-items:center;gap:8px;letter-spacing:.03em;
+color:#fff;background:#06111def;padding:5px 9px;border-left:3px solid var(--lime);font-size:clamp(10px,1vw,15px)}
+#badge time{font-size:.85em;color:var(--lime)}
+#error{padding:16px;background:#522226}
+.controls{padding:8px 12px 12px}
+button{font:600 16px Barlow,sans-serif;cursor:pointer;border:1px solid #385265;border-radius:4px;padding:9px 13px;color:white;background:#192f3e}
+button:hover{background:#294354;border-color:#7895a8}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#233a27}
+#play{color:#101c0d;background:var(--lime);min-width:78px}#play:hover{background:#d1ff83}
+#clock{color:white}
+.track{position:relative;height:30px;padding:0 12px}
+input[type=range]{margin:0;display:block;width:100%;height:30px;accent-color:var(--lime);cursor:pointer}
+#marks{position:absolute;inset:0 20px;pointer-events:none}
+.mark{position:absolute;width:2px;height:6px;top:0;background:var(--ice)}
+aside{padding:clamp(15px,1.6vw,28px);display:flex;flex-direction:column}
+aside .pair{display:flex;align-items:center;gap:7px}
+.pair button{font:bold 18px/1 Barlow,sans-serif;padding:3px 7px}
+#ground{margin-top:auto;padding-top:22px}
+.band{display:grid;grid-template-columns:42px 1fr;gap:9px;align-items:center;margin-top:7px}
+.band span{height:12px;display:flex;position:relative;background:#07121b;border-radius:2px}
+.band span i{flex:1}
+.band .on{background:currentColor;opacity:.85}
+.band span:after{content:'';width:2px;position:absolute;inset:-3px auto -3px var(--cursor);background:white;box-shadow:0 0 2px #000}
+.band small{color:inherit}
+p{margin:0 0 18px;color:#c0d2df}
+.ice{color:var(--ice)}.lime{color:var(--lime)}
+#events{margin-top:6px}
+#events button{border:0;border-radius:0;border-top:1px solid var(--edge);background:none;width:100%;display:grid;
+grid-template-columns:38px 1fr max-content;text-align:left;padding:10px 0;align-items:center;font-size:16px;gap:5px}
+#events button:hover{background:#213748}
+#events [aria-current=true]{color:var(--lime)}
+#events [aria-current=true] time{color:var(--lime)}
+#events span{font-weight:bold}#events time:last-child{font-size:11px}
+#drills{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0 22px}
+#drills button{display:flex;flex-direction:column;align-items:start;text-align:left;gap:5px;font-size:17px;font-weight:600;padding:13px 14px}
+#drills [aria-pressed=true] small{color:inherit}
+#readings{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+#readings>div{border-left:3px solid currentColor;padding:4px 12px;background:#0e1e2b;display:flex;justify-content:space-between;align-items:center;gap:5px}
+#readings output{color:white;font-weight:600;font-size:15px}
+#readings output.low{color:#ff896f}
+#readings .label{white-space:nowrap}
+#readings small{font-size:11px}#readings .micro{color:inherit}
+.info{font-size:14px;color:var(--dim);margin:10px 0 0}
+.sections{margin-top:24px}
+footer{border-top:1px solid var(--edge);padding:13px 0}
+@media(max-width:1120px){#drills{grid-template-columns:repeat(4,1fr)}#readings>div{flex-wrap:wrap}#readings .micro{width:100%}button{padding:8px 10px}}
+@media(max-width:930px){main{grid-template-columns:1fr}aside{padding:18px}#readings .micro{width:auto}#events button{padding:8px 0}#drills{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){body{padding-top:14px;font-size:16px}nav{gap:13px;font-size:14px}h1{margin:13px 0 3px}main{margin-top:12px}
+#readings .micro{width:100%}#readings>div{padding:5px 9px}#drills{grid-template-columns:repeat(2,1fr)}#drills button{font-size:15px;padding:10px}
+.controls{padding:7px 9px 10px}.controls .line{gap:6px}#speed{width:100%}#speed button{flex-grow:1}#badge{padding:3px 6px}#events button{font-size:15px}.micro{font-size:11px}#readings output{font-size:13px}#readings small{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="line"><b>Rushyard</b><span class="micro">AFD South / Motion lab</span></div>
+<nav><a href="footwork.html">Footwork</a><a href="sprint-benchmark.html">Sprint benchmark</a><a href="motion-registry.html">Motion registry</a></nav></header>
+<div class="line"><h1>Field tests</h1><span class="micro">Unreal Engine &nbsp; / &nbsp; 12 drills &nbsp; / &nbsp; 30 fps</span></div>
+<main>
+<section aria-label="Film and playback">
+<div class="deck">
+<div class="screen"><video id="film" playsinline muted preload="auto" aria-label="Twelve football drills in Unreal"></video>
+<div id="badge"><time id="stamp"></time><span id="cue"></span></div></div>
+<div id="error" hidden>Open this page alongside the project’s 28.8-second FieldTests.mp4 in docs/screenshots/Pro.</div>
+<div class="track"><input id="timeline" type="range" min="0" max="71" value="0" aria-label="Frame in this drill"><div id="marks"></div></div>
+<div class="controls">
+<div class="line"><button id="play">Play</button><button id="prev" aria-label="Previous frame">←</button>
+<button id="next" aria-label="Next frame">→</button><output id="clock"></output></div>
+<div class="line" id="speed"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button id="loop" aria-pressed="true">Loop drill</button></div></div>
+</div>
+<div id="readings">
+<div class="ice"><span class="micro">Left · cm</span><span class="label"><small>Heel</small> <output></output></span><span class="label"><small>Toe</small> <output></output></span></div>
+<div class="lime"><span class="micro">Right · cm</span><span class="label"><small>Heel</small> <output></output></span><span class="label"><small>Toe</small> <output></output></span></div>
+</div>
+<div class="line"><span class="micro" id="view"></span><button id="bones">Jump to skeleton</button></div>
+</section>
+<aside>
+<div class="line"><span class="micro ice" id="slot"></span><div class="pair"><output class="lime" id="state"></output><button id="left" aria-label="Previous drill">‹</button><button id="right" aria-label="Next drill">›</button></div></div>
+<h2 id="title"></h2><p id="note"></p>
+<div class="line"><span id="source" class="micro">Game events</span><span class="micro">60 Hz &nbsp; / &nbsp; Time</span></div>
+<div id="events"></div>
+<p class="info">Select an event to pause on the first available frame at or after it. The simulation runs at 60 Hz, so an odd step appears one step later in the film.</p>
+<div id="ground">
+<div class="line"><span class="micro">Within 2 cm of turf</span><span class="micro">2.4 s</span></div>
+<div class="band ice"><small>Left</small><span></span></div>
+<div class="band lime"><small>Right</small><span></span></div>
+</div></aside>
+</main>
+<div class="line sections"><span class="micro">Practice menu &nbsp; / &nbsp; 07–18</span><a href="screenshots/Pro/FieldTests.mp4">Open full film ↗</a></div>
+<div id="drills" aria-label="Choose a practice drill"></div>
+<footer><span class="micro">Space &nbsp; Play / pause &nbsp; · &nbsp; ← → &nbsp; Step &nbsp; · &nbsp; [ ] &nbsp; Change drill &nbsp; · &nbsp; B &nbsp; Bones</span><a href="footwork.html">Drills 01–06</a></footer>
+<p class="info">Sole heights measure two points on each cleat of the featured player. The strips mark frames where the heel or toe is within 2 cm of the turf. The readings and event times come from the Unreal simulation. The first two tests show the scheduled movement inputs.</p>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id), video=$('film'), feet=Array.from(document.querySelectorAll('#readings output'));
+const pad=n=>String(n).padStart(3,'0'), fp=30, lengthDrill=72, last=863;
+let current=-1,frame=0,loop=true,hold=0,queued=null,activeEvent=-1;
+function button(label, action){
+ const el=document.createElement('button');el.innerHTML=label;el.onclick=action;return el;
+}
+const picks=data.map((d,i)=>{
+ const b=button('<small>'+pad(i+7).slice(1)+'</small>'+d.name,()=>seek(i*lengthDrill));
+ $('drills').append(b);return b;
+});
+function select(index){
+ current=index;activeEvent=-1;
+ const drill=data[index];
+ $('slot').textContent='Drill '+pad(index+7).slice(1)+' / 18';
+ $('title').textContent=drill.name;
+ $('note').textContent=drill.note;
+ $('source').textContent=index<2?'Input cues':'Game events';
+ picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ document.querySelectorAll('.band span').forEach((row,side)=>{
+  row.replaceChildren(...drill.frames.map(sample=>{
+   const segment=document.createElement('i');
+   if(Math.min(sample[1+2*side],sample[2+2*side])<=2)segment.className='on';
+   return segment;
+  }));
+ });
+ $('events').replaceChildren();$('marks').replaceChildren();
+ drill.events.forEach(([tick,name])=>{
+  const jump=Math.ceil(tick/2),t=(tick/60).toFixed(2);
+  const b=button('<time>'+pad(tick)+'</time><span>'+name+'</span><time>'+t+' s</time>',()=>seek(index*lengthDrill+jump));
+  $('events').append(b);
+  const marker=document.createElement('div');marker.className='mark';
+  marker.style.left=100*jump/(lengthDrill-1)+'%';$('marks').append(marker);
+ });
+}
+function display(n){
+ frame=Math.min(last,Math.max(0,n));
+ const local=frame%lengthDrill,step=local*2,idx=Math.floor(frame/lengthDrill);
+ if(idx!==current) select(idx);
+ const drill=data[idx], values=drill.frames[local], events=drill.events;
+ $('timeline').value=local;
+ $('ground').style.setProperty('--cursor',100*(local+.5)/lengthDrill+'%');
+ $('clock').textContent='F '+pad(local)+' / 071';
+ $('view').textContent='Step '+pad(step)+' · '+(local/fp).toFixed(2)+' s · '+(step>=36&&step<110?'Skeleton':'Clean view');
+ $('state').textContent=values[0];
+ $('stamp').textContent=(local/fp).toFixed(2)+' s';
+ feet.forEach((o,i)=>{o.value=values[i+1].toFixed(1);o.classList.toggle('low',values[i+1]<-1)});
+ let j=events.length-1;
+ while(j>0&&events[j][0]>step) --j;
+ if(activeEvent!==j){
+  activeEvent=j;
+  // Two 60 Hz events can map to a single 30 fps frame.
+  const same=k=>Math.ceil(events[k][0]/2)===Math.ceil(events[j][0]/2);
+  $('cue').textContent=events.filter((e,k)=>same(k)).map(e=>e[1]).join(' · ');
+  Array.from($('events').children).forEach((b,k)=>b.setAttribute('aria-current',same(k)));
+ }
+}
+function flush(){
+ if(queued===null||video.seeking||video.readyState<1)return;
+ video.currentTime=(queued+.18)/fp;queued=null;
+}
+function seek(n,pause=true){
+ if(pause) video.pause();
+ display(n);hold=current;queued=frame;flush();
+}
+function toggle(){
+ if(!video.paused){video.pause();return}
+ if(video.ended)seek(loop?hold*lengthDrill:0);
+ video.play().catch(()=>{});
+}
+function tick(){
+ if(!video.paused&&!video.seeking&&queued===null){
+  const n=Math.floor(video.currentTime*fp+.0001);
+  if(loop&&n>=(hold+1)*lengthDrill)seek(hold*lengthDrill,false);
+  else if(n!==frame)display(n);
+ }
+ requestAnimationFrame(tick);
+}
+video.onplay=()=>{$('play').textContent='Pause'};
+video.onpause=()=>{$('play').textContent='Play'};
+video.onseeked=flush;
+video.onended=()=>{if(loop){seek(hold*lengthDrill);toggle()}else display(last)};
+video.onerror=()=>{$('error').hidden=false};
+video.onloadedmetadata=()=>{if(Math.abs(video.duration-28.8)>.04)$('error').hidden=false;flush()};
+$('timeline').oninput=e=>seek(current*lengthDrill+Number(e.target.value));
+$('play').onclick=video.onclick=toggle;
+$('prev').onclick=()=>seek(frame-1);
+$('left').onclick=()=>seek(((current+11)%12)*lengthDrill);
+$('right').onclick=()=>seek(((current+1)%12)*lengthDrill);
+$('next').onclick=()=>seek(frame+1);
+$('loop').onclick=()=>{loop=!loop;hold=current;$('loop').setAttribute('aria-pressed',loop)};
+$('bones').onclick=()=>seek(current*lengthDrill+18);
+const rates=Array.from(document.querySelectorAll('[data-rate]'));
+rates.forEach(b=>b.onclick=()=>{video.playbackRate=+b.dataset.rate;rates.forEach(t=>t.setAttribute('aria-pressed',t===b))});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(frame+(e.key==='ArrowLeft'?-1:1))}
+ if(e.key==='['||e.key===']'){e.preventDefault();seek(((current+(e.key==='['?11:1))%12)*lengthDrill)}
+ if(e.key.toLowerCase()==='b')$('bones').click();
+});
+const initial=Number(location.hash.slice(1));
+video.src='screenshots/Pro/FieldTests.mp4';
+seek(initial>=7&&initial<=18&&Number.isInteger(initial)?(initial-7)*lengthDrill:6*lengthDrill+18);
+tick();
+</script>
+</body></html>

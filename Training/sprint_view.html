@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training progress · Breakaway</title>
+<style>
+:root{color-scheme:dark;--lime:#bafa78;--blue:#83cbff;--muted:#a1b0be;--line:#283644;--panel:#121d28}
+*{box-sizing:border-box}
+body{background:#09111a;color:#f5f7fa;font:14px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1350px;padding:0 3.6% 50px;font-variant-numeric:tabular-nums}
+header,.row,footer,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{min-height:68px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.brand{font-size:17px;letter-spacing:.06em;font-weight:900;font-style:italic}
+.logo{display:inline-block;background:repeating-linear-gradient(90deg,var(--lime) 0 7px,transparent 7px 10px);height:17px;width:27px;transform:skew(-25deg);margin:0 10px 0 4px;vertical-align:-2px}
+a{color:var(--blue);text-decoration:none}
+nav{gap:20px}nav a{font-weight:600;color:#d0dbe5}nav a:hover{color:var(--lime)}
+small,.cap,th{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--muted)}
+#state,.good{color:var(--lime)}.blue{color:var(--blue)}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em}h2{font-size:18px;letter-spacing:-.02em}
+p,.muted,footer{color:var(--muted)}#message{margin:4px 0 18px}
+#numbers{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px;border:1px solid var(--line);padding:16px 0;background:var(--panel);border-radius:14px}
+#numbers div{padding:0 18px;border-left:1px solid var(--line)}
+#numbers div:first-child{border:0}b{display:block;font-weight:680;font-size:clamp(19px,2vw,27px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,30%);gap:20px;align-items:start}
+article,aside{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:14px;scroll-margin-top:12px}
+article{margin-bottom:18px}.content{min-width:0}
+button,select,input{font:inherit;color:inherit;accent-color:var(--lime)}
+button,select{background:#1d2c3b;border:1px solid #35475a;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover,select:hover{border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}
+#toggle{background:var(--lime);color:#111c0e;border:0;min-width:70px}
+.legend{justify-content:flex-start;font-size:12px;margin:12px 0 6px;color:var(--muted)}
+.legend i{background:var(--lime);width:14px;height:3px;display:inline-block;vertical-align:middle;margin-right:6px}
+.legend span:nth-child(2) i{background:var(--blue)}.legend span:nth-child(3) i{background:#ffc48a}#plot{width:100%;height:205px;display:block;touch-action:pan-y;cursor:crosshair}
+#point{font-size:13px;padding:9px 12px;background:#0a141f;border-radius:6px;min-height:36px}
+#modes,#checks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 7px}
+#modes b,#checks b{font-size:19px}.miss{color:#ffc48a}
+#route{margin-top:12px}
+.paces{border-left:2px solid #39536b;margin:4px 0 12px 9px;padding-left:9px}
+.paces .step{font-size:13px;line-height:1.25;padding-block:10px}
+.paces .step em{font-size:11px}
+.paces .step.active em{color:var(--lime)}
+.paces .hint{margin:8px 5px 10px}
+.paces .cap{margin:10px 6px;color:var(--blue)}
+#forecast{margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px;color:#dce7ef;font-size:13px}
+#forecast a{font-weight:600}
+details{border-top:1px solid var(--line);padding:1px 0}
+summary{display:flex;align-items:center;gap:9px;cursor:pointer;padding:13px 0;font-weight:650;font-size:14px}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;color:var(--muted)}
+details[open]>summary:after{content:'−'}
+summary span{font-size:12px;color:var(--blue)}
+.step{width:100%;display:grid;grid-template-columns:17px 1fr auto;gap:6px;text-align:left;align-items:center;padding:9px 6px;border:1px solid transparent;border-radius:7px;font-size:13px;background:none}
+.step em{font-size:12px;font-weight:500;font-style:normal;color:var(--muted)}
+.active{color:var(--lime);background:#203629}.step[aria-pressed=true]{border-color:var(--blue)}
+#next{background:#1b2b3b;border-radius:9px;padding:11px 14px;color:var(--blue);font-weight:650}
+#field{display:block;background:#142b2c;border-radius:9px;width:100%;margin:14px 0}
+footer{flex-wrap:nowrap}#seek{flex:1;min-width:30px}#stamp{width:50px}
+.hint,#note{font-size:12px;margin-top:10px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+th,td{padding:11px 9px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:last-child{font-size:12px}#pager{margin-top:13px}
+#log input{background:#0b151f;border:1px solid var(--line);border-radius:6px;padding:8px;width:106px}
+#log .row{margin-bottom:6px}#manual{margin-top:22px}
+@media(max-width:940px){
+main{grid-template-columns:1fr}aside{grid-row:2}#numbers{grid-template-columns:repeat(3,1fr);row-gap:16px}#numbers div:nth-child(4){border:0}
+}
+@media(max-width:640px){
+ header{padding:12px 0;margin-bottom:14px;gap:9px}nav{width:100%;order:3;font-size:13px;gap:10px}#state{font-size:10px}
+ article,aside{padding:14px}#numbers{padding:10px 0;gap:8px 0}#numbers div{padding:0 9px}small,th,.cap{font-size:10px}
+ #modes,#checks{grid-template-columns:1fr 1fr}#plot{height:165px}#seek{height:36px}#field{max-height:63vh;object-fit:contain}
+ .row{gap:7px}#message{font-size:13px;margin-bottom:10px}#numbers b{font-size:17px}
+}
+#following[hidden]{display:none}#following{margin-bottom:12px}#connection{margin:8px 0}#connection.warn{color:#ffc07d}
+#leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;margin:12px 0}
+#leaders div{background:#0d1822;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+#leaders span{display:block;color:var(--muted);font-size:12px}#leaders b{display:block;font-size:17px;margin:3px 0}
+#endurance{margin:10px 0;color:var(--blue)}
+#clipSwitch{margin-top:12px}#clipSwitch[hidden]{display:none}#finish{color:#ffc48a}#sessionLength{color:#bafa78;font-weight:600}
+</style>
+<header><div class="brand"><i class="logo"></i>BREAKAWAY</div>
+<nav><a href="/control">Gen 5.5</a><a href="#trend">Progress</a><a href="#checkpoints">Checkpoints</a><a href="#replay">Replay</a><a href="#log">History</a><a href="http://127.0.0.1:8787/skeletons">Skeletons</a></nav>
+<small id="state"></small></header>
+<div id="manual" hidden><a href="runs/gen5-02/progress.html">Open the current training run</a></div>
+<div class="row"><h1 id="title">Training progress</h1><a href="#checkpoints" id="next"></a></div>
+<p id="connection" class="hint"></p><p id="message"></p><div id="numbers"></div>
+<main><div class="content">
+<article id="practice" hidden>
+<div class="row"><h2 id="trainingSpeed"></h2><small id="branch"></small></div>
+<p id="paceProgress" class="hint"></p><div id="forecast"></div>
+<p class="hint" id="bestCheck"></p><div id="modes"></div>
+<p id="sessionLength" class="hint"></p>
+<div id="leaders" hidden></div><p class="hint" id="endurance"></p>
+<details><summary>Foot contact and balance</summary><p class="hint" id="biomechanics"></p></details>
+</article>
+<article id="trend">
+<div class="row"><h2>Round history</h2><select id="filter" aria-label="Filter by checkpoint"></select></div>
+<div class="legend"><span><i></i>Attempt score / 100</span><span><i></i>Training athletes upright (%)</span><span><i></i>Saved model score / 100</span></div>
+<canvas id="plot" aria-label="Evaluation and training by round"></canvas>
+<div id="point"></div><p class="hint">Tap the chart to inspect a round. Vertical lines mark a new checkpoint. The saved line shows the model kept at that speed. A saved model can still fail a check.</p>
+</article>
+<article id="criteria">
+<div class="row"><h2 id="check-title"></h2><small id="test-label"></small></div>
+<section id="checks"></section><p class="hint" id="rules"></p>
+</article>
+<article id="replay">
+<div class="row" id="following" hidden><span class="hint" id="liveRound"></span><button id="follow">Follow live</button></div>
+<div class="row"><h2>Movement comparison</h2><select id="saved" aria-label="Saved replay"></select></div>
+<div id="clipSwitch" class="row"><select id="clipMode" aria-label="Replay type"><option value="training">Training</option><option value="test">Standing test · 5 s</option><option value="endurance" hidden>Endurance · 10 s</option></select><span class="hint" id="finish"></span></div>
+<p class="hint" id="playing"></p><canvas id="field" width="1000" height="370"></canvas>
+<footer><button id="toggle">Pause</button><input type="range" aria-label="Replay frame" min="0" max="150" value="0" id="seek"><span id="stamp"></span></footer>
+<p id="note"></p></article>
+<article id="log">
+<div class="row"><h2>Training log</h2><div><input id="find" aria-label="Find round" placeholder="Round #" type="number" min="1">
+<select id="outcome" aria-label="Round result"><option value="">All results</option><option value="advanced">Passed</option><option value="retained">Kept</option></select></div></div>
+<div class="scroll"><table><thead><tr><th>Round</th><th>Drill</th><th>Score</th><th>Up / 8</th><th>Reward / step</th><th>Total / runner</th><th>10 s up</th><th>Samples</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row" id="pager"><button id="newer">← Newer</button><span id="range"></span><button id="older">Older →</button></div>
+<p class="hint">Select a ▶ round to play it. Earlier attempts without recorded motion have stats only. A and B train separately. Compare total rewards at the same duration. “Kept” means a model was saved for training. Only passes move forward.</p>
+</article>
+</div>
+<aside id="checkpoints">
+<div class="row"><h2>Checkpoints</h2><button id="all">All rounds</button></div>
+<p class="hint">Select a speed for its history and replay. The next target adjusts to training results.</p>
+<div id="route"></div>
+<a href="#trend" class="step blue">↑&nbsp; Back to progress</a>
+</aside></main>
+<script>
+const DATA=null
+const d=DATA, $=id=>document.getElementById(id), c=$('field').getContext('2d')
+if(!d){
+ $('manual').hidden=false
+ location.replace($('manual').firstChild.href)
+}else{
+function latest(s){
+ return s.latestFrames ? {...s,after:s.latestFrames,frameRound:s.round} : null
+}
+let run=d,replay=latest(d)||d,scope=-1,hover=null,page=0,token=0,archiveRound=null
+const online=location.protocol.startsWith('http')
+const {plan,generations}=d.roadmap||{"generations": {"5": "Athletic running", "6": "Agility", "7": "Ball handling", "8": "Physical contact", "9": "Tackling", "10": "Blocking", "11": "Receiving", "12": "Quarterback mechanics", "13": "Multi-player contact", "14": "Position specialization", "15": "Seven on seven"}, "plan": [[5, "Run", 3.5], [5, "Run", 4.0], [5, "Run", 4.5], [5, "Run", 5.0], [5, "Run", 6.0], [5, "Sprint", 7.0], [5, "Sprint", 8.0], [5, "Sprint", 9.0], [5, "Sprint", 10.0], [5, "Sprint", 10.5], [5, "Brake", 6.0], [5, "Accelerate", 6.0], [5, "Restart", 6.0], [5, "Shove", 6.0], [6, "Cut", 4.0], [6, "Juke", 4.0], [6, "Shuffle", 2.0], [6, "Backpedal", 2.0], [6, "Pivot", 2.5], [6, "Spin", 3.0], [7, "Carry", 3.0], [7, "Protect", 3.0], [7, "Switch hands", 2.5], [7, "Handoff", 2.5], [8, "Absorb", 3.0], [8, "Push", 2.0], [8, "Resist", 2.0], [8, "Grip", 2.0], [8, "Pull", 2.0], [8, "Escape", 3.0], [8, "Run through contact", 3.5], [8, "Contest", 3.0], [9, "Wrap", 3.0], [9, "High tackle", 3.0], [9, "Low tackle", 3.0], [9, "Dive", 3.5], [9, "Pursuit", 4.0], [9, "Power tackle", 4.0], [9, "Break tackle", 3.0], [9, "Fight for yards", 3.0], [9, "Stiff arm", 3.0], [9, "Open field", 4.0], [10, "Engage", 2.0], [10, "Pass protection", 2.0], [10, "Run block", 3.0], [10, "Drive block", 3.0], [10, "Mirror", 2.0], [10, "Bull rush", 3.0], [10, "Swim", 3.0], [10, "Rip", 3.0], [10, "Spin rush", 3.0], [10, "Live rush", 3.0], [11, "Reach", 2.0], [11, "Jump catch", 3.0], [11, "Contested catch", 3.0], [11, "Land with ball", 3.0], [12, "Release", 0.0], [12, "Scramble", 3.0], [12, "Throw under pressure", 2.0], [12, "Throw in contact", 2.0], [13, "Two defenders", 3.0], [13, "Pileup", 3.0], [14, "Power runner", 3.0], [14, "Speed receiver", 4.0], [14, "Heavy lineman", 2.0], [15, "Seven-on-seven run", 3.0], [15, "Seven-on-seven pass", 3.0]]}
+const peak=Math.max(...plan.filter(([g,name])=>g===5&&name==="Sprint").map(x=>x[2]))
+const num=x=>x.toLocaleString('en-US'), label=k=>plan[k][1]+' · '+plan[k][2].toFixed(1)+' m/s'
+const paceText=v=>v.toFixed(2)+' m/s'
+let segments=[]
+const reopened=h=>run.reopened?.includes(h.round)
+const cleared=h=>h.advanced||(h.practice_pass&&!reopened(h))
+const totalReward=h=>h.return_per_runner??(h.reward!=null&&h.training_seconds&&h.samples!=null?h.reward*h.samples/(h.lanes||256):null)
+const rewardText=h=>totalReward(h)==null?'—':totalReward(h).toFixed(1)
+function enduranceText(e){
+ if(!e)return 'The 10 s check runs after a qualifying 5 s test. All 8 must stay upright.'
+ const falls=e.falls?.filter(f=>f!=null)||[]
+ const result=e.required?(e.passed?'Passed':'Blocked'):(e.passed?'Passed under old rules':'Needs work · old diagnostic')
+ return 'Last 10 s check · '+(e.precheck?'Saved model ':'')+'R'+e.round+' · '+paceText(e.speed)+' · '+e.up+'/8 upright · '+result+(falls.length?' · First fall at '+(Math.min(...falls)/30).toFixed(2)+' s':'')
+}
+function practiceHistory(){
+ const out=[]
+ for(const h of run.history){
+  if(h.practice==null)continue
+  let s=out.at(-1)
+  if(!s||s.level!==h.level||s.speed!==h.practice||s.end+1!==h.round){
+   s={level:h.level,start:h.round,speed:h.practice}
+   out.push(s)
+  }
+  s.end=h.round
+  s.passed=cleared(h)
+  s.live=h.round===run.round&&run.level===h.level&&!!run.pace&&!s.passed&&run.pace.speed===s.speed
+ }
+ return out
+}
+const segment=id=>id===-2?segments.at(-1):segments.find(s=>s.start===-id)
+const filtered=()=>{
+ if(scope===-1)return run.history
+ if(scope>=0)return run.history.filter(r=>r.level===scope)
+ const s=segment(scope)
+ return s?run.history.slice(s.start-1,s.end):[]
+}
+function checkpoints(j){
+ const groups=segments.filter(s=>s.level===j)
+ const active=run.level===j&&run.pace
+ if(!groups.length&&!active)return ''
+ let html='<div class="paces"><div class="cap">Speed checkpoints</div>'
+ for(const s of groups){
+  const status=s.live?'Current':s.passed?'R'+s.end+' ▷':'R'+s.start+'–'+s.end
+  const key=s.live?-2:-s.start
+  const icon=s.passed?'✓':s.live?'●':'↳'
+  const marker=s.live?'active':s.passed?'good':'muted'
+  html+='<button class="step '+marker+'" data-index="'+key+'"><span>'+icon+'</span><span>'+paceText(s.speed)+(s.live?'':s.passed?'':' · Retry')+'</span><em>'+status+'</em></button>'
+ }
+ if(active){
+  const f=run.forecast
+  if(f?.fallback!=null)html+='<p class="hint">If still stuck at R'+f.review+', try '+paceText(f.fallback)+'.</p>'
+  if(f?.targets.length){
+   const pending=run.practiceSpeed!==run.pace.speed
+   html+='<div class="cap">Projected steps</div>'
+   f.targets.forEach((speed,n)=>{
+    const label=speed===run.pace.goal?'Goal':n===0?pending?'Next':'If passed':''
+    html+='<div class="step '+(n?'muted':'blue')+'"><span>○</span><span>'+paceText(speed)+'</span><em>'+label+'</em></div>'
+   })
+   html+='<p class="hint">Step sizes change after fast passes or stalls.</p>'
+  }
+ }
+ return html+'</div>'
+}
+const stats=(k,v,cls='')=>'<div><small>'+k+'</small><b class="'+cls+'">'+v+'</b></div>'
+const drill=r=>r.practice!=null?r.practice.toFixed(2)+' m/s · '+(r.precheckFrom!=null?'Saved R'+r.precheckFrom:r.candidate)+(r.training_seconds?' · '+r.training_seconds+'s':''):label(r.level)
+function practice(r){
+ const a=run.pace,row=run.history.at(-1)
+ $('practice').hidden=!a
+ if(!a)return
+ const v=run.practiceSpeed.toFixed(2)
+ const f=run.forecast, next=f?.targets[0], pending=a.speed!==run.practiceSpeed
+ const status=next!=null?(pending?'Next checkpoint ':'If passed next round → ')+paceText(next):'Final speed check'
+ $('forecast').innerHTML=(f?status+(f.fallback!=null?' · If still stuck at R'+f.review+' → '+paceText(f.fallback):'')+' · ':'')+'<a href="#checkpoints">View checkpoints ↓</a>'
+ $('trainingSpeed').textContent='Practice · '+v+' m/s'
+ $('branch').textContent=(run.retestFrom?'Source R'+run.retestFrom:'Alpha R'+run.alphaRound)+(row?.candidate?'  /  Candidate '+row.candidate:'')
+ $('paceProgress').textContent=(a.wins.length?'Cleared '+a.wins.map(w=>w.speed.toFixed(2)).join(' → ')+' m/s':'Building a stable starting pace')+' · '+(a.speed!==run.practiceSpeed?'Next practice '+a.speed.toFixed(2)+' m/s · ':'')+'Stage goal '+paceText(a.goal)+' · Peak target '+paceText(peak)
+ const retained=run.history.find(h=>h.round===run.bestRound)
+ const best=run.best,err=best?.errors?.length?Math.max(...best.errors):null
+ const review=run.block&&run.live?'Block review at R'+(run.round+run.block.limit-run.block.used)+' if this stage continues. '+(run.block.focused?'Training may pause then if progress stalls.':''):''
+ const saved=retained?.practice===run.practiceSpeed&&err!=null?'Best saved R'+run.bestRound+' · '+best.up+'/8 upright · '+best.score.toFixed(1)+' pts · Worst error '+err.toFixed(3)+' m/s (must be under '+(run.errorLimit??.3).toFixed(3)+' m/s). ':''
+ $('bestCheck').textContent=saved+review
+ const sizes=row?.start_counts||[128,64,64]
+ $('modes').innerHTML=row?.candidate?stats('Standing',row.standing+' / '+sizes[0])+stats('Rolling',row.rolling+' / '+sizes[1])+stats('Flying',row.flying+' / '+sizes[2])+stats('Pose match',(r.pose_match*100).toFixed(1)+' / 100','blue'):''
+ const length=row?.training_seconds||5
+ $('sessionLength').textContent=(row?.training_seconds?'Training survival after '+length+' s. ':'')+(run.nextDuration?'Next session '+run.nextDuration+' s · ':'')+'3 / 5 / 8 / 10 s rotation. 5 s score + 10 s endurance.'+(a.poolVersion===2?' Flying starts use strides from a simulated ramp to '+paceText(a.launch)+'.':'')
+ const e=run.endurance
+ $('endurance').textContent=enduranceText(e)
+ const checked=run.history.findLast(h=>h.endurance?.required)
+ if(online&&checked){
+  const link=document.createElement('a')
+  link.href='#endurance-'+checked.round
+  link.textContent='Replay 10 s · R'+checked.round
+  $('endurance').append(' · ',link)
+ }
+ const card=(name,round,metric,value,more)=>'<div><small>'+name+'</small><b class="blue">R'+round+'</b><span>'+value+' '+metric+' · '+more+'/8 up</span></div>'
+ const l=a.leaders
+ $('leaders').innerHTML=l?.balance&&l?.accuracy?card('Overall',run.bestRound,'pts',best.score.toFixed(1),best.up)+card('Speed accuracy',l.accuracy.round,'m/s error',l.accuracy.error.toFixed(3),l.accuracy.up)+card('Balance',l.balance.round,'m drift',l.balance.drift.toFixed(3),l.balance.up):''
+ $('leaders').hidden=!l?.balance
+ const fmt=(n,k)=>n==null?'—':n.toFixed(k)
+ $('biomechanics').textContent='Peak vertical force '+fmt(r.peak_vertical_n,0)+' N · Ground time '+fmt(r.stance_ms,0)+' ms · Stride '+fmt(r.stride_m,2)+' m · '+fmt(r.cadence_hz,1)+' steps/s · Centre of mass to support '+fmt(r.support_gap_m*100,1)+' cm · Heel / toe samples '+r.heel_samples+' / '+r.toe_samples+' · Peak pitch momentum '+fmt(r.peak_pitch_momentum,1)+' kg·m²/s. Sampled at 30 Hz. Pose match measures similarity to 3D stride references, separate from the evaluation score.'
+}
+function options(id,items){
+ const s=$(id), keep=s.value
+ if(s.options.length!==items.length||items.some(([k,v],i)=>s.options[i].text!==v)){s.replaceChildren(...items.map(([id,title])=>new Option(title,id)));if([...s.options].some(o=>o.value===keep))s.value=keep}
+}
+function update(){
+ const k=run.level, gen=plan[k][0], block=run.block
+ segments=practiceHistory()
+ const passed=run.history.filter(h=>h.advanced), last=run.history.findLast(cleared)
+ if(scope===-2&&!run.pace)scope=-1
+ $('state').textContent=run.status+'  /  '+run.updated
+ $('title').textContent='Gen '+gen+' · '+(run.pace?run.practiceSpeed.toFixed(2)+' m/s practice':label(k))
+ $('next').textContent=run.pace?'Stage goal   →   '+run.pace.goal.toFixed(1)+' m/s':k+1<plan.length?'Next   →   '+label(k+1):'Final drill'
+ $('message').textContent=(run.pace?(run.retestFrom?'Fresh tests · ':'Since alpha restart · ')+(run.round-run.forkRound)+' rounds · ':'')+(block?'Stage round '+block.total+' · Block '+block.number+' · '+block.used+' / '+block.limit+(block.focused?' · Focused practice':'')+' — ':'')+run.message
+ $('numbers').innerHTML=stats('Round',num(run.round))+stats('Full stages',passed.length+' / '+plan.length,'good')+stats('Last pass',last?'R'+last.round:'—')+stats('Samples',num(run.samples))+stats('Gen '+gen,passed.filter(h=>plan[h.level][0]===gen).length+' / '+plan.filter(s=>s[0]===gen).length)
+ options('filter',[[-1,'All checkpoints'],...plan.slice(0,k+1).flatMap((_,j)=>[[j,label(j)],...segments.filter(s=>s.level===j).map(s=>[s.live?-2:-s.start,paceText(s.speed)+' · R'+s.start+'–'+s.end])])])
+ if(scope===-2&&!segments.at(-1)?.live)scope=-1
+ $('filter').value=scope
+ const choices=[[-2,'Best saved · R'+run.bestRound],...passed.map(h=>[h.level,'R'+h.round+' · '+label(h.level)])]
+ if(run.latestFrames)choices.unshift([-1,'Latest attempt · R'+run.round])
+ if(archiveRound)choices.push([-3,'Recorded · R'+archiveRound])
+ options('saved',choices)
+ const key=JSON.stringify([k,passed.length,segments.map(s=>[s.start,s.live,s.passed]),run.forecast])
+ if($('route').dataset.round!==key){
+  const open=[...$('route').querySelectorAll('details[open]')].map(v=>v.id)
+  $('route').dataset.round=key
+  $('route').innerHTML=Object.entries(generations).map(([g,title])=>{
+   let list=''
+   plan.forEach(([generation,skill,speed],j)=>{
+    if(generation!=g)return
+    const won=passed.find(h=>h.level===j),active=j===k&&!won&&(!run.pace||!segments.at(-1)?.live)
+    const status=won?'R'+won.round+'  ▷':j===k&&run.pace?'Stage goal':active?'Current':j===k+1&&!run.pace?'Next':''
+    const text=(generation===5&&['Sprint','Run'].includes(skill)?paceText(speed)+(speed===peak?' · Peak':'')+(j===3&&run.adaptive&&!run.retestFrom?' · Alpha':''):skill+(generation===5?' · '+speed+' m/s':''))
+    const content='<span class="'+(won?'good':'muted')+'">'+(won?'✓':active?'●':'○')+'</span><span>'+text+'</span><em>'+status+'</em>'
+    list+=j<=k?'<button class="step '+(active?'active':'')+'" data-index="'+j+'">'+content+'</button>':'<div class="step muted">'+content+'</div>'
+    list+=checkpoints(j)
+   })
+   return '<details id="g'+g+'" '+(g==gen||g==gen+1||open.includes('g'+g)?'open':'')+'><summary><span>G'+g+'</span>'+title+'</summary>'+list+'</details>'
+  }).join('')
+ }
+ for(const b of $('route').querySelectorAll('button'))b.setAttribute('aria-pressed',Number(b.dataset.index)===scope)
+ const r=run.latest||run.best
+ practice(r)
+ $('check-title').textContent=run.pace?'Standing test · '+run.practiceSpeed.toFixed(2)+' m/s':'Current test · '+label(k)
+ $('test-label').textContent='Round '+run.round
+ const check=(title,value,ok)=>stats(title,value,ok?'good':'miss')
+ $('checks').innerHTML=check('Score',r.score.toFixed(1)+' / 100',r.score>=(run.passScore??(gen===5?80:66)))+check('Upright',r.up+' / 8',r.up===8)+(gen===5?
+ check('Worst error',Math.max(...r.errors).toFixed(3)+' m/s',Math.max(...r.errors)<(run.errorLimit??(run.pace?.goal?0.3:0.6)))+check('Max drift',Math.max(...r.drift).toFixed(2)+' m',Math.max(...r.drift)<1.25):
+ check('Drill success',r.success+' / 8',r.success>=6))
+ if(!run.pace&&r.pose_match!=null)$('checks').innerHTML+=stats('Pose match',(r.pose_match*100).toFixed(1)+' / 100','blue')
+ if(r.mechanic)$('checks').innerHTML+=stats(r.mechanic,(r.mechanic_score*100).toFixed(1)+' / 100','blue')
+ if(r.seconds_up!=null)$('checks').innerHTML+=check('Avg. upright',r.seconds_up.toFixed(2)+' / 5 s',r.seconds_up===5)
+ if(run.pace&&r.speed)$('checks').innerHTML+=stats('Top lane speed',r.speed.at(-1).toFixed(2)+' m/s','blue')
+ $('rules').textContent=gen===5?'To advance, all 8 runners need to stay upright, score at least 80 on average, miss velocity by less than 0.60 m/s and drift less than 1.25 m. Earlier drills and both grip tests must still pass.':'The drill requires six successes in eight trials, an average score of 66 and repeat checks with different grip.'
+ if(run.pace)$('rules').textContent='Practice requires 8 upright, '+(run.passScore??80)+' points, under '+(run.errorLimit??.30).toFixed(2)+' m/s velocity error, under 1.25 m drift and earlier tests. Both grip checks apply at the stage goal.'
+ if(gen===5&&run.retentionScore!=null){
+  $('rules').textContent='All 8 upright · '+run.passScore+' points on the current test · '+run.retentionScore+' on earlier speeds · '+run.gripScore+' on each grip at the stage goal. Error under '+run.errorLimit.toFixed(2)+' m/s and drift under 1.25 m. Gen 5 graduation requires 80 on every drill at all three grips.'
+  if(run.enduranceFrom)$('rules').textContent+=' To pass, all 8 must also stay upright for the entire 10 s endurance run.'
+  const last=run.history.at(-1)
+  if(last?.endurance?.required&&last.level===k)$('checks').innerHTML+=check('10 s upright',last.endurance.up+' / 8',last.endurance.passed)
+  if(last?.blocked&&last.level===k)$('rules').textContent+=' Blocked by '+last.blocked+'.'
+ }
+ if(r.peak_speed!=null&&run.pace)$('checks').innerHTML+=stats('Peak · 0.5 s',r.peak_speed.toFixed(2)+' m/s',r.peak_speed>=peak?'good':'blue')
+ if(run.practiceSpeed===peak)$('rules').textContent+=' The fastest lane must also reach '+paceText(peak)+' over half a second.'
+ if(run.level!==run.history.at(-1)?.level)$('test-label').textContent='Starting model'
+ plot();log()
+}
+function plot(){
+ const h=filtered(),el=$('plot'),ctx=el.getContext('2d'),w=el.clientWidth,height=el.clientHeight
+ const ratio=window.devicePixelRatio||1
+ el.width=w*ratio;el.height=height*ratio;ctx.scale(ratio,ratio)
+ if(!h.length){$('point').textContent='No attempts yet';return}
+ const x=j=>32+(w-54)*(h.length===1?.5:j/(h.length-1)),y=v=>12+(height-41)*(1-v/100)
+ ctx.font='11px system-ui';ctx.lineWidth=1
+ for(const t of [0,25,50,75,100]){
+  ctx.fillStyle='#9fb2c6';ctx.fillText(t,1,y(t)+4)
+  ctx.fillStyle='#293b4d';ctx.fillRect(32,y(t),w-48,1)
+ }
+ ctx.textAlign='center'
+ for(const j of new Set(Array.from({length:w<500?4:7},(_,n)=>Math.round(n*(h.length-1)/(w<500?3:6))))){
+  ctx.fillStyle='#a4b6c5';ctx.fillText('R'+h[j].round,x(j),height-6)
+ }
+ h.forEach((v,j)=>{if(j&&(v.level!==h[j-1].level||v.practice!==h[j-1].practice)){ctx.fillStyle='#536175';ctx.fillRect(x(j),10,1,height-37)}})
+ const picked=hover===null?h.length-1:h.findIndex(r=>r.round===hover), at=picked<0?h.length-1:picked
+ ctx.fillStyle='#748496';ctx.fillRect(x(at),10,1,height-37)
+ let saved=null
+ const values=h.map((r,j)=>{
+  const changed=!j||r.level!==h[j-1].level||r.practice!==h[j-1].practice
+  if(changed)saved=null
+  saved=r.saved_score??(r.retained?r.score:saved)
+  return [r.survived==null?null:100*r.survived/(r.lanes||256),r.score,saved,changed]
+ })
+ for(const [n,col] of ['#83cbff','#bafa78','#ffc48a'].entries()){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=n===2?2.3:1.8;ctx.beginPath()
+  ctx.setLineDash(n===2?[6,4]:[])
+  values.forEach((v,j)=>{
+   if(v[n]==null)return
+   if(v[3]||values[j-1][n]==null)ctx.moveTo(x(j),y(v[n]))
+   else ctx.lineTo(x(j),y(v[n]))
+  })
+  ctx.stroke();ctx.setLineDash([])
+  h.forEach((r,j)=>{if(values[j][n]!=null&&(cleared(r)||at===j||values[j][3])){ctx.beginPath();ctx.arc(x(j),y(values[j][n]),j===at?4:2.5,0,2*Math.PI);ctx.fill()}})
+ }
+ const r=h[at]
+ $('point').textContent='R'+r.round+'  ·  '+drill(r)+'  ·  '+r.score.toFixed(1)+' pts'+(values[at][2]!=null?' · Saved '+values[at][2].toFixed(1):'')+'  ·  '+r.up+'/8 evaluation  ·  '+(r.precheckFrom!=null?'No weight updates':r.survived+'/'+(r.lanes||256)+' training')+(r.blocked?' · '+r.blocked:'')+(reopened(r)?' · Reopened for endurance':r.advanced?'  ·  Passed':r.practice_pass?'  ·  Pace passed':'')+(r.rollbackTo!=null?' · Reset to R'+r.rollbackTo:'')
+}
+$('plot').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)inspect(e)}
+$('plot').onpointerdown=inspect
+function inspect(e){
+ const h=filtered(),pct=(e.offsetX-32)/($('plot').clientWidth-54)
+ hover=h[Math.max(0,Math.min(h.length-1,Math.round((h.length-1)*pct)))]?.round??null;plot()
+}
+$('plot').onpointerleave=e=>{if(e.pointerType==='mouse'){hover=null;plot()}}
+window.addEventListener('resize',plot)
+function log(){
+ let rows=filtered().filter(h=>(!$('outcome').value||h[$('outcome').value]||($('outcome').value==='advanced'&&cleared(h)))&&(!$('find').value||h.round===+$('find').value))
+ if(!page)page=0
+ const end=page?rows.findLastIndex(r=>r.round<=page)+1:rows.length
+ const chunk=rows.slice(Math.max(0,end-12),end).reverse()
+ $('rows').innerHTML=chunk.map(h=>'<tr><td>'+((h.advanced||h.replay&&online)?'<button data-round="'+h.round+'">▶ '+h.round+'</button>':h.round)+'</td><td>'+drill(h)+'</td><td>'+h.score.toFixed(1)+'</td><td>'+h.up+'</td><td>'+(h.reward==null?'—':h.reward.toFixed(3))+'</td><td>'+rewardText(h)+'</td><td>'+(online&&h.endurance?.required?'<a href="#endurance-'+h.round+'">'+h.endurance.up+' / 8 ▷</a>':h.endurance?h.endurance.up+' / 8':'—')+'</td><td>'+num(h.samples)+'</td><td class="'+(cleared(h)?'good':'muted')+'">'+(reopened(h)?'Reopened · 10 s':h.advanced?'Passed':h.practice_pass?'Pace passed':h.retained?'Kept':'Tried')+(h.rollbackTo!=null?'<br>Reset to R'+h.rollbackTo:'')+(h.blocked?'<br><span class="miss">'+h.blocked+'</span>':'')+'</td></tr>').join('')
+ $('range').textContent=chunk.length?'R'+chunk.at(-1).round+' – R'+chunk[0].round+' · '+rows.length+' results':'No matching rounds'
+ $('older').disabled=end<=12;$('newer').disabled=end===rows.length
+ $('older').onclick=()=>{page=rows[end-13].round;log()}
+ $('newer').onclick=()=>{page=end+12>=rows.length?0:rows[end+11].round;log()}
+}
+$('outcome').onchange=$('find').oninput=()=>{page=0;log()}
+function choose(k){
+ page=0;hover=null;scope=k;$('filter').value=k;$('find').value='';$('outcome').value=''
+ archiveRound=k < -2&&online?segment(k).end:null
+ update()
+ if(k < -2&&!online){$('point').textContent+=' · Open the live dashboard for replays';return}
+ $('saved').value=archiveRound?-3:k>=0&&k<run.level?k:run.latestFrames?-1:-2
+ chooseReplay()
+}
+$('filter').onchange=e=>choose(+e.target.value)
+$('route').onclick=e=>{const node=e.target.closest('button');if(node){choose(+node.dataset.index);$('replay').scrollIntoView()}}
+$('all').onclick=()=>{choose(-1);$('trend').scrollIntoView()}
+$('rows').onclick=e=>{
+ const node=e.target.closest('button')
+ if(!node)return
+ const r=run.history.find(h=>h.round===+node.dataset.round)
+ archiveRound=r.advanced?null:r.round;update()
+ $('saved').value=r.advanced?r.level:-3;chooseReplay();$('replay').scrollIntoView()
+}
+function training(){
+ if(replay.frameRound!=null&&$('clipMode').value==='endurance')return replay.enduranceClip||null
+ return replay.frameRound!=null&&replay.trainingClip&&$('clipMode').value==='training'?replay.trainingClip:null
+}
+function count(){return training()?.tracks[0].length??replay.after.length}
+$('clipMode').onchange=()=>{i=0;last=performance.now();note();paint()}
+function note(){
+ const available=replay.frameRound!=null&&replay.trainingClip
+ const long=replay.frameRound!=null&&replay.enduranceClip
+ $('clipSwitch').hidden=!available&&!long
+ const sel=$('clipMode')
+ sel.options[0].hidden=!available
+ sel.options[2].hidden=!long
+ if(sel.value==='endurance'&&!long||sel.value==='training'&&!available&&long)sel.value='test'
+ if(available)$('clipMode').options[0].textContent='Training · '+((available.tracks[0].length-1)/30)+' s'
+ const clip=training()
+ $('seek').max=count()-1
+ if(i>=count())i=0
+ $('finish').textContent=clip?clip.falls.map((v,k)=>(clip.lanes?'Lane '+clip.lanes[k]:k?'Flying':'Standing')+(v==null?' stayed up':' fell at '+(v/30).toFixed(2)+' s')).join(' · '):''
+
+ const round=replay.frameRound??replay.bestRound
+ $('playing').textContent='Showing round '+round+' · '+(replay.practiceSpeed?replay.practiceSpeed.toFixed(2)+' m/s practice':label(replay.level))+(+$('saved').value===-1&&round!==run.round?' · Press Play to follow the latest round':'')
+
+ $('note').textContent=clip?.lanes?'10 s endurance · '+clip.up+'/8 upright · Two of eight lanes shown, including the earliest fall if any.':clip?'Training before the update. The 5 s standing test sets the score. Gen 5 also requires 8/8 upright through 10 s.':(replay.practiceSpeed?'Stage goal · ':'')+label(replay.level)+' · '+(plan[replay.level][0]===5?'Gen 4 and Gen 5':'Before and after')+' · Each camera follows one runner. Ground marks are one meter apart.'
+}
+async function chooseReplay(){
+ const k=+$('saved').value, ticket=++token
+ if(k>=0&&!online){location.href='stage-'+k+'.html';return}
+ try{
+  const next=k===-1?latest(run):k===-2?run:await fetch((k===-3?'attempt-'+archiveRound:'stage-'+k)+'.json',{cache:'no-store'}).then(r=>r.json())
+  if(ticket!==token)return
+  replay=next;i=0;play=true;$('toggle').textContent='Pause';last=performance.now();note();paint();heartbeat()
+ }catch{$('note').textContent='Unable to load the saved replay. Try selecting it again.'}
+}
+$('saved').onchange=chooseReplay
+let checked=Date.now(), issue='', pending=null
+function heartbeat(){
+ const since=Math.floor((Date.now()-checked)/1000)
+ const age=since+(run.snapshotAge??0)
+ const warning=issue|| (since>15?'Waiting for connection':!run.live?'Training '+run.status.toLowerCase():age>=45?'Waiting for a new round':'')
+ $('connection').classList.toggle('warn',!!warning)
+ $('connection').textContent=online?(warning||'Connected')+' · R'+run.round+' · Checked '+since+'s ago'+(run.snapshotAge!=null?' · Round updated '+age+'s ago':''):'Local snapshot · R'+run.round
+ const pinned=+$('saved').value!==-1||!play||replay.frameRound!==run.round
+ $('following').hidden=!online||!run.latestFrames||!pinned
+ $('liveRound').textContent='Latest round '+run.round+(play?' · Saved replay':' · Replay paused')
+}
+$('follow').onclick=()=>{choose(-1);heartbeat();refresh()}
+async function refresh(){
+ if(pending&&Date.now()-pending.started<10000)return
+ pending?.abort()
+ const request=new AbortController()
+ pending=request
+ request.started=Date.now()
+ const timeout=setTimeout(()=>request.abort(),8500)
+ try{
+  const response=await fetch('data.json',{cache:'no-store',signal:request.signal})
+  if(!response.ok)throw Error('Unavailable')
+  const next=await response.json()
+  if(pending!==request)return
+  if(next.runID!==d.runID||(next.uiVersion&&next.uiVersion!==d.uiVersion)||next.roadmap?.plan?.length!==plan.length){location.reload();return}
+  if(next.round<run.round){issue='Earlier snapshot received · Retrying';return}
+  checked=Date.now();issue=''
+  const selected=+$('saved').value
+  const follow=selected===-1||(!run.latestFrames&&selected===-2)
+  if(follow&&play&&next.round!==run.round)i=0
+  run=next
+  update()
+  if(follow&&run.latestFrames){
+   $('saved').value=-1
+   if(play)replay=latest(run)
+  }else if(selected===-2&&play)replay=run
+  note();paint()
+ }catch{if(pending===request)issue='Update failed · Retrying'}
+ finally{clearTimeout(timeout);if(pending===request)pending=null;heartbeat()}
+}
+let i=0,play=true,last=performance.now()
+const stacked=matchMedia('(max-width:640px)')
+function layout(){
+ $('field').width=stacked.matches?500:1000
+ $('field').height=stacked.matches?740:370
+ paint()
+}
+const lines=[[0,1,2,3,4,5,6],[3,7,8,9,10],[3,11,12,13,14],[0,15,16,17,18],[0,19,20,21,22]]
+function draw(p,offset,name,col){
+ c.save();c.translate(stacked.matches?0:offset,stacked.matches&&offset?370:0);c.beginPath();c.rect(0,0,500,370);c.clip()
+ const f=p[i],x=v=>210+(v-f[0][0])*123,z=v=>319-v*123
+ c.fillStyle='#21443d';c.fillRect(0,319,500,51);c.fillStyle='#74918b'
+ for(let j=Math.floor(f[0][0])-3;j<Math.ceil(f[0][0])+4;j++)c.fillRect(x(j),319,3,20)
+ c.fillStyle=col;c.font='bold 21px system-ui';c.fillText(name,22,36)
+ c.font='17px monospace';c.fillText((f[0][0]-p[0][0][0]).toFixed(2)+' m',388,36)
+ c.lineCap='round';c.lineJoin='round'
+ lines.forEach((line,j)=>{c.beginPath();c.strokeStyle=j===1||j===3?'#708899':col;c.lineWidth=j===0?15:8
+ for(const k of line)c.lineTo(x(f[k][0]),z(f[k][1]));c.stroke()})
+ c.beginPath();c.arc(x(f[6][0]),z(f[6][1]),13,0,Math.PI*2);c.fillStyle=col;c.fill();c.restore()
+}
+function paint(){
+ const clip=training()
+ c.clearRect(0,0,c.canvas.width,c.canvas.height)
+ if(clip){
+  draw(clip.tracks[0],0,clip.lanes?'Lane '+clip.lanes[0]:'Standing start','#b7cee3')
+  draw(clip.tracks[1],500,clip.lanes?'Lane '+clip.lanes[1]:'Flying start','#c1f482')
+ }else{
+ draw(replay.before,0,plan[replay.level][0]===5?'Gen 4 · turf':'Before','#b7cee3');draw(replay.after,500,'Gen '+plan[replay.level][0]+' · round '+(replay.frameRound??replay.bestRound),'#c1f482')
+ }
+ c.fillStyle='#0c141b'
+ if(stacked.matches)c.fillRect(0,368,500,4)
+ else c.fillRect(498,0,4,370)
+ $('stamp').textContent=(i/30).toFixed(2)+' s';$('seek').value=i
+}
+function frame(t){if(play&&t-last>=1000/30){i=(i+Math.floor((t-last)*.03))%count();last=t-(t-last)%(1000/30);paint()}requestAnimationFrame(frame)}
+$('toggle').onclick=()=>{play=!play;if(play&&+$('saved').value===-1&&run.latestFrames)replay=latest(run);if(play&&+$('saved').value===-2)replay=run;note();last=performance.now();$('toggle').textContent=play?'Pause':'Play';heartbeat()}
+$('seek').oninput=e=>{if(play)$('toggle').click();i=+e.target.value;paint()}
+stacked.addEventListener('change',layout)
+layout();requestAnimationFrame(frame)
+
+update();note()
+heartbeat()
+function openEndurance(){
+ const match=location.hash.match(/^#endurance-([0-9]+)$/)
+ if(!match||!run.history[Number(match[1])-1]?.endurance?.required)return
+ archiveRound=Number(match[1])
+ update()
+ $('saved').value=-3
+ $('clipMode').value='endurance'
+ chooseReplay()
+ $('replay').scrollIntoView()
+}
+if(online){
+ window.addEventListener('hashchange',openEndurance)
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#endurance-"]')
+  if(link&&link.hash===location.hash){e.preventDefault();openEndurance()}
+ })
+ openEndurance()
+ setInterval(refresh,5000)
+ setInterval(heartbeat,1000)
+ addEventListener('online',refresh)
+ addEventListener('pageshow',event=>{if(event.persisted)refresh()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+}
+else if(d.live)setInterval(()=>{if(play&&scope<0&&!page&&!$('find').value&&!$('outcome').value)location.reload()},30000)
+}
+</script></html>

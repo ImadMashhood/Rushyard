@@ -1,0 +1,1 @@
+{"max_abs_error": 0.0007197856903076172, "inputs": ["body_pos", "body_rot_xyzw", "body_vel", "body_ang_vel", "heading_rad_speed_mps"], "steps": 100, "batches": [1, 14]}

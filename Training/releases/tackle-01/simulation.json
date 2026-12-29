@@ -1,0 +1,1419 @@
+{
+  "episodes": 272,
+  "history": [
+    {
+      "test": "original",
+      "score": -1.3977125,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.45064,
+          "pose": 0.40124,
+          "reach": 0.68272,
+          "grip": 132,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9771,
+          "ticks": 16
+        },
+        {
+          "lane": -0.2,
+          "score": -1.56139,
+          "pose": 0.47654,
+          "reach": 0.62244,
+          "grip": 116,
+          "both": 0,
+          "active": 12,
+          "progress": 0.7642,
+          "ticks": 14
+        },
+        {
+          "lane": -0.12,
+          "score": -1.29545,
+          "pose": 0.3875,
+          "reach": 0.58451,
+          "grip": 106,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6958,
+          "ticks": 14
+        },
+        {
+          "lane": 0.05,
+          "score": -1.33874,
+          "pose": 0.33553,
+          "reach": 0.48263,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3944,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -1.15507,
+          "pose": 0.32187,
+          "reach": 0.41491,
+          "grip": 11,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5565,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -1.32578,
+          "pose": 0.33498,
+          "reach": 0.4937,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.1587,
+          "ticks": 19
+        },
+        {
+          "lane": 0.5,
+          "score": -1.32523,
+          "pose": 0.41633,
+          "reach": 0.55723,
+          "grip": 124,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2876,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.7294,
+          "pose": 0.43048,
+          "reach": 0.60346,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8135,
+          "ticks": 10
+        }
+      ],
+      "gains": null
+    },
+    {
+      "test": "imitation",
+      "score": -1.3148575,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.35809,
+          "pose": 0.37177,
+          "reach": 0.66821,
+          "grip": 132,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9741,
+          "ticks": 16
+        },
+        {
+          "lane": -0.2,
+          "score": -1.50845,
+          "pose": 0.46616,
+          "reach": 0.60235,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2242,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.16156,
+          "pose": 0.34712,
+          "reach": 0.5635,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6504,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.24887,
+          "pose": 0.31426,
+          "reach": 0.45764,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3916,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -1.04338,
+          "pose": 0.29886,
+          "reach": 0.39133,
+          "grip": 18,
+          "both": 0,
+          "active": 12,
+          "progress": 0.59,
+          "ticks": 14
+        },
+        {
+          "lane": 0.4,
+          "score": -1.2434,
+          "pose": 0.31858,
+          "reach": 0.46689,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.1652,
+          "ticks": 19
+        },
+        {
+          "lane": 0.5,
+          "score": -1.28626,
+          "pose": 0.4101,
+          "reach": 0.53925,
+          "grip": 127,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2942,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.66885,
+          "pose": 0.4155,
+          "reach": 0.577,
+          "grip": 0,
+          "both": 0,
+          "active": 9,
+          "progress": 0.7446,
+          "ticks": 9
+        }
+      ],
+      "gains": [
+        0.62,
+        0.0,
+        0.0,
+        0.0,
+        0.13,
+        0.18
+      ]
+    },
+    {
+      "test": "center-1",
+      "score": -1.3014375,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.34437,
+          "pose": 0.36974,
+          "reach": 0.66154,
+          "grip": 132,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9717,
+          "ticks": 16
+        },
+        {
+          "lane": -0.2,
+          "score": -1.48949,
+          "pose": 0.4624,
+          "reach": 0.59499,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2308,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.13888,
+          "pose": 0.34184,
+          "reach": 0.55586,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6492,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.22165,
+          "pose": 0.30816,
+          "reach": 0.44847,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3904,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -1.037,
+          "pose": 0.292,
+          "reach": 0.38168,
+          "grip": 10,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5538,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -1.23564,
+          "pose": 0.32127,
+          "reach": 0.45574,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.1639,
+          "ticks": 19
+        },
+        {
+          "lane": 0.5,
+          "score": -1.27919,
+          "pose": 0.41112,
+          "reach": 0.53185,
+          "grip": 128,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2938,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.66528,
+          "pose": 0.41821,
+          "reach": 0.56903,
+          "grip": 0,
+          "both": 0,
+          "active": 9,
+          "progress": 0.7448,
+          "ticks": 9
+        }
+      ],
+      "gains": [
+        0.6365476097832918,
+        -0.17156851437489185,
+        -0.055047326884647675,
+        0.11200053693779238,
+        0.12130185270193133,
+        0.20047867559294463
+      ]
+    },
+    {
+      "test": "top-1",
+      "score": -1.2871025,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.33958,
+          "pose": 0.37416,
+          "reach": 0.64937,
+          "grip": 148,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0416,
+          "ticks": 18
+        },
+        {
+          "lane": -0.2,
+          "score": -1.46479,
+          "pose": 0.4587,
+          "reach": 0.58311,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2002,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.12518,
+          "pose": 0.34184,
+          "reach": 0.54403,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6445,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.20399,
+          "pose": 0.30431,
+          "reach": 0.44261,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3904,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.97953,
+          "pose": 0.28518,
+          "reach": 0.37975,
+          "grip": 23,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6262,
+          "ticks": 15
+        },
+        {
+          "lane": 0.4,
+          "score": -1.22923,
+          "pose": 0.32226,
+          "reach": 0.44892,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2759,
+          "ticks": 21
+        },
+        {
+          "lane": 0.5,
+          "score": -1.26698,
+          "pose": 0.4096,
+          "reach": 0.52537,
+          "grip": 126,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3054,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.68754,
+          "pose": 0.43396,
+          "reach": 0.56614,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8132,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.7168130731863418,
+        -0.3896217013662092,
+        -0.2749975217637993,
+        0.19515035640626016,
+        0.0,
+        0.04118846406329196
+      ]
+    },
+    {
+      "test": "center-2",
+      "score": -1.2590725,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.30417,
+          "pose": 0.36163,
+          "reach": 0.64623,
+          "grip": 124,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9239,
+          "ticks": 15
+        },
+        {
+          "lane": -0.2,
+          "score": -1.44977,
+          "pose": 0.45492,
+          "reach": 0.57883,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2336,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.09266,
+          "pose": 0.33102,
+          "reach": 0.5399,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6468,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.1774,
+          "pose": 0.30286,
+          "reach": 0.4238,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3897,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.98193,
+          "pose": 0.28933,
+          "reach": 0.35566,
+          "grip": 15,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5521,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -1.2276,
+          "pose": 0.33358,
+          "reach": 0.42589,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2324,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.23648,
+          "pose": 0.40185,
+          "reach": 0.51682,
+          "grip": 127,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2861,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.60257,
+          "pose": 0.42703,
+          "reach": 0.55448,
+          "grip": 18,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8101,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.6209396746269802,
+        -0.19238501299152866,
+        0.02049662635453692,
+        0.4085197745965684,
+        0.16184376840781725,
+        0.19538194369588338
+      ]
+    },
+    {
+      "test": "top-2",
+      "score": -1.2361925,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.26879,
+          "pose": 0.35765,
+          "reach": 0.62666,
+          "grip": 132,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9632,
+          "ticks": 16
+        },
+        {
+          "lane": -0.2,
+          "score": -1.41261,
+          "pose": 0.45102,
+          "reach": 0.55774,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2516,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.08155,
+          "pose": 0.33015,
+          "reach": 0.5191,
+          "grip": 90,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5977,
+          "ticks": 12
+        },
+        {
+          "lane": 0.05,
+          "score": -1.1545,
+          "pose": 0.30241,
+          "reach": 0.40759,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3885,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -1.01248,
+          "pose": 0.29177,
+          "reach": 0.34081,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5502,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -1.15625,
+          "pose": 0.35522,
+          "reach": 0.40566,
+          "grip": 34,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2198,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.22048,
+          "pose": 0.40093,
+          "reach": 0.50627,
+          "grip": 127,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2832,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.58288,
+          "pose": 0.43716,
+          "reach": 0.54228,
+          "grip": 28,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8078,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.5727453157942222,
+        -0.3102578917389401,
+        -0.3701428211502695,
+        0.7928005944626015,
+        0.24693707350900812,
+        0.2845389613269105
+      ]
+    },
+    {
+      "test": "center-3",
+      "score": -1.239395,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.28322,
+          "pose": 0.35969,
+          "reach": 0.63383,
+          "grip": 140,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0071,
+          "ticks": 17
+        },
+        {
+          "lane": -0.2,
+          "score": -1.4399,
+          "pose": 0.45632,
+          "reach": 0.56825,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2383,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.08532,
+          "pose": 0.33313,
+          "reach": 0.5295,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.648,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.17054,
+          "pose": 0.30438,
+          "reach": 0.41486,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3897,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.95119,
+          "pose": 0.29204,
+          "reach": 0.34698,
+          "grip": 24,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5883,
+          "ticks": 14
+        },
+        {
+          "lane": 0.4,
+          "score": -1.19816,
+          "pose": 0.33158,
+          "reach": 0.41831,
+          "grip": 5,
+          "both": 0,
+          "active": 12,
+          "progress": 1.218,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.2143,
+          "pose": 0.39667,
+          "reach": 0.5097,
+          "grip": 127,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2834,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.57253,
+          "pose": 0.42493,
+          "reach": 0.54663,
+          "grip": 23,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8085,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8040282495039837,
+        -0.09377112324783338,
+        -0.08280925835992291,
+        0.39622985931608035,
+        0.14059166687552754,
+        0.25282615702589906
+      ]
+    },
+    {
+      "test": "top-3",
+      "score": -1.228805,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.2742,
+          "pose": 0.35976,
+          "reach": 0.62676,
+          "grip": 140,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0046,
+          "ticks": 17
+        },
+        {
+          "lane": -0.2,
+          "score": -1.42997,
+          "pose": 0.45555,
+          "reach": 0.56219,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2316,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.07658,
+          "pose": 0.3328,
+          "reach": 0.52329,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6505,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.16528,
+          "pose": 0.30601,
+          "reach": 0.40793,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3894,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.9721,
+          "pose": 0.29272,
+          "reach": 0.34157,
+          "grip": 15,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5488,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -1.15776,
+          "pose": 0.33863,
+          "reach": 0.41181,
+          "grip": 22,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2251,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.19584,
+          "pose": 0.39102,
+          "reach": 0.50638,
+          "grip": 126,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2859,
+          "ticks": 20
+        },
+        {
+          "lane": 0.6,
+          "score": -1.55871,
+          "pose": 0.42531,
+          "reach": 0.54425,
+          "grip": 27,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8076,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.7562679930394028,
+        0.01210283008968524,
+        -0.21621945254440467,
+        0.5274857596840475,
+        0.14781859689455884,
+        0.24327653299501245
+      ]
+    },
+    {
+      "test": "center-4",
+      "score": -1.20897125,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.27225,
+          "pose": 0.36033,
+          "reach": 0.62417,
+          "grip": 140,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0073,
+          "ticks": 17
+        },
+        {
+          "lane": -0.2,
+          "score": -1.42047,
+          "pose": 0.4538,
+          "reach": 0.55732,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2378,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.08491,
+          "pose": 0.33734,
+          "reach": 0.52003,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6501,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.15534,
+          "pose": 0.30551,
+          "reach": 0.40006,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3898,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.91474,
+          "pose": 0.29537,
+          "reach": 0.33499,
+          "grip": 34,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5826,
+          "ticks": 14
+        },
+        {
+          "lane": 0.4,
+          "score": -1.11531,
+          "pose": 0.33923,
+          "reach": 0.40267,
+          "grip": 33,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2249,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.19443,
+          "pose": 0.39409,
+          "reach": 0.49939,
+          "grip": 135,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3338,
+          "ticks": 21
+        },
+        {
+          "lane": 0.6,
+          "score": -1.51432,
+          "pose": 0.42539,
+          "reach": 0.53687,
+          "grip": 39,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8056,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8322070209432271,
+        -0.09467325064121133,
+        -0.023082486238886785,
+        0.502545837006664,
+        0.10883826114688344,
+        0.32991503429827923
+      ]
+    },
+    {
+      "test": "top-4",
+      "score": -1.18231375,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.26153,
+          "pose": 0.36111,
+          "reach": 0.61442,
+          "grip": 139,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0066,
+          "ticks": 17
+        },
+        {
+          "lane": -0.2,
+          "score": -1.4115,
+          "pose": 0.45453,
+          "reach": 0.5485,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2375,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.08048,
+          "pose": 0.33977,
+          "reach": 0.5114,
+          "grip": 98,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6506,
+          "ticks": 13
+        },
+        {
+          "lane": 0.05,
+          "score": -1.1496,
+          "pose": 0.308,
+          "reach": 0.39032,
+          "grip": 0,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3903,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.87924,
+          "pose": 0.29177,
+          "reach": 0.33254,
+          "grip": 42,
+          "both": 0,
+          "active": 12,
+          "progress": 0.58,
+          "ticks": 14
+        },
+        {
+          "lane": 0.4,
+          "score": -1.00656,
+          "pose": 0.34404,
+          "reach": 0.39279,
+          "grip": 70,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2762,
+          "ticks": 21
+        },
+        {
+          "lane": 0.5,
+          "score": -1.17624,
+          "pose": 0.39031,
+          "reach": 0.49267,
+          "grip": 135,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3316,
+          "ticks": 21
+        },
+        {
+          "lane": 0.6,
+          "score": -1.49336,
+          "pose": 0.42493,
+          "reach": 0.5306,
+          "grip": 43,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8042,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8943767533475753,
+        -0.038826038441469195,
+        -0.0739858449357066,
+        0.5655034027922395,
+        0.0980269937152014,
+        0.33799138928267347
+      ]
+    },
+    {
+      "test": "center-5",
+      "score": -1.15509625,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.25834,
+          "pose": 0.35853,
+          "reach": 0.61694,
+          "grip": 124,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9254,
+          "ticks": 15
+        },
+        {
+          "lane": -0.2,
+          "score": -1.4148,
+          "pose": 0.45468,
+          "reach": 0.55014,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2209,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.09163,
+          "pose": 0.34331,
+          "reach": 0.51257,
+          "grip": 106,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6991,
+          "ticks": 14
+        },
+        {
+          "lane": 0.05,
+          "score": -1.06537,
+          "pose": 0.3118,
+          "reach": 0.38697,
+          "grip": 31,
+          "both": 0,
+          "active": 10,
+          "progress": 0.3917,
+          "ticks": 10
+        },
+        {
+          "lane": 0.21,
+          "score": -0.84727,
+          "pose": 0.29546,
+          "reach": 0.32843,
+          "grip": 44,
+          "both": 2,
+          "active": 12,
+          "progress": 0.5421,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -0.91112,
+          "pose": 0.33363,
+          "reach": 0.39627,
+          "grip": 107,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2875,
+          "ticks": 21
+        },
+        {
+          "lane": 0.5,
+          "score": -1.16991,
+          "pose": 0.39066,
+          "reach": 0.48713,
+          "grip": 134,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3265,
+          "ticks": 21
+        },
+        {
+          "lane": 0.6,
+          "score": -1.48233,
+          "pose": 0.42111,
+          "reach": 0.52722,
+          "grip": 42,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8042,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8226659835696165,
+        -0.001928775207998664,
+        0.1647633190353489,
+        0.6117245475594904,
+        0.11922790872807643,
+        0.3251783143749818
+      ]
+    },
+    {
+      "test": "top-5",
+      "score": -1.12679125,
+      "lanes": [
+        {
+          "lane": -0.35,
+          "score": -1.24841,
+          "pose": 0.36156,
+          "reach": 0.60159,
+          "grip": 124,
+          "both": 0,
+          "active": 12,
+          "progress": 0.9292,
+          "ticks": 15
+        },
+        {
+          "lane": -0.2,
+          "score": -1.41489,
+          "pose": 0.45946,
+          "reach": 0.53854,
+          "grip": 276,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2246,
+          "ticks": 34
+        },
+        {
+          "lane": -0.12,
+          "score": -1.11387,
+          "pose": 0.35849,
+          "reach": 0.4986,
+          "grip": 106,
+          "both": 0,
+          "active": 12,
+          "progress": 0.6996,
+          "ticks": 14
+        },
+        {
+          "lane": 0.05,
+          "score": -1.01768,
+          "pose": 0.32286,
+          "reach": 0.37665,
+          "grip": 49,
+          "both": 0,
+          "active": 11,
+          "progress": 0.4391,
+          "ticks": 11
+        },
+        {
+          "lane": 0.21,
+          "score": -0.77157,
+          "pose": 0.30849,
+          "reach": 0.31724,
+          "grip": 71,
+          "both": 3,
+          "active": 12,
+          "progress": 0.5461,
+          "ticks": 13
+        },
+        {
+          "lane": 0.4,
+          "score": -0.88866,
+          "pose": 0.33559,
+          "reach": 0.37185,
+          "grip": 151,
+          "both": 0,
+          "active": 12,
+          "progress": 1.2289,
+          "ticks": 20
+        },
+        {
+          "lane": 0.5,
+          "score": -1.12651,
+          "pose": 0.38273,
+          "reach": 0.46899,
+          "grip": 134,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3289,
+          "ticks": 21
+        },
+        {
+          "lane": 0.6,
+          "score": -1.43274,
+          "pose": 0.41452,
+          "reach": 0.50829,
+          "grip": 45,
+          "both": 0,
+          "active": 10,
+          "progress": 0.8018,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8929957204835959,
+        0.1392739558221226,
+        0.45044715707331084,
+        0.7125702557541178,
+        0.14090544300799848,
+        0.2643106526158263
+      ]
+    },
+    {
+      "test": "unseen-original",
+      "score": -1.4434825,
+      "lanes": [
+        {
+          "lane": -0.5,
+          "score": -2.0042,
+          "pose": 0.53977,
+          "reach": 0.73445,
+          "grip": 48,
+          "both": 0,
+          "active": 12,
+          "progress": 0.8329,
+          "ticks": 12
+        },
+        {
+          "lane": -0.25,
+          "score": -1.57731,
+          "pose": 0.47579,
+          "reach": 0.63679,
+          "grip": 228,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0933,
+          "ticks": 28
+        },
+        {
+          "lane": -0.07,
+          "score": -1.32993,
+          "pose": 0.41932,
+          "reach": 0.55424,
+          "grip": 105,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5552,
+          "ticks": 13
+        },
+        {
+          "lane": 0.14,
+          "score": -1.22914,
+          "pose": 0.32585,
+          "reach": 0.44192,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5157,
+          "ticks": 13
+        },
+        {
+          "lane": 0.32,
+          "score": -1.1424,
+          "pose": 0.2897,
+          "reach": 0.44473,
+          "grip": 0,
+          "both": 0,
+          "active": 12,
+          "progress": 1.0052,
+          "ticks": 20
+        },
+        {
+          "lane": 0.55,
+          "score": -1.40405,
+          "pose": 0.43395,
+          "reach": 0.58398,
+          "grip": 110,
+          "both": 0,
+          "active": 12,
+          "progress": 1.3336,
+          "ticks": 20
+        },
+        {
+          "lane": 0.65,
+          "score": -1.75157,
+          "pose": 0.4293,
+          "reach": 0.61409,
+          "grip": 0,
+          "both": 0,
+          "active": 9,
+          "progress": 0.7335,
+          "ticks": 9
+        },
+        {
+          "lane": 0.8,
+          "score": -1.10926,
+          "pose": 0.42572,
+          "reach": 0.2676,
+          "grip": 53,
+          "both": 1,
+          "active": 10,
+          "progress": 0.789,
+          "ticks": 10
+        }
+      ],
+      "gains": null
+    },
+    {
+      "test": "unseen-wrap",
+      "score": -1.2176825,
+      "lanes": [
+        {
+          "lane": -0.5,
+          "score": -1.7339,
+          "pose": 0.47472,
+          "reach": 0.65257,
+          "grip": 53,
+          "both": 0,
+          "active": 11,
+          "progress": 0.8292,
+          "ticks": 11
+        },
+        {
+          "lane": -0.25,
+          "score": -1.4099,
+          "pose": 0.45014,
+          "reach": 0.55655,
+          "grip": 108,
+          "both": 0,
+          "active": 12,
+          "progress": 0.723,
+          "ticks": 13
+        },
+        {
+          "lane": -0.07,
+          "score": -1.16344,
+          "pose": 0.39909,
+          "reach": 0.46067,
+          "grip": 105,
+          "both": 0,
+          "active": 12,
+          "progress": 0.5561,
+          "ticks": 13
+        },
+        {
+          "lane": 0.14,
+          "score": -0.79247,
+          "pose": 0.31446,
+          "reach": 0.32409,
+          "grip": 72,
+          "both": 3,
+          "active": 12,
+          "progress": 0.5095,
+          "ticks": 13
+        },
+        {
+          "lane": 0.32,
+          "score": -0.7184,
+          "pose": 0.30698,
+          "reach": 0.3238,
+          "grip": 212,
+          "both": 2,
+          "active": 12,
+          "progress": 1.0791,
+          "ticks": 22
+        },
+        {
+          "lane": 0.55,
+          "score": -1.22123,
+          "pose": 0.40873,
+          "reach": 0.49185,
+          "grip": 97,
+          "both": 0,
+          "active": 12,
+          "progress": 1.281,
+          "ticks": 19
+        },
+        {
+          "lane": 0.65,
+          "score": -1.50209,
+          "pose": 0.42097,
+          "reach": 0.53596,
+          "grip": 39,
+          "both": 0,
+          "active": 10,
+          "progress": 0.7961,
+          "ticks": 10
+        },
+        {
+          "lane": 0.8,
+          "score": -1.20003,
+          "pose": 0.43624,
+          "reach": 0.30821,
+          "grip": 49,
+          "both": 1,
+          "active": 10,
+          "progress": 0.7973,
+          "ticks": 10
+        }
+      ],
+      "gains": [
+        0.8929957204835959,
+        0.1392739558221226,
+        0.45044715707331084,
+        0.7125702557541178,
+        0.14090544300799848,
+        0.2643106526158263
+      ]
+    }
+  ]
+}

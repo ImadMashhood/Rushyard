@@ -1,0 +1,33 @@
+{
+  "sources": [
+    {
+      "url": "https://www.nfl.com/videos/quinshon-judkins-runs-40-yard-dash-at-2025-combine",
+      "start": 122,
+      "frames": 156,
+      "accepted": 11
+    },
+    {
+      "url": "https://www.nfl.com/videos/rj-harvey-runs-40-yard-dash-at-2025-combine",
+      "start": 248,
+      "frames": 156,
+      "accepted": 10
+    },
+    {
+      "url": "https://www.nfl.com/videos/tez-johnson-runs-40-yard-dash-at-2025-combine",
+      "start": 75,
+      "frames": 156,
+      "accepted": 8
+    },
+    {
+      "url": "https://www.nfl.com/videos/treveyon-henderson-runs-40-yard-dash-at-2025-combine",
+      "start": 802,
+      "frames": 156,
+      "accepted": 6
+    }
+  ],
+  "cycles": {
+    "Burst": 3,
+    "Quick": 11,
+    "Long": 21
+  }
+}

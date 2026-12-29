@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Breakaway · Contact recovery</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--lime:#bafa72;--light:#a6bfd2;--blue:#78c7ff;--warn:#ffbb87;--edge:#2b4050}
+body{background:#091119;color:#f3f7fa;max-width:1120px;padding:0 18px 60px;margin:auto;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.line,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid var(--edge)}header b{font-size:21px;font-style:italic;letter-spacing:.09em;color:var(--lime)}
+nav{gap:22px}a{color:#c7ddeb;text-decoration:none}a:hover{color:white}small,p,label,.sub{color:var(--light);font-size:13px}p{margin:6px 0}h1,h2{margin:0;letter-spacing:-.025em}h1{font-size:clamp(26px,4vw,38px)}h2{font-size:18px}.cap{text-transform:uppercase;font-size:11px;letter-spacing:.12em;font-weight:750;color:var(--light)}
+section{background:#111e2a;border:1px solid var(--edge);padding:20px;border-radius:16px;margin:16px 0}main{padding-top:22px}button,select{font:inherit;font-weight:600;font-size:13px;padding:9px;border-radius:8px;background:#1a2e40;color:white;border:1px solid #38536a;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:var(--lime)}.on,#play{color:#101d22;background:var(--lime);border-color:transparent;min-width:68px}.green{color:var(--lime)}.orange{color:var(--warn)}.blue{color:var(--blue)}
+progress{display:block;width:100%;height:10px;accent-color:var(--lime);margin:10px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}.stats strong{display:block;font-size:24px;letter-spacing:-.03em}
+.bar{justify-content:flex-start;margin:12px 0;gap:8px}input{accent-color:var(--lime);vertical-align:middle}#seek{flex:1;min-width:80px}
+canvas{display:block;width:100%;border-radius:10px}#field{height:clamp(240px,30vw,340px);touch-action:none;cursor:grab}#trend{height:150px;cursor:pointer}#speed{height:88px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px;margin-top:10px}th,td{padding:10px 8px;border-bottom:1px solid #263948}th{color:var(--light);font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:6px}
+tr.pick{background:#213b42}tbody tr:hover{background:#1f3446}td button{padding:5px 8px;font-size:12px}#notice{color:var(--warn)}#history{max-height:310px}#history th{position:sticky;top:0;background:#111e2a}
+details{margin-top:12px}summary{cursor:pointer;color:var(--light)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair section{margin:0}
+@media(max-width:700px){body{padding:0 10px 42px}section{padding:13px}.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats strong{font-size:21px}nav{gap:14px}header{padding:14px 0}label{font-size:12px}.bar{gap:6px}#seek{order:5;flex-basis:100%}#field{height:226px}select{max-width:100%}}
+#queue td:nth-child(2),#queue th:nth-child(2){text-align:left}
+@media(max-width:700px){
+ #queue table,#queue tbody{display:block}
+ #queue thead{display:none}
+ #queue tr{display:grid;grid-template-columns:50px 1fr auto;gap:1px 6px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--edge)}
+ #queue td{white-space:normal;text-align:left;padding:0;border:0}
+ #queue td:first-child{grid-row:1/3;text-align:center}
+ #queue td:nth-child(2){grid-column:2/4}
+ #queue td:nth-child(3){color:var(--light);font-size:12px}
+ #queue td:nth-child(3):after{content:' rounds'}
+ #queue td:nth-child(4){font-size:12px;color:var(--blue)}
+ #queue td:nth-child(n+5){display:none}
+}
+</style>
+<header><b>BREAKAWAY</b><nav><a class="green" href="/mobile.mp4">▶ Watch passes</a><a href="/angles">Film room</a><a class="green" href="/hand/">Hand-keyed animations</a><a href="/control">Gen 5.5</a><a href="/sprint">Sprint</a><a href="/skeletons">Skeletons</a></nav></header>
+<main><div class="line"><span id="stageLabel" class="cap green">Gen 5.6 &nbsp; / &nbsp; Physical recovery</span><span id="live" class="sub">Connecting…</span></div>
+<h1>Run through contact</h1><p id="task"></p>
+<section><div class="line"><h2>Contact training queue</h2><select id="stage" aria-label="View training stage"></select></div>
+<div id="queue" class="scroll"></div><p id="chain"></p></section>
+<div id="notice" role="status"></div>
+<section><div class="line"><h2 id="round">Loading results…</h2><span id="eta" class="sub"></span></div>
+<progress id="progress" value="0" max="100"></progress>
+<div id="stats" class="stats"></div>
+<div id="gain"></div><p id="gate"></p><details><summary>How a round passes</summary><p>All eight must stay upright for 10 seconds and finish within 1 m/s of target. All seven hit runners must regain that pace with sideways speed below 0.55 m/s for 0.4 seconds within 2.5 seconds of the hit ending. Average score must reach 80. A fall at any point zeros that run.</p>
+<p>Scoring starts after the 2-second launch. Pace contributes 30%, body position relative to the hips 20%, posture 20%, sideways control 15%, low foot movement 10% and smooth motor commands 5%. These are simulation measures. A score of 90 does not mean 90% realism.</p></details></section>
+<section><div class="line"><h2>Impact replay</h2><select id="which" aria-label="Round"></select></div>
+<div class="bar"><select id="lane" aria-label="Test runner"></select><select id="compare" aria-label="Comparison"><option value="b">vs. tracker alone</option><option value="a">vs. Gen 5.5</option><option value="best">vs. best round</option></select><button id="hit">Jump to hit</button><label><input id="ghost" type="checkbox"> Target pose</label></div>
+<div class="line"><b class="blue" id="left"></b><b class="green" id="right"></b></div>
+<canvas id="field" aria-label="Drag to rotate the view of both runners"></canvas>
+<div class="bar"><button id="play">Pause</button><input id="seek" aria-label="Playback time" type="range" min="0" max="300" value="0"><span id="time"></span>
+<select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="reset">Reset view</button></div>
+<div class="line"><small>Forward speed · m/s</small><small>Drag the runners to orbit</small></div>
+<canvas id="speed"></canvas><p id="detail"></p><div id="metrics" class="stats"></div>
+</section>
+<section><div class="line"><h2 id="testTitle">Fixed tests</h2><span class="sub">Select a test to replay it above</span></div><div class="scroll" id="tests"></div><p>Hip height below 0.60 m or head height within 0.26 m of the hips counts as a fall. Drift is measured from the hit. Foot speed near the ground approximates sliding.</p></section>
+<section><h2>Model comparison</h2><div class="scroll" id="models"></div><p>Round 0 is the starting model for this stage. The target comes from the saved Gen 5.5 runner with small arm and leg adjustments from sprint drill 01. Each candidate faces the same tests. Best prioritizes a pass, then upright count, recoveries and score.</p></section>
+<section><div class="line"><h2>Training history</h2><span><span class="green">● Score</span> &nbsp; <span class="blue">● Upright %</span></span></div><canvas id="trend"></canvas><p>Tap the chart or a round to pin it. Choose Latest in the replay to follow training again.</p><div class="scroll" id="history"></div><p>Each update uses 192 simulations with varying grip, timing and force. Training survival includes exploration. The eight fixed tests run separately with exploration off.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), fix=(x,n=1)=>x==null?'—':x.toFixed(n),green='#bafa72',blue='#78c7ff',orange='#ffbb87'
+let d,record,choice='live',lane=4,source='',clips,seq=0,frame=0,playing=true,yaw=-.42,pitch=.18,last=performance.now(),ref
+const stat=(k,v)=>'<div><span class="cap">'+k+'</span><strong>'+v+'</strong></div>'
+const table=(cols,rows)=>'<table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([sel,...cells])=>'<tr class="'+(sel?'pick':'')+'">'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const push=r=>r.site?r.site+' · '+r.force+' N '+r.direction:r.force?Math.abs(r.force)+' N '+(r.force>0?'left':'right'):'Clean run'
+const result=r=>!r.up?'Fell at '+fix(r.fall,2)+' s':!r.force?'Upright':r.recovery==null?'Missed recovery':'Back in '+fix(r.recovery,2)+' s'
+const pick=r=>'<button data-round="'+r.round+'">R'+r.round+(r.kept?' ★':'')+'</button>'
+const options=list=>list.map(([v,k])=>'<option value="'+v+'">'+k+'</option>').join('')
+const mins=t=>Math.floor(t/60)+'m '+Math.floor(t%60)+'s'
+async function json(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()}
+let pinnedStage='',requestId=0
+function schedule(){
+ const plan=d.schedule, q=plan.queue, chosen=plan.stages.find(x=>x.key===d.selected)
+ $('stageLabel').textContent='Gen '+chosen.label+'  /  Physical recovery'
+ $('task').textContent=chosen.title+' at '+chosen.speed+' m/s. Joint corrections start after contact.'
+ $('stage').innerHTML=options([['','Follow active stage'],...plan.stages.filter(x=>x.ready).map(x=>[x.key,'Gen '+x.label+' · saved rounds'])])
+ $('stage').value=pinnedStage
+ $('queue').innerHTML=table(['Gen','Drill','Rounds','Status','Best','Passed'],plan.stages.map(x=>[x.key===d.selected,x.ready?'<button data-stage="'+x.key+'">'+x.label+'</button>':x.label,x.title+' · '+x.speed+' m/s',(x.round??0)+' / '+x.limit,x.status,x.ready?fix(x.score,2):'—',x.ready?(x.passed?'Yes':'No'):'—']))
+ let note=q.status==='Failed'||q.status==='Paused'?'Queue '+q.status.toLowerCase()+' at '+q.stage.replace('-','.')+'. ':q.status==='Starting'?'Preparing '+q.stage.replace('-','.')+'. ':''
+ $('chain').textContent=note+'Each stage runs for 100 rounds. The best saved model carries forward even if the full stage has not passed. New bests must retain earlier results.'
+}
+function showStage(key){
+ pinnedStage=key;choice='live';source='';clips=null;ref=null;seq++;$('ghost').checked=false;poll()
+}
+$('stage').onchange=e=>showStage(e.target.value)
+$('queue').onclick=e=>{if(e.target.dataset.stage)showStage(e.target.dataset.stage)}
+function refresh(){
+ const current=d.history.at(-1),best=d.history[d.best],recent=d.history.slice(1).slice(-5)
+ let sec=recent.reduce((a,b)=>a+b.seconds,0)/recent.length
+ $('round').textContent='Round '+d.round+' / '+d.limit+'   ·   Best R'+d.best
+ $('progress').max=d.limit;$('progress').value=d.round
+ $('eta').textContent=mins(d.updated-d.started)+' elapsed'+(sec&&d.status==='Training'?'  ·  ~'+mins(sec*(d.limit-d.round))+' remaining':'')
+ $('stats').innerHTML=stat('Latest score',fix(current.score,2)+' / 100')+stat('Upright',current.up+' / 8')+stat('Recovered',current.back+' / 7')+stat('Best score',fix(best.score,2))
+ const delta=x=>(x>0?'+':'')+fix(x,2)
+ let mean=recent.reduce((a,r)=>a+r.score,0)/recent.length
+ $('gain').innerHTML='<b>Best vs. tracker</b> &nbsp; '+delta(best.score-d.b.score)+' points · '+(best.up-d.b.up)+' extra upright · '+(best.back-d.b.back)+' extra recoveries'+(recent.length?' <p>Last '+recent.length+' rounds averaged '+fix(mean,2)+' points ('+delta(mean-d.b.score)+' vs. tracker).</p>':'')
+ $('gate').innerHTML=current.passed?'<b class="green">All checks passed.</b>':'<b class="orange">Still needed</b> &nbsp; '+[current.up<8&&(8-current.up)+' more upright',current.back<7&&(7-current.back)+' more recoveries',current.pace<8&&(8-current.pace)+' more at finishing pace',current.score<80&&'score of 80'].filter(Boolean).join(' · ')
+ $('which').innerHTML=options([['live','Latest · R'+d.round],['best','Best · R'+d.best],...d.history.slice().reverse().map(r=>[r.round,'Round '+r.round+' · '+fix(r.score)])]);$('which').value=choice
+ $('lane').innerHTML=options(current.rows.map((r,i)=>[i,'Test '+(i+1)+' · '+push(r)]));$('lane').value=lane
+ $('models').innerHTML=table(['Controller','Score','Upright','Recovered','At pace','Passed'],[['Gen 5.5 · R'+d.parent,d.a],['Tracker alone',d.b],...(d.inherited?[[('Start · Gen '+d.inherited.replace('-','.')+' R'+d.inheritedRound),d.history[0]]]:[]),['Latest · R'+d.round,current],['Best · R'+d.best,best]].map(([label,r])=>[false,label,fix(r.score,2),r.up+'/8',r.back+'/7',r.pace+'/8',r.passed?'Yes':'No']))
+ if(d.inherited)$('gain').innerHTML+='<p>Best vs. inherited model &nbsp; '+delta(best.score-d.history[0].score)+' points · '+(best.back-d.history[0].back)+' extra recoveries</p>'
+ $('history').innerHTML=table(['Round','Score','Up','Back','Earlier tests','Train up','Samples','Grip','Actor loss','Value loss','Clipped','Time'],d.history.slice().reverse().map(r=>[r.round===d.best,pick(r),fix(r.score,2),r.up+'/8',r.back+'/7',r.retention?(Object.values(r.retention).every(x=>x.ok)?'Retained':'Rejected'):'—',r.batch?r.trainUp+'/'+r.batch:'—',r.samples??'—',fix(r.grip,3),fix(r.actor,4),fix(r.critic,3),r.clip==null?'—':fix(100*r.clip)+'%',r.seconds?fix(r.seconds)+' s':'—']))
+ select()
+}
+function gain(x,b){
+ function diff(v,t){return '<span class="'+(v>.005?'green':v<-.005?'orange':'')+'">'+(v>0?'+':'')+fix(v,2)+t+'</span>'}
+ if(x.up!==b.up)return x.up?'<span class="green">Saved fall</span>':'<span class="orange">New fall</span>'
+ if(!x.up)return diff(x.fall-b.fall,' s upright')
+ if(x.recovery!=null&&b.recovery!=null)return diff(b.recovery-x.recovery,' s faster')
+ if(x.recovery!==b.recovery)return x.recovery==null?'Lost recovery':'New recovery'
+ return diff(x.score-b.score,' pts')
+}
+function select(jump=false){
+ let best=d.history[d.best]
+ record=choice==='live'?d.history.at(-1):choice==='best'?best:d.history[+choice]
+ let r=record.rows[lane],comp=$('compare').value,other=comp==='best'?best:d[comp]
+ $('testTitle').textContent='Fixed tests · R'+record.round
+ $('tests').innerHTML=table(['Test','Hit at','Result','vs. tracker','Score','Finish m/s','Min hip m','Drift m','Pose cm','Foot m/s'],record.rows.map((x,i)=>[i===lane,'<button data-lane="'+i+'">'+(i+1)+' · '+push(x)+'</button>',x.force?fix(x.start,2)+' s':'—',result(x),gain(x,d.b.rows[i]),fix(x.score,2),fix(x.finish,2),fix(x.height,2),fix(x.drift,2),fix(x.pose),fix(x.slip,2)]))
+ $('detail').textContent='Test '+(lane+1)+' · '+push(r)+(r.force?' at '+fix(r.start,2)+' s for '+Math.round(r.duration*1000)+' ms':'')+'   ·   '+result(r)
+ $('metrics').innerHTML=stat('Distance',fix(r.distance)+' m')+stat('Mean pace',fix(r.speed,2)+' m/s')+stat('Pose error',fix(r.pose)+' cm')+stat('Score',fix(r.score))
+ let key=d.selected+'_'+other.key+'-'+lane+'_'+record.key+'-'+lane
+ if(jump)frame=r.force?Math.max(0,Math.round(r.start*30)-22):0
+ if(key===source&&clips)return
+ source=key;clips=null;let ticket=++seq
+ $('left').textContent='Loading…';$('right').textContent=''
+ Promise.all([other,record].map(x=>json('/replay56/'+d.selected+'/'+x.key+'-'+lane+'.json'))).then(pair=>{
+ if(ticket!==seq)return;clips=pair
+ $('left').textContent=comp==='a'?'Gen 5.5':comp==='b'?'Tracker':'Best · R'+other.round
+ $('right').textContent='Round '+record.round
+ }).catch(()=>{if(ticket===seq){source='';$('left').textContent='Replay unavailable'}})
+}
+const parents=[-1,0,1,2,3,4,5,3,7,8,9,3,11,12,13,0,15,16,17,0,19,20,21]
+function surface(id){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight,z=Math.min(devicePixelRatio,2)
+ if(c.width!==Math.round(w*z)||c.height!==Math.round(h*z)){c.width=Math.round(w*z);c.height=Math.round(h*z)}
+ const g=c.getContext('2d');g.setTransform(z,0,0,z,0,0);g.clearRect(0,0,w,h);g.font='12px system-ui'
+ return [g,w,h]
+}
+function line(g,points,col,size=1){
+ g.beginPath();for(let [x,y] of points)g.lineTo(x,y);g.lineWidth=size;g.strokeStyle=col;g.stroke()
+}
+function render(i){
+ let [g,w,h]=surface('field')
+ g.fillStyle='#0a1a22';g.fillRect(0,0,w,h)
+ if(!clips)return
+ const r=record.rows[lane],hit=r.force&&i>=Math.round(r.start*30)&&i<Math.round((r.start+r.duration)*30)
+ const scale=Math.min(h*.34,w*.182),sn=Math.sin(yaw),cs=Math.cos(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch)
+ for(let k=0;k<2;k++){
+ const clip=clips[k],body=clip.xyz[i],root=body[0],cx=(k+.5)*w/2,color=k?green:blue
+ g.save();g.beginPath();g.rect(k*w/2,0,w/2-1,h);g.clip()
+ g.fillStyle=hit?'#423527':'#10282c';g.fillRect(k*w/2,0,w/2-1,h)
+ function project([x,y,z]){x-=root[0];y-=root[1];return [cx+(cs*x-sn*y)*scale,h*.5-((z-.86)*cp-(sn*x+cs*y)*sp)*scale]}
+ for(let m=-7;m<=7;m++){
+ let x=Math.floor(root[0])+m,y=Math.floor(root[1])+m
+ line(g,[project([x,y-m-8,0]),project([x,y-m+8,0])],x%5?'#24504d':'#497873')
+ line(g,[project([x-m-8,y,0]),project([x-m+8,y,0])],'#24504d')
+ }
+ function skeleton(points,c,th){
+ let xy=points.map(project);g.lineCap='round'
+ parents.forEach((p,j)=>{if(p>=0)line(g,[xy[p],xy[j]],c,th*(j<5?1.6:1))})
+ g.fillStyle=c;g.beginPath();g.arc(...xy[6],scale*.109,0,7);g.fill()
+ }
+ if($('ghost').checked&&ref){
+ let q=ref.xyz[i];skeleton(q.map(p=>p.map((v,j)=>j===2?v:v-q[0][j]+root[j])),'#ffffff66',2)
+ }
+ skeleton(body,color,Math.max(3,scale*.061))
+ g.fillStyle=color;g.fillText(fix(clip.speed[i],2)+' m/s',10+k*w/2,21)
+ g.fillText(fix(root[0])+' m',10+k*w/2,h-12)
+ if(hit){g.fillStyle=orange;g.fillText('HIT',w*(k+1)/2-38,21)}
+ g.restore()
+ }
+}
+function plot(id,lines,lo,hi,n,x,labels){
+ const [g,w,h]=surface(id),X=j=>32+j*(w-48)/Math.max(1,n),Y=y=>12+(hi-y)*(h-35)/(hi-lo)
+ g.fillStyle='#a6bfd2';g.font='11px system-ui'
+ for(let v of [lo,(hi+lo)/2,hi]){line(g,[[32,Y(v)],[w-16,Y(v)]],'#334553');g.fillText(v,3,Y(v)+4)}
+ for(let [a,c] of lines){line(g,a.map((v,j)=>[X(j),Y(v)]),c,2);g.fillStyle=c;g.beginPath();g.arc(X(a.length-1),Y(a.at(-1)),3,0,7);g.fill()}
+ if(id==='speed'&&record.rows[lane].force){let t=X(record.rows[lane].start*30);line(g,[[t,8],[t,h-22]],orange,2)}
+ line(g,[[X(x),8],[X(x),h-22]],'#ffffff90')
+ g.fillStyle='#a6bfd2';g.fillText(labels[0],32,h-5);g.textAlign='right';g.fillText(labels[1],w-12,h-5)
+}
+function trend(){if(d&&record)plot('trend',[[d.history.map(r=>r.score),green],[d.history.map(r=>r.up*12.5),blue]],0,100,d.round,record.round,['R0','R'+d.round])}
+function tick(now){
+ if(playing&&clips){frame+=Math.min(100,now-last)*.03*Number($('rate').value);if(frame>300)frame=0}
+ last=now
+ let i=Math.round(frame)
+ $('time').textContent=fix(i/30,2)+' s';$('seek').value=i
+ render(i)
+ if(clips)plot('speed',[[clips[0].speed,blue],[clips[1].speed,green]],-2,8,300,i,['0 s','10 s'])
+ else surface('speed')
+ requestAnimationFrame(tick)
+}
+function pause(play){playing=play;$('play').textContent=playing?'Pause':'Play'}
+$('play').onclick=()=>pause(!playing)
+$('seek').oninput=e=>{pause(false);frame=+e.target.value}
+$('hit').onclick=()=>{if(record){select(true);pause(true)}}
+$('lane').onchange=e=>{lane=+e.target.value;select(true)}
+$('compare').onchange=()=>select()
+$('which').onchange=e=>{choice=e.target.value;select();trend()}
+$('ghost').onchange=async()=>{if(!ref)ref=await json('/replay56/'+d.selected+'/ref.json')}
+function pin(r){choice=String(r);$('which').value=choice;select(true);trend()}
+$('history').onclick=e=>{if(e.target.dataset.round)pin(+e.target.dataset.round)}
+$('tests').onclick=e=>{if(e.target.dataset.lane){lane=+e.target.dataset.lane;$('lane').value=lane;select(true);$('field').scrollIntoView({block:'center'})}}
+$('trend').onclick=e=>{if(d)pin(Math.max(0,Math.min(d.round,Math.round((e.offsetX-32)*d.round/($('trend').clientWidth-48)))))}
+let drag
+$('field').onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];$('field').setPointerCapture(e.pointerId)}
+$('field').onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.013;pitch=Math.max(-.15,Math.min(1.45,drag[3]+(e.clientY-drag[1])*.009))}}
+$('field').onlostpointercapture=()=>drag=null
+$('reset').onclick=()=>{yaw=-.42;pitch=.18}
+window.onresize=trend
+let timer
+async function poll(){
+ clearTimeout(timer)
+ let id=++requestId
+ try{
+ const data=await json(pinnedStage?'/recovery-'+pinnedStage+'.json':'/recovery.json'),prev=d?.updated
+ if(id!==requestId)return
+ if(d?.selected!==data.selected){ref=null;choice='live';source='';clips=null;seq++;$('ghost').checked=false}
+ d=data;schedule()
+ $('live').textContent=d.status+' · updated '+d.age+'s ago'
+ $('notice').textContent=d.status==='Training'&&d.age>90?'No update in over 90 seconds. Showing the last saved tests.':''
+ if(prev!==d.updated||!source){refresh();trend();if(!prev)select(true)}
+ }catch(e){$('notice').textContent='Could not refresh results. Retrying…';console.error(e)}
+ if(id===requestId)timer=setTimeout(poll,4000)
+}
+poll();requestAnimationFrame(tick)
+</script></html>

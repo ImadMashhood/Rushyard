@@ -1,0 +1,37 @@
+{
+  "source": "gen5-7a/policy-9.pt",
+  "fit_trials": 256,
+  "unseen_trials": 64,
+  "frames_per_trial": 18,
+  "units": "cm, pre-blend. Simulated chest pushes at 4 m/s only.",
+  "channels": [
+    "chest_forward",
+    "chest_right",
+    "head_forward",
+    "head_right",
+    "hip_z",
+    "left_wrist",
+    "right_wrist",
+    "pads"
+  ],
+  "no_response_mae": [
+    4.7893829345703125,
+    4.994700908660889,
+    2.1852211952209473,
+    2.376546621322632,
+    5.832113265991211,
+    5.038684368133545,
+    5.6942925453186035,
+    3.738961935043335
+  ],
+  "distilled_mae": [
+    1.8624496459960938,
+    1.7133288383483887,
+    0.6970847249031067,
+    0.7426856160163879,
+    2.561333656311035,
+    2.0925021171569824,
+    2.724256753921509,
+    2.208003282546997
+  ]
+}

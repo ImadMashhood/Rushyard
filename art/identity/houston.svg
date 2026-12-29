@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 470" width="600" height="470">
+<title>Houston — Lone star charro</title>
+<!-- palette b51b38 ffac42 23152f fff7e7 -->
+<defs>
+ <path id="rim" d="M22 207 Q71 233 137 246 L172 155 Q207 69 261 38 Q301 15 340 38 Q396 71 427 155 L464 246 Q523 235 578 207 L565 282 Q558 368 438 414 Q382 436 300 453 Q214 435 162 414 Q44 369 35 282Z"/>
+ <path id="star" d="M300 241 L320 303 L385 303 L332 342 L352 404 L300 365 L248 404 L268 342 L215 303 L280 303Z"/>
+</defs>
+<use xlink:href="#rim" fill="#23152f" stroke="#fff7e7" stroke-width="20" stroke-linejoin="round"/>
+<!-- crown -->
+<path fill="#ffac42" d="M175 212 Q232 45 300 47 Q369 48 425 212 Q298 160 175 212"/>
+<path fill="#ffe498" d="M205 175 Q249 63 298 61 Q341 57 384 155 L350 140 L368 162 Q307 146 275 150 L295 134 L238 160 L255 136Z"/>
+<path fill="#fff7e7" d="M236 128 Q264 68 302 65 Q336 69 356 111 Q301 76 236 128"/>
+<path fill="#b51b38" d="M204 223 L188 210 L171 223 L157 265 Q210 280 264 279 L300 226 L335 279 Q388 279 443 265 L429 223 L412 210 L396 223 L373 200 L351 218 L327 192 L300 212 L273 192 L249 218 L227 200Z"/>
+<path fill="#23152f" d="M159 261 Q300 209 441 261 L439 279 H163Z"/>
+<path fill="#ff6642" d="M181 252 L195 225 L210 241ZM224 239 L233 216 L251 235ZM265 230 L277 210 L293 228ZM307 228 L323 210 L335 230ZM349 235 L367 216 L376 239ZM390 241 L405 225 L419 252Z"/>
+<!-- embroidered brim -->
+<path fill="#b51b38" d="M42 245 Q303 342 558 245 Q553 307 518 331 Q450 401 300 427 Q145 396 82 331 Q44 295 42 245Z"/>
+<path fill="#ec3040" d="M43 247 Q300 349 557 247 L545 283 Q308 391 55 283Z"/>
+<path fill="#ffac42" d="M38 234 Q289 333 562 234 L555 263 Q299 361 45 263Z"/>
+<path fill="#fff7e7" d="M42 238 Q295 336 558 238 Q305 364 42 238"/>
+<path fill="#23152f" d="M58 292 Q246 386 542 292 L510 341 L419 388 L300 423 L177 386 L90 341Z"/>
+<g id="stitch">
+<path fill="#ffac42" d="M54 286 L123 313 L107 319 L123 335 L78 309 L73 305Z M126 342 L161 319 L190 362 L154 357 L152 360 Z M190 369 L223 337 L257 387 L225 390Z"/>
+<path fill="#b51b38" d="M143 343 L157 335 L170 350Z M209 368 L222 355 L236 378Z"/>
+</g>
+<use xlink:href="#stitch" transform="translate(600 0) scale(-1 1)"/>
+<path fill="#ffac42" d="M67 305 Q116 361 300 410 Q484 361 533 305 Q492 380 300 435 Q110 379 67 305"/>
+<use xlink:href="#star" stroke="#23152f" stroke-width="27" stroke-linejoin="round" fill="#ffac42"/>
+<use xlink:href="#star" fill="#fff7e7"/>
+<path fill="#ffac42" d="M300 241 L320 303 L300 331 L385 303 L332 342 L300 331 L352 404 L300 365 L300 331 L248 404 L268 342 L300 331 L215 303 L280 303 L300 331Z"/>
+</svg>

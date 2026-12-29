@@ -1,0 +1,164 @@
+{
+  "median_stride_seconds": 0.4252177757181728,
+  "cycles": 452,
+  "included_windows": 35,
+  "shots": [
+    {
+      "id": "dash-000505",
+      "usable_leg_cycles": 16
+    },
+    {
+      "id": "dash-001595",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-003004",
+      "usable_leg_cycles": 10
+    },
+    {
+      "id": "dash-004188",
+      "usable_leg_cycles": 15
+    },
+    {
+      "id": "dash-005357",
+      "usable_leg_cycles": 8
+    },
+    {
+      "id": "dash-007035",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-008114",
+      "usable_leg_cycles": 10
+    },
+    {
+      "id": "dash-009328",
+      "usable_leg_cycles": 11
+    },
+    {
+      "id": "dash-010691",
+      "usable_leg_cycles": 13
+    },
+    {
+      "id": "dash-012415",
+      "usable_leg_cycles": 9
+    },
+    {
+      "id": "dash-013718",
+      "usable_leg_cycles": 12
+    },
+    {
+      "id": "dash-015007",
+      "usable_leg_cycles": 13
+    },
+    {
+      "id": "dash-015951",
+      "usable_leg_cycles": 8
+    },
+    {
+      "id": "dash-017165",
+      "usable_leg_cycles": 10
+    },
+    {
+      "id": "dash-018993",
+      "usable_leg_cycles": 16
+    },
+    {
+      "id": "dash-020012",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-020357",
+      "usable_leg_cycles": 15
+    },
+    {
+      "id": "dash-020701",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-021316",
+      "usable_leg_cycles": 11
+    },
+    {
+      "id": "dash-022500",
+      "usable_leg_cycles": 0
+    },
+    {
+      "id": "dash-023908",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-024987",
+      "usable_leg_cycles": 10
+    },
+    {
+      "id": "dash-025916",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-026740",
+      "usable_leg_cycles": 17
+    },
+    {
+      "id": "dash-027190",
+      "usable_leg_cycles": 8
+    },
+    {
+      "id": "dash-027549",
+      "usable_leg_cycles": 19
+    },
+    {
+      "id": "dash-027939",
+      "usable_leg_cycles": 17
+    },
+    {
+      "id": "dash-029527",
+      "usable_leg_cycles": 15
+    },
+    {
+      "id": "dash-030756",
+      "usable_leg_cycles": 12
+    },
+    {
+      "id": "dash-032000",
+      "usable_leg_cycles": 15
+    },
+    {
+      "id": "dash-033948",
+      "usable_leg_cycles": 14
+    },
+    {
+      "id": "dash-035162",
+      "usable_leg_cycles": 11
+    },
+    {
+      "id": "dash-036525",
+      "usable_leg_cycles": 17
+    },
+    {
+      "id": "dash-037844",
+      "usable_leg_cycles": 12
+    },
+    {
+      "id": "dash-039852",
+      "usable_leg_cycles": 8
+    },
+    {
+      "id": "dash-041156",
+      "usable_leg_cycles": 16
+    }
+  ],
+  "holdout_from": 43179,
+  "excluded_windows": [
+    "dash-043179",
+    "dash-044033",
+    "dash-045606",
+    "dash-047390",
+    "dash-047734",
+    "dash-048049",
+    "dash-048409",
+    "dash-048753",
+    "dash-049113",
+    "dash-049413"
+  ]
+}

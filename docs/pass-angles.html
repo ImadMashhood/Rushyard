@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091114">
+<title>Rushyard · Pass review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091114;color:#f3f8f9;font:15px system-ui,sans-serif}
+main{width:min(100%,920px);margin:auto;padding:20px 16px 48px}
+header,section,footer,nav{display:flex;gap:8px;align-items:center}
+header,footer{justify-content:space-between}header{margin:0 0 14px}
+header b{letter-spacing:-.6px;font-size:23px}header span,small,footer{color:#abc0c7}
+header span,output{font:700 12px ui-monospace,monospace;letter-spacing:1px}
+header b i,output,a{color:#b7fa67}header b i{font-style:normal}
+button,select{background:#142127;color:inherit;border:1px solid #2c4048;border-radius:8px;cursor:pointer;font:600 14px system-ui;padding:10px 6px;min-height:42px;touch-action:manipulation}
+button{flex:1}button:hover{border-color:#adcdcf}button[aria-pressed=true]{background:#b7fa67;border-color:#b7fa67;color:#0b1b0b}
+nav,section,footer{margin:9px 0}video{width:100%;display:block;max-height:59vh;aspect-ratio:16/9;background:#010405;border-radius:10px}
+video.stack{aspect-ratio:8/9}output{min-width:80px;text-align:center}#speed{max-width:28%}
+nav button{font-size:14px}#events button{background:#1c3032}#events button:hover{color:#b7fa67}
+p{margin:12px 0;font-size:14px;color:#b4c9cf;line-height:1.45}a{font-weight:600}
+footer{padding-top:14px;border-top:1px solid #26373f;font-size:13px}
+@media(max-width:410px){main{padding:12px 10px 36px}button,nav button,select{font-size:12px}nav,section{gap:5px}header span{font-size:10px}}
+</style>
+<main>
+<header><b>Rushyard <i>/</i> Film room</b><a id="mobile" href="/mobile.mp4">Watch all · 43s ↗</a></header>
+<nav id="view" aria-label="Camera"><button data-key="1">Sideline</button><button data-key="2">Trail</button><button data-key="3">High corner</button></nav>
+<nav id="version" aria-label="Recording"><button data-key="current">Before</button><button data-key="compare">Both</button><button data-key="revised">Revised</button></nav>
+<video id="film" playsinline controls muted loop preload="auto" aria-label="Passing and tackle review"></video>
+<section><button id="prev" aria-label="Previous frame">−1 frame</button><output id="frame"></output><button id="next" aria-label="Next frame">+1 frame</button>
+<select id="speed" aria-label="Game speed"><option value=".5">¼ speed</option><option value="1" selected>½ speed</option><option value="2">Full speed</option></select></section>
+<nav id="plays" aria-label="Select a play"><button>01 · Cross</button><button>02 · Low pass</button><button>03 · Deep</button></nav>
+<nav id="events" aria-label="Inspect a moment"><button>Release</button><button>Catch</button><button>Wrap</button><button>Whistle</button></nav>
+<p id="tip"></p>
+<footer><span>Unreal · Staged drills · 60 Hz</span><a id="direct">Open MP4 ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),film=el('film'),fps=30,total=432;
+if(location.protocol==='file:')el('mobile').href='screenshots/Pro/angles/mobile.mp4';
+const cues=[[34,51,72,96],[180,208,216,232],[324,383,388,405]];
+const tips=['Watch the hands stay up as the receiver turns, then follow the near shoulder into the tackle.',
+'Watch the running back fold his elbows and lower the ball. The defender arrives eight frames after the catch.',
+'Watch the QB release under pressure. The receiver has five frames to secure the ball before the wrap.'];
+let view='2',version='revised',frame=0,play=0,loading=false,resume=false;
+function selected(group,key){
+ [...el(group).children].forEach((b,i)=>b.setAttribute('aria-pressed',String((b.dataset.key??i)===key)));
+}
+function paint(f){
+ frame=Math.max(0,Math.min(total-1,f));play=Math.floor(frame/144);
+ selected('plays',play);el('frame').value='F '+String(frame%144+1).padStart(3,'0')+' /144';
+ el('tip').textContent=(version==='compare'?'Before on top, revised below. ':'')+tips[play];
+}
+function seek(f){
+ film.pause();resume=false;paint(f);if(!loading)film.currentTime=(frame+.15)/fps;
+}
+function load(){
+ if(!loading)resume=!film.paused;
+ loading=true;
+ selected('version',version);selected('view',view);
+ film.classList.toggle('stack',version==='compare');
+ const dir=location.protocol==='file:'?'screenshots/Pro/angles/':'/angles/';
+ const src=dir+version+'-'+view+'.mp4';
+ el('direct').href=src;
+ film.onloadedmetadata=()=>{
+   film.playbackRate=+el('speed').value;film.currentTime=(frame+.15)/fps;
+   loading=false;if(resume)film.play().catch(()=>{});
+ };
+ film.src=src;paint(frame);
+}
+film.onerror=()=>{el('tip').textContent='Tap Watch all above to play the smaller video directly.'};
+function sync(){if(!loading&&!film.seeking){const f=Math.floor(film.currentTime*fps+.0001);if(f!==frame)paint(f)}}
+function update(){if(!film.paused)sync();requestAnimationFrame(update)}
+film.onseeked=sync;film.onpause=sync;
+for(const b of el('view').children)b.onclick=()=>{view=b.dataset.key;load()};
+for(const b of el('version').children)b.onclick=()=>{version=b.dataset.key;load()};
+[...el('plays').children].forEach((b,i)=>b.onclick=()=>seek(i*144));
+[...el('events').children].forEach((b,i)=>b.onclick=()=>seek(cues[play][i]));
+el('next').onclick=()=>seek(frame+1);el('prev').onclick=()=>seek(frame-1);
+el('speed').onchange=e=>film.playbackRate=+e.target.value;
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select,video'))return;
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1))}
+});
+const choice=location.hash.match(/^#(current|compare|revised)-([123])$/);
+if(choice){version=choice[1];view=choice[2]}
+load();update();
+</script>
+</html>

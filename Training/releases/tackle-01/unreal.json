@@ -1,0 +1,147 @@
+[
+  {
+    "lane": -0.25,
+    "original": {
+      "result": "down",
+      "first": 62,
+      "down": 34,
+      "gripMs": 475,
+      "forwardM": 1.047
+    },
+    "trained": {
+      "result": "down",
+      "first": 62,
+      "down": 35,
+      "gripMs": 225,
+      "forwardM": 1.2
+    }
+  },
+  {
+    "lane": -0.5,
+    "original": {
+      "result": "recovered",
+      "first": 60,
+      "down": null,
+      "gripMs": 100,
+      "forwardM": 2.507
+    },
+    "trained": {
+      "result": "recovered",
+      "first": 60,
+      "down": null,
+      "gripMs": 110,
+      "forwardM": 2.434
+    }
+  },
+  {
+    "lane": 1.4,
+    "original": {
+      "result": "miss"
+    },
+    "trained": {
+      "result": "miss"
+    }
+  },
+  {
+    "lane": -0.07,
+    "original": {
+      "result": "down",
+      "first": 62,
+      "down": 34,
+      "gripMs": 219,
+      "forwardM": 1.022
+    },
+    "trained": {
+      "result": "down",
+      "first": 62,
+      "down": 34,
+      "gripMs": 219,
+      "forwardM": 1.03
+    }
+  },
+  {
+    "lane": 0.14,
+    "original": {
+      "result": "down",
+      "first": 62,
+      "down": 39,
+      "gripMs": 0,
+      "forwardM": 1.154
+    },
+    "trained": {
+      "result": "down",
+      "first": 62,
+      "down": 40,
+      "gripMs": 150,
+      "forwardM": 1.145
+    }
+  },
+  {
+    "lane": 0.32,
+    "original": {
+      "result": "recovered",
+      "first": 63,
+      "down": null,
+      "gripMs": 0,
+      "forwardM": 1.652
+    },
+    "trained": {
+      "result": "down",
+      "first": 63,
+      "down": 29,
+      "gripMs": 442,
+      "forwardM": 1.379
+    }
+  },
+  {
+    "lane": 0.55,
+    "original": {
+      "result": "down",
+      "first": 64,
+      "down": 28,
+      "gripMs": 229,
+      "forwardM": 1.751
+    },
+    "trained": {
+      "result": "down",
+      "first": 64,
+      "down": 27,
+      "gripMs": 202,
+      "forwardM": 1.73
+    }
+  },
+  {
+    "lane": 0.65,
+    "original": {
+      "result": "recovered",
+      "first": 65,
+      "down": null,
+      "gripMs": 0,
+      "forwardM": 2.611
+    },
+    "trained": {
+      "result": "recovered",
+      "first": 65,
+      "down": null,
+      "gripMs": 81,
+      "forwardM": 2.413
+    }
+  },
+  {
+    "lane": 0.8,
+    "original": {
+      "result": "recovered",
+      "first": 68,
+      "down": null,
+      "gripMs": 110,
+      "forwardM": 2.535
+    },
+    "trained": {
+      "result": "recovered",
+      "first": 68,
+      "down": null,
+      "gripMs": 102,
+      "forwardM": 2.544
+    }
+  }
+]

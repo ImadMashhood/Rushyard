@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football motion · Breakaway</title>
+<style>
+*{box-sizing:border-box}body{background:#09111a;color:#eff5fc;font:15px/1.45 system-ui,sans-serif;margin:auto;width:min(1170px,94%);padding:0 0 40px}
+header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #27394a;padding:18px 0;margin-bottom:24px}
+header b{letter-spacing:2px}i,a,.lime{color:#b9f875}a{text-decoration:none}small{font-size:11px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase}
+main{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px}section,aside{background:#121e2a;border:1px solid #293a49;border-radius:16px;padding:20px;align-self:start}
+aside{padding:12px}aside small{display:block;color:#94afc6;margin:16px 8px 6px}
+button,select{font:inherit;font-size:14px;font-weight:600;background:#1b2b3b;border:1px solid #374c60;border-radius:8px;padding:9px 12px;color:inherit;cursor:pointer}
+aside button{display:block;width:100%;text-align:left;background:none;font-size:13px;border-color:transparent;padding:8px}
+button:hover,select:hover{border-color:#b9f875}button[aria-pressed=true],#play{background:#b9f875;color:#111e15}
+p{color:#b1c1d1;margin:8px 0 14px}h1{font-size:clamp(22px,3vw,31px);margin:12px 0 0}#status{color:#ffcb83}#tick{font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;border-radius:10px;background:radial-gradient(ellipse at 50% 60%,#1b3940,#0c1823);cursor:crosshair}
+#choose{display:none}input{accent-color:#b9f875;flex:1;min-width:95px}
+nav{margin:14px 0}#legend{font-size:13px}#play{width:75px}#detail{border-top:1px solid #2e4050;padding-top:14px}
+#usage{font-size:14px;color:#c9dded;margin-bottom:4px}#point{font-size:13px}
+@media(max-width:810px){main{display:block}aside{display:none}#choose{display:block;width:100%;margin-bottom:16px}section{padding:12px}header{margin-bottom:12px}nav{gap:6px}button,select{padding:8px}#legend{width:100%}#play{width:62px}}
+</style>
+<header><b><i>///</i> BREAKAWAY</b><a href="http://127.0.0.1:8787/">← Training dashboard</a></header>
+<main><aside id="list"></aside><section>
+<select id="choose" aria-label="Football sequence"></select>
+<div class="line"><small id="stage" class="lime"></small><small id="status"></small></div>
+<h1 id="title"></h1><p id="note"></p>
+<canvas id="view" width="1080" height="640" aria-label="Measured skeletons in the original camera plane"></canvas>
+<nav><button id="play">Pause</button><button id="prev" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button>
+<input id="seek" aria-label="Source frame" type="range" min="0" value="0">
+<select id="rate" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select></nav>
+<div class="line"><div id="legend"></div><small id="tick"></small></div>
+<p id="point">Tap a joint to inspect its confidence. Faint lines indicate uncertain estimates.</p>
+<div id="detail" class="line"><button id="event"></button><button id="weak" aria-pressed="false">Show uncertain joints</button><span id="count"></span></div>
+<p id="usage"></p>
+<p id="source"></p>
+<small>Reading the film</small>
+<p>Each player has 26 possible landmarks including wrists, heels and toes. The default view hides scores below 0.40 and flags conflicting joint positions. Hidden points can disappear or switch players. The orange diamond marks a hand-labelled football center. Helmet rings are approximate annotations. Frame numbers refer to the source edit, which may include slow motion.</p>
+</section></main>
+<script>
+const library=/*TRACKS*/null
+const $=id=>document.getElementById(id), g=$('view').getContext('2d')
+const colors=['#bcfa78','#85caff'], groups={6:'Agility',7:'Ball handling',8:'Physical contact',9:'Tackling'}
+const chains=[[17,18,19],[5,18,6],[11,19,12],[5,7,9],[6,8,10],[11,13,15,24,20,22,15],[12,14,16,25,21,23,16]]
+let clip,frame,play=true,weak=false,selection=null,last=0,pts=[],project
+for(const [gen,title] of Object.entries(groups)){
+ const label=document.createElement('small');label.textContent='Gen '+gen+' · '+title;$('list').append(label)
+ library.clips.forEach((c,i)=>{
+  if(c.gen!=gen)return
+  const b=document.createElement('button');b.textContent=c.name;b.id='b'+i;b.onclick=()=>choose(i);$('list').append(b)
+  $('choose').add(new Option('G'+gen+' · '+c.name,i))
+ })
+}
+function choose(i){
+ clip=library.clips[i];frame=0;selection=null;last=0
+ library.clips.forEach((_,k)=>$('b'+k).setAttribute('aria-pressed',k===i))
+ $('choose').value=i
+ const shuttle=clip.source==='combine', carry=clip.name==='Sideline carry'
+ $('stage').textContent='Gen '+clip.gen+' · '+groups[clip.gen]
+ $('status').textContent=shuttle?'Plant timing only':carry?'Ball height only':'Film review only'
+ $('usage').textContent=shuttle?'The seven shuttle plants inform cut and juke timing.':carry?'Only the ball height relative to hips and shoulders informs the tuck.':'This sequence adds no pose reward. The simulator scores the drill using physical events.'
+ $('source').innerHTML=shuttle?'Source · Football combine shuttle archive':'Source · Carmine Cocchia and Richard Odell, USMA · <a href="https://www.dvidshub.net/video/629070/army-football-b-roll-2">Army Football B-Roll 2 ↗</a>'
+ $('title').textContent=clip.name;$('note').textContent=clip.note
+ $('seek').max=clip.frames.length-1
+ $('legend').innerHTML=clip.roles.map((name,i)=>'<span style="color:'+colors[i]+'">● '+name+'</span>').join(' &nbsp; ')
+ $('event').hidden=!clip.event
+ if(clip.event)$('event').textContent=(shuttle?'Plant':clip.gen===7?'Exchange window':'Contact window')+' · '+clip.event.join('–')
+ const p=clip.frames.flatMap(f=>f.poses.flat()).filter(q=>q[2]>.35)
+ const bounds=[0,1].map(axis=>[Math.min(...p.map(q=>q[axis])),Math.max(...p.map(q=>q[axis]))])
+ const [[x,x1],[y,y1]]=bounds,s=Math.min(910/(x1-x),515/(y1-y))
+ project=([a,b])=>[540+s*(a-(x+x1)/2),324+s*(b-(y+y1)/2)]
+ draw()
+}
+function dot([x,y],r,color,ring=false){
+ g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=color;g.strokeStyle=color;g.lineWidth=3
+ if(ring)g.stroke();else g.fill()
+}
+function draw(){
+ const f=clip.frames[frame];pts=[]
+ g.clearRect(0,0,1080,640)
+ g.fillStyle='#496a7666'
+ for(let x=0;x<1080;x+=54)for(let y=0;y<640;y+=54)g.fillRect(x,y,2,2)
+ g.font='bold 24px monospace';g.fillStyle='#a8c6d5';g.fillText('F '+f.t,24,38)
+ if(clip.event&&f.t>=clip.event[0]&&f.t<=clip.event[1]){
+  g.fillStyle='#ffcb83';g.fillText(clip.source==='combine'?'PLANT':clip.gen===7?'EXCHANGE':'CONTACT',910,38)
+ }
+ // A similar location for a corresponding joint on both tracks is ambiguous.
+ const shared=new Set()
+ if(f.poses.length===2)f.poses[0].forEach(([x,y,q],j)=>{
+  const [a,b,v]=f.poses[1][j]
+  if(Math.min(v,q)>=.4&&Math.hypot(a-x,b-y)<4)shared.add(j)
+ })
+ let strong=0
+ f.poses.forEach((pose,k)=>{
+  pose=pose.map(([x,y,q],j)=>[x,y,shared.has(j)?Math.min(.30,q):q])
+  const p=pose.map(project), cut=weak?.16:.40,col=colors[k]
+  g.lineCap='round'
+  for(const chain of chains)for(let i=1;i<chain.length;i++){
+   const a=chain[i-1],b=chain[i],q=Math.min(pose[a][2],pose[b][2])
+   if(q<cut)continue
+   g.globalAlpha=q<.4?.28:q<.55?.58:1
+   g.strokeStyle=col;g.lineWidth=b>=20?5:12;g.beginPath();g.moveTo(...p[a]);g.lineTo(...p[b]);g.stroke()
+  }
+  p.forEach((pt,j)=>{
+   const q=pose[j][2];strong+=Number(q>=.4)
+   if(q<cut)return
+   pts.push({pt,j,k});g.globalAlpha=q<.4?.28:q<.55?.6:1
+   dot(pt,j===17?15:j<=4?3:j>=20?5:8,col)
+   if(selection?.k===k&&selection.j===j)dot(pt,17,'#fff',true)
+  });g.globalAlpha=1
+ })
+ if(f.ball){const [x,y]=project(f.ball);g.save();g.translate(x,y);g.rotate(.785);g.fillStyle='#ffac59';g.fillRect(-10,-10,20,20);g.restore()}
+ if(clip.helmets?.[f.t])clip.helmets[f.t].forEach((p,i)=>dot(project(p),23,colors[i],true))
+ $('count').textContent=strong+' / '+f.poses.length*26+' above threshold'+(shared.size?' · '+shared.size+' ambiguous pairs':'')
+ $('seek').value=frame;$('tick').textContent='Frame '+f.t+' · '+(frame+1)+' / '+clip.frames.length
+ $('point').textContent=selection?clip.roles[selection.k]+' · '+library.joints[selection.j].replaceAll('_',' ')+' · Confidence '+f.poses[selection.k][selection.j][2].toFixed(2)+(shared.has(selection.j)?' · Overlapping estimates':''):'Tap a joint to inspect its confidence. Faint lines indicate uncertain estimates.'
+}
+function pause(flag){play=!flag;last=0;$('play').textContent=play?'Pause':'Play'}
+function jump(n){pause(true);frame=Math.max(0,Math.min(clip.frames.length-1,n));draw()}
+$('play').onclick=()=>pause(play)
+$('choose').onchange=e=>choose(+e.target.value)
+$('prev').onclick=()=>jump(frame-1);$('next').onclick=()=>jump(frame+1)
+$('seek').oninput=e=>jump(+e.target.value)
+$('weak').onclick=()=>{weak=!weak;$('weak').setAttribute('aria-pressed',weak);draw()}
+$('event').onclick=()=>jump(clip.event[0]-clip.frames[0].t)
+$('view').onclick=e=>{
+ const r=$('view').getBoundingClientRect()
+ const dist=p=>Math.hypot((e.clientX-r.left)*1080/r.width-p.pt[0],(e.clientY-r.top)*640/r.height-p.pt[1])
+ const p=pts.sort((a,b)=>dist(a)-dist(b))[0];selection=p&&dist(p)<36?p:null;pause(true);draw()
+}
+function loop(now){
+ const step=1000/(clip.fps*+$('rate').value)
+ if(!last)last=now
+ if(play&&now-last>=step){frame=(frame+Math.floor((now-last)/step))%clip.frames.length;last=now-(now-last)%step;draw()}
+ requestAnimationFrame(loop)
+}
+choose(0);requestAnimationFrame(loop)
+</script></html>

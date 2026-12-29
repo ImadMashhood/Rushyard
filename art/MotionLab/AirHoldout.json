@@ -1,0 +1,15 @@
+{
+  "release": {
+    "valid": 14,
+    "available": 22,
+    "mean_absolute_difference": 11.062,
+    "median_absolute_difference": 9.08
+  },
+  "catch": {
+    "valid": 44,
+    "available": 44,
+    "mean_absolute_difference": 26.709,
+    "median_absolute_difference": 24.173
+  },
+  "scope": "Vertical wrist offset from shoulder center only. 50-unit torso. Single right-pass play vs four excluded events. 2D projection error and uncertain cue times remain. No time warping."
+}

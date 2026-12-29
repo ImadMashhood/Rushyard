@@ -1,0 +1,16 @@
+CPU provider, 14 separate worlds, 138 decisions. Median ms including physics 7.03
+Stayed up 14 of 14
+Final XY in meters [[ 0.04  0.03]
+ [ 8.17 -3.11]
+ [ 8.61 -2.92]
+ [ 8.59 -1.91]
+ [ 9.1  -1.72]
+ [ 9.18 -0.79]
+ [ 9.54 -0.32]
+ [ 9.43  0.64]
+ [ 9.36  1.16]
+ [ 9.19  1.96]
+ [ 8.96  2.59]
+ [ 8.52  3.36]
+ [ 8.6   3.91]
+ [ 8.36  4.75]]

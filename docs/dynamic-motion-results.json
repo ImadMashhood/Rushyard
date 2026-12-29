@@ -1,0 +1,344 @@
+{
+  "raw": {
+    "ticks": 2556,
+    "peak": 171.77,
+    "p99": 43.66,
+    "mean_peak": 13.53,
+    "steps_over_45": 23,
+    "total_degrees": 167323.7
+  },
+  "blended": {
+    "ticks": 2556,
+    "peak": 41.92,
+    "p99": 31.1,
+    "mean_peak": 13.11,
+    "steps_over_45": 0,
+    "total_degrees": 165484.0
+  },
+  "drills": {
+    "1": {
+      "raw": {
+        "ticks": 142,
+        "peak": 23.96,
+        "p99": 23.72,
+        "mean_peak": 15.76,
+        "steps_over_45": 0,
+        "total_degrees": 12019.2
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 23.76,
+        "p99": 23.43,
+        "mean_peak": 15.74,
+        "steps_over_45": 0,
+        "total_degrees": 12015.0
+      }
+    },
+    "2": {
+      "raw": {
+        "ticks": 142,
+        "peak": 37.47,
+        "p99": 31.74,
+        "mean_peak": 20.41,
+        "steps_over_45": 0,
+        "total_degrees": 13226.9
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 31.13,
+        "p99": 31.1,
+        "mean_peak": 20.07,
+        "steps_over_45": 0,
+        "total_degrees": 13214.3
+      }
+    },
+    "3": {
+      "raw": {
+        "ticks": 142,
+        "peak": 79.83,
+        "p99": 62.49,
+        "mean_peak": 11.34,
+        "steps_over_45": 4,
+        "total_degrees": 8005.5
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 40.27,
+        "p99": 39.46,
+        "mean_peak": 10.91,
+        "steps_over_45": 0,
+        "total_degrees": 7774.7
+      }
+    },
+    "4": {
+      "raw": {
+        "ticks": 142,
+        "peak": 32.41,
+        "p99": 29.12,
+        "mean_peak": 15.39,
+        "steps_over_45": 0,
+        "total_degrees": 11517.0
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 30.83,
+        "p99": 30.28,
+        "mean_peak": 15.39,
+        "steps_over_45": 0,
+        "total_degrees": 11472.8
+      }
+    },
+    "5": {
+      "raw": {
+        "ticks": 142,
+        "peak": 32.04,
+        "p99": 27.17,
+        "mean_peak": 16.37,
+        "steps_over_45": 0,
+        "total_degrees": 10610.5
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 29.76,
+        "p99": 27.67,
+        "mean_peak": 16.1,
+        "steps_over_45": 0,
+        "total_degrees": 10564.9
+      }
+    },
+    "6": {
+      "raw": {
+        "ticks": 142,
+        "peak": 73.14,
+        "p99": 26.45,
+        "mean_peak": 7.94,
+        "steps_over_45": 1,
+        "total_degrees": 5488.9
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.42,
+        "steps_over_45": 0,
+        "total_degrees": 5366.7
+      }
+    },
+    "7": {
+      "raw": {
+        "ticks": 142,
+        "peak": 26.15,
+        "p99": 24.67,
+        "mean_peak": 11.61,
+        "steps_over_45": 0,
+        "total_degrees": 9042.7
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 26.37,
+        "p99": 23.65,
+        "mean_peak": 11.59,
+        "steps_over_45": 0,
+        "total_degrees": 9041.0
+      }
+    },
+    "8": {
+      "raw": {
+        "ticks": 142,
+        "peak": 15.92,
+        "p99": 14.53,
+        "mean_peak": 7.68,
+        "steps_over_45": 0,
+        "total_degrees": 6108.7
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 19.06,
+        "p99": 16.53,
+        "mean_peak": 7.92,
+        "steps_over_45": 0,
+        "total_degrees": 6283.5
+      }
+    },
+    "9": {
+      "raw": {
+        "ticks": 142,
+        "peak": 33.46,
+        "p99": 32.64,
+        "mean_peak": 19.59,
+        "steps_over_45": 0,
+        "total_degrees": 12539.8
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 37.43,
+        "p99": 32.87,
+        "mean_peak": 20.08,
+        "steps_over_45": 0,
+        "total_degrees": 12921.4
+      }
+    },
+    "10": {
+      "raw": {
+        "ticks": 142,
+        "peak": 33.46,
+        "p99": 32.22,
+        "mean_peak": 17.64,
+        "steps_over_45": 0,
+        "total_degrees": 11531.0
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.17,
+        "mean_peak": 17.37,
+        "steps_over_45": 0,
+        "total_degrees": 11519.4
+      }
+    },
+    "11": {
+      "raw": {
+        "ticks": 142,
+        "peak": 33.46,
+        "p99": 32.64,
+        "mean_peak": 19.86,
+        "steps_over_45": 0,
+        "total_degrees": 12878.5
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.97,
+        "mean_peak": 19.68,
+        "steps_over_45": 0,
+        "total_degrees": 12881.4
+      }
+    },
+    "12": {
+      "raw": {
+        "ticks": 142,
+        "peak": 29.84,
+        "p99": 26.35,
+        "mean_peak": 7.19,
+        "steps_over_45": 0,
+        "total_degrees": 5677.7
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 26.04,
+        "p99": 25.11,
+        "mean_peak": 7.07,
+        "steps_over_45": 0,
+        "total_degrees": 5587.3
+      }
+    },
+    "13": {
+      "raw": {
+        "ticks": 142,
+        "peak": 171.77,
+        "p99": 67.9,
+        "mean_peak": 23.03,
+        "steps_over_45": 5,
+        "total_degrees": 13996.6
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 29.28,
+        "p99": 28.33,
+        "mean_peak": 19.87,
+        "steps_over_45": 0,
+        "total_degrees": 12980.5
+      }
+    },
+    "14": {
+      "raw": {
+        "ticks": 142,
+        "peak": 57.45,
+        "p99": 38.84,
+        "mean_peak": 7.84,
+        "steps_over_45": 1,
+        "total_degrees": 5399.9
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 28.83,
+        "p99": 25.56,
+        "mean_peak": 7.16,
+        "steps_over_45": 0,
+        "total_degrees": 5080.3
+      }
+    },
+    "15": {
+      "raw": {
+        "ticks": 142,
+        "peak": 165.33,
+        "p99": 73.04,
+        "mean_peak": 15.06,
+        "steps_over_45": 6,
+        "total_degrees": 10385.7
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 32.69,
+        "p99": 32.45,
+        "mean_peak": 13.94,
+        "steps_over_45": 0,
+        "total_degrees": 10168.8
+      }
+    },
+    "16": {
+      "raw": {
+        "ticks": 142,
+        "peak": 85.33,
+        "p99": 77.01,
+        "mean_peak": 11.16,
+        "steps_over_45": 4,
+        "total_degrees": 8259.8
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 41.92,
+        "p99": 41.92,
+        "mean_peak": 10.81,
+        "steps_over_45": 0,
+        "total_degrees": 8249.0
+      }
+    },
+    "17": {
+      "raw": {
+        "ticks": 142,
+        "peak": 72.98,
+        "p99": 26.45,
+        "mean_peak": 7.33,
+        "steps_over_45": 1,
+        "total_degrees": 5017.1
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 6.91,
+        "steps_over_45": 0,
+        "total_degrees": 4867.9
+      }
+    },
+    "18": {
+      "raw": {
+        "ticks": 142,
+        "peak": 73.04,
+        "p99": 26.45,
+        "mean_peak": 8.4,
+        "steps_over_45": 1,
+        "total_degrees": 5618.2
+      },
+      "blended": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.87,
+        "steps_over_45": 0,
+        "total_degrees": 5495.1
+      }
+    }
+  }
+}

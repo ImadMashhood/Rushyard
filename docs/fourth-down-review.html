@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rushyard • Fourth down film room</title>
+<style>
+@font-face{font-family:Anton;src:url('../Unreal/Rushyard/Content/Data/Anton.ttf')}
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1560px;background:#0c1219;color:#f5f7fc;font:16px/1.45 system-ui;--lime:#c2ff35}strong,a{color:var(--lime)}a{text-underline-offset:4px}header,.line{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header,.kicker,figcaption{font:600 13px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#a6b5c7}
+h1,h2{font:normal clamp(30px,3.5vw,60px)/1.2 Anton,Impact,sans-serif;text-transform:uppercase;margin:12px 0 20px}
+h2{font-size:26px;margin-top:28px}figure{margin:0}figcaption{padding:9px 0;display:flex;justify-content:space-between}video{width:100%;display:block;aspect-ratio:16/9;background:#05080d}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input{width:100%;margin:22px 0;accent-color:var(--lime);cursor:pointer}button{background:#1c2836;border:1px solid #374657;border-radius:5px;color:#e4edfa;font:600 14px system-ui;padding:10px 15px;cursor:pointer}button:hover{border-color:var(--lime)}button[aria-pressed=true]{background:var(--lime);color:#10170e}nav,.keys{display:flex;gap:6px;flex-wrap:wrap}
+#note{background:#151f2b;border-left:4px solid var(--lime);padding:16px 20px;margin:20px 0}p{color:#bfccdb;max-width:95ch}small{color:#abc}section{border-top:1px solid #414e5d}li{margin-bottom:14px}li span{color:#b3c5d6}
+@media(max-width:760px){.pair{grid-template-columns:1fr}.line{gap:12px}button{padding:8px;font-size:13px}header{font-size:11px}video{max-height:30vh}}
+</style>
+<header><strong>Rushyard &nbsp; / &nbsp; Film room</strong>Houston &nbsp; 5 – 6 &nbsp; Indianapolis &nbsp; • &nbsp; 4th &amp; 10</header>
+<h1>One yard short</h1>
+<div class="pair">
+<figure><figcaption>Previous cut <output id="oldtime"></output></figcaption><video id="old" preload="auto" muted playsinline src="screenshots/Pro/FourthDown-Scan.mp4"></video></figure>
+<figure><figcaption><strong>Tracking shot</strong><output id="newtime"></output></figcaption><video id="rev" preload="auto" muted playsinline src="screenshots/Pro/FourthDown-Drive.mp4"></video></figure>
+</div>
+<input aria-label="Frame in the new cut" type="range" id="bar" min="0" max="377" value="150">
+<div class="line"><div class="keys"><button id="prev" aria-label="Previous frame">← 1 frame</button><button id="next" aria-label="Next frame">1 frame →</button></div><nav></nav></div>
+<div id="note" aria-live="polite"></div>
+<div class="line"><small>Use ← and → to step the new cut. The previous cut follows by play event. Both videos run at 30 fps.</small><a href="screenshots/Pro/FourthDown-Drive.mp4">Watch with sound ↗</a></div>
+<section style="margin-top:24px">
+<h2>NFL Street &nbsp; / &nbsp; PS2 observations</h2>
+<p>I stepped through 396 frames across three stretches of <a href="https://www.youtube.com/watch?v=7yh0OLOpGOg">NFL Street PS2 Gameplay HD</a>. Frame numbers below restart at zero in each stretch of the 29.97 fps recording. These are approximate video times. They tell us how this recording looks, not the game's internal timing.</p>
+<ol>
+<li><a href="https://www.youtube.com/watch?v=7yh0OLOpGOg&amp;t=38s">38.41–43.21 s · 144 frames</a><br><span>Frames 0–35 look out over the line. The pocket opens at 36–71. In 72–107 the quarterback leaves through the bottom of the frame as the camera travels upfield. Two players converge under the pass at 108–143. The yellow line slides toward the viewer, preserving direction.</span></li>
+<li><a href="https://www.youtube.com/watch?v=7yh0OLOpGOg&amp;t=57s">57.63–61.23 s · 108 frames</a><br><span>The ball carrier stays near the middle as defenders close in frames 0–35. The tackle finishes near 54. The first-down lettering starts near 57, with bodies still down. Other players run through the shot while the camera stays on the spot.</span></li>
+<li><a href="https://www.youtube.com/watch?v=7yh0OLOpGOg&amp;t=67s">67.24–72.04 s · 144 frames</a><br><span>In frames 0–71 the runner clears traffic and the view swings with him. In 72–107 the pursuit closes and the runner goes down. The result enters near 104, before the players separate in frames 108–143.</span></li>
+</ol>
+<p>The kick and injury insert are Rushyard additions. The comparison uses our own two Unreal recordings. The X-ray comes from the supplied video.</p>
+</section>
+<script>
+const el=id=>document.getElementById(id)
+const stops=[
+[0,0,'Call','Quick Out is selected in the same four-play menu. The new cut spends 48 frames here, down from 65.'],
+[82,110,'Snap','The camera settles behind the offense. The open ring marks who has the ball.'],
+[118,158,'Pass','Follow the quarterback through his release. The new camera travels upfield with the ball.'],
+[136,182,'Catch','Watch the red defender to the right of #22. He stays on that side as the receiver turns upfield.'],
+[150,204,'Tackle','The old camera jumps in front of the receiver. The new shot stays behind him through contact and the fall.'],
+[174,234,'Whistle','The spot is already called. The mash prompt sits away from both players.'],
+[230,329,'Kick','The camera pushes in along the same side. Step forward once for the scan.'],
+[231,330,'Scan','The cut uses 38 frames of the uploaded X-ray. The previous version used 80 and repeated the diagnosis.'],
+[269,410,'Return','The shot picks up at contact, then pulls back for the injury report.'],
+[330,495,'Turnover','Indianapolis takes over at the 34 after the nine-yard gain.'],
+[377,563]]
+let buttons=stops.slice(0,-1).map(([n,,label])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>go(n);document.querySelector('nav').append(b);return b})
+function show(id,field,f){
+ let v=el(id)
+ if(v.readyState>=1)v.currentTime=(f+.25)/30
+ el(field).textContent='F '+String(f).padStart(3,'0')+'  /  '+(f/30).toFixed(2)+'s'
+}
+function go(n){
+ n=Math.max(0,Math.min(377,n));el('bar').value=n
+ let i=0;while(i<stops.length-2&&n>=stops[i+1][0])i++
+ const [a,b,,note]=stops[i],[x,y]=stops[i+1]
+ show('old','oldtime',Math.round(b+(y-b)*(n-a)/(x-a)));show('rev','newtime',n)
+ buttons.forEach((button,j)=>button.setAttribute('aria-pressed',j===i))
+ el('note').textContent=note
+}
+function step(n){go(+el('bar').value+n)}
+el('bar').oninput=e=>go(+e.target.value)
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+for(let v of document.querySelectorAll('video'))v.onloadedmetadata=()=>go(+el('bar').value)
+go(150)
+</script></html>

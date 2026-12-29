@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rushyard • Tackle review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:990px;background:#080f19;color:#f7fbff;font:16px/1.45 system-ui,sans-serif;padding:14px}header,nav,button{display:flex;align-items:center;justify-content:space-between;gap:7px}header{font-size:12px;letter-spacing:.12em;font-weight:800;margin:2px 0 14px}strong{font-size:20px;font-weight:950;letter-spacing:-.06em;font-style:italic}strong:before{content:'/// ';color:#befe39}video{width:100%;aspect-ratio:16/9;display:block;background:black}nav{margin:12px 0}button{min-height:44px;font:inherit;font-weight:700;border:0;color:white;background:#142434;cursor:pointer}nav button{flex:1;justify-content:center;font-size:15px}button[aria-pressed=true]{background:#befe39;color:#07101c}h2{font-size:18px;letter-spacing:-.02em;margin:18px 0 10px}section{position:sticky;top:0;background:#080f19;padding:0 0 1px}article button{width:100%;border-bottom:2px solid #080f19;padding:13px;text-align:left;font-size:15px}button span{font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}p{font-size:14px;color:#b5c5d6;max-width:68ch;margin:9px 0}b{color:white}a{color:#88d8ff}#note{font-size:16px;color:#f2f7fc;min-height:3em}
+</style>
+<header><strong>RUSHYARD</strong>CONTACT LAB</header>
+<section><video controls playsinline preload="metadata" aria-label="Unreal tackle review"></video>
+<nav aria-label="Playback speed">
+<button data-rate=".5">0.25×</button><button data-rate="1" aria-pressed="true">0.5×</button><button data-rate="2">1×</button><button id="loop">Loop</button>
+</nav></section>
+<p id="note">Five plays from Unreal. The meter shows how much of the runner’s pose comes from physics. Watch it fade during the last play.</p>
+<article>
+<button data-id="all" aria-pressed="true">Play all five <span>REEL</span></button>
+<button data-id="1">01 &nbsp; Standard wrap <span>ANGLE</span></button>
+<button data-id="2">02 &nbsp; Driving tackle <span>STOP</span></button>
+<button data-id="3">03 &nbsp; Full-speed truck <span>HEAD-ON</span></button>
+<button data-id="4">04 &nbsp; Missed grab <span>DIVE</span></button>
+<button data-id="5">05 &nbsp; Break and recover <span>BALANCE</span></button>
+</article>
+<h2>Watch the handoff</h2>
+<p><b>SOMA / AI</b> takes the contact. <b>Recover</b> keeps the runner under control while he finds his footing. <b>Gait blend</b> brings the running motion back. <b>Run cycle</b> means the handoff is complete.</p>
+<p>In the knockdown, the physics meter stays full while the runner is passive. This meter measures the source of the pose, not motor strength. Closing speed measures how fast the two players approach each other.</p>
+<p><a href="/match">Match highlights and scouting reports</a></p>
+<script>
+const v=document.querySelector('video'),loop=document.querySelector('#loop'),note=document.querySelector('#note');
+const notes={all:note.textContent,1:'The defender catches the near hip from the side and pulls the runner down.',2:'A square angle closes the lane. Watch the shoulders turn and both players hit the turf.',3:'The runner gets a short reflex, then loses active motor control. The body settles under physics.',4:'The defender dives across the lane and misses. The runner stays in his stride.',5:'The runner breaks the grip. Watch his lean and foot plants before the blue meter fades.'};
+const root=location.protocol==='file:'?'screenshots/Pro/tackles/':'/tackles/';
+let rate=1;v.src=root+'all.mp4';
+const select=(items,b)=>items.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+const clips=document.querySelectorAll('[data-id]'),speeds=document.querySelectorAll('[data-rate]');
+v.onloadedmetadata=()=>v.playbackRate=rate;
+clips.forEach(b=>b.onclick=()=>{select(clips,b);const id=b.dataset.id;note.textContent=notes[id]; v.src=root+id+'.mp4';v.playbackRate=rate;v.play().catch(()=>{});});
+speeds.forEach(b=>b.onclick=()=>{select(speeds,b);rate=Number(b.dataset.rate);v.playbackRate=rate;});
+loop.onclick=()=>{v.loop=!v.loop;loop.setAttribute('aria-pressed',String(v.loop))};
+</script></html>

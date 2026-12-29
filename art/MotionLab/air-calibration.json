@@ -1,0 +1,80 @@
+{
+  "held_out": [
+    57115,
+    57417,
+    60338,
+    60798
+  ],
+  "timing_s": [
+    0.16683,
+    0.2002,
+    0.16683,
+    0.13347
+  ],
+  "release": [
+    {
+      "window": 55922,
+      "samples": 14,
+      "contact_cm": 35.468,
+      "pull_cm": -62.39
+    },
+    {
+      "window": 120075,
+      "samples": 15,
+      "contact_cm": -8.659,
+      "pull_cm": 2.349
+    },
+    {
+      "window": 122180,
+      "samples": 9,
+      "contact_cm": 13.571,
+      "pull_cm": null
+    }
+  ],
+  "catch": [
+    {
+      "window": 14179,
+      "samples": 19,
+      "contact_cm": 2.586,
+      "pull_cm": -14.841
+    },
+    {
+      "window": 14520,
+      "samples": 19,
+      "contact_cm": -23.106,
+      "pull_cm": -11.969
+    },
+    {
+      "window": 58465,
+      "samples": 15,
+      "contact_cm": 34.783,
+      "pull_cm": -36.899
+    },
+    {
+      "window": 59725,
+      "samples": 18,
+      "contact_cm": -11.111,
+      "pull_cm": -25.866
+    },
+    {
+      "window": 60202,
+      "samples": 19,
+      "contact_cm": 34.849,
+      "pull_cm": -40.526
+    },
+    {
+      "window": 122362,
+      "samples": 16,
+      "contact_cm": -6.596,
+      "pull_cm": -3.791
+    }
+  ],
+  "limits": "2D wrist estimates normalized to a 50 cm trunk. Release timing approximate. No finger or depth measurements.",
+  "fit": {
+    "LoadTime": 0.16683,
+    "Low": -17.1085,
+    "Mid": -2.005,
+    "High": 34.816,
+    "Pull": 20.3535
+  }
+}

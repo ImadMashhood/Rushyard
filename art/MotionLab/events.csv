@@ -1,0 +1,34 @@
+file,start,end,frame,time_s,event,visibility,notes
+rb.mp4,8651,8718,8696,290.15653,plant,visible,Rear view. Right shoe lands as runner steps beyond the facing partner.
+rb.mp4,9192,9250,9225,307.8075,plant,visible,Wide right step under lowered hips before squaring to partner.
+rb.mp4,9417,9489,9475,316.14917,plant,visible,Right shoe sets during lateral approach to partner.
+rb.mp4,47043,47113,47099,1571.53663,plant,visible,Left foot supports body lean into the curve.
+rb.mp4,47043,47113,47108,1571.83693,missed_catch,approximate,One hand reaches toward pass. Ball drops away by 47109.
+rb.mp4,47126,47188,47144,1573.03813,plant,visible,Rear view of right-side support during acceleration.
+rb.mp4,47317,47440,47382,1580.9794,missed_catch,approximate,Two-handed reach near full extension. Ball separates by 47386. Do not mark as secured.
+rb.mp4,47527,47610,47589,1587.8863,plant,visible,Left foot loads with right leg extended before diagonal drive.
+qb.mp4,14179,14347,14228,474.74093,catch,visible,Front view. Ball reaches both red gloves and moves back toward chest.
+qb.mp4,14520,14654,14629,488.12097,catch,approximate,White gloves close and pull inward. Busy sideline background masks initial contact.
+qb.mp4,57115,57195,57166,1907.43887,plant,approximate,Lead foot settles behind rear leg in this view.
+qb.mp4,57115,57195,57172,1907.63907,release,approximate,Throwing wrist blurs near extension. Shoulder follows across body.
+qb.mp4,57980,58235,58133,1939.70443,plant,visible,"Wide set with two hands on ball. Slow replay, unsuitable for real-time cadence."
+qb.mp4,58465,58607,58547,1953.51823,catch,approximate,"Rear view. High gloves close and lower to helmet, obscuring ball."
+qb.mp4,59725,59865,59779,1994.62597,catch,visible,Side profile. Both hands receive ball ahead of chest while stride continues.
+qb.mp4,60202,60313,60229,2009.64097,plant,visible,Long outside step loads before sharp reversal.
+qb.mp4,60202,60313,60270,2011.009,catch,visible,Two hands meet ball overhead. Receiver draws it down through turn.
+qb.mp4,60338,60474,60391,2015.04637,plant,visible,Hips sink as receiver plants beside stripe and reverses direction.
+qb.mp4,60338,60474,60438,2016.6146,catch,visible,Hands meet ball away from body and come inward during turn.
+qb.mp4,60798,60894,60865,2030.86217,catch,approximate,Hands close above chest. Camera angle hides ball against gloves.
+qb.mp4,55922,56030,55977,1867.7659,plant,approximate,Front foot hidden briefly as torso turns away.
+qb.mp4,55922,56030,55982,1867.93273,release,approximate,Ball blurs above head on forward rotation. Use adjacent frames for context.
+qb.mp4,56482,56644,56558,1887.15193,plant,visible,Lead foot supports forward weight transfer as throwing arm comes up.
+qb.mp4,56482,56644,56564,1887.35213,release,approximate,Arm near full extension then crosses torso. Wrist partly hidden.
+qb.mp4,57417,57516,57510,1918.917,plant,visible,Lead leg takes weight just before throwing arm accelerates.
+qb.mp4,57417,57516,57513,1919.0171,release,approximate,Rapid pan and hand blur at full reach. Do not use for precise ball speed.
+qb.mp4,120075,120190,120165,4009.5055,plant,visible,"Wide lead step into throw, viewed from behind."
+qb.mp4,120075,120190,120170,4009.67233,release,approximate,"Ball above head at 120169, crossing follow-through by 120171."
+qb.mp4,122180,122282,122211,4077.7737,plant,visible,Rear view. Lead foot settles and rear heel begins to lift.
+qb.mp4,122180,122282,122215,4077.90717,release,approximate,Arm crosses head at distance. Use for torso timing only.
+qb.mp4,120025,120058,120029,4004.96763,plant,visible,Outside leg bears weight through sharp lateral lean.
+qb.mp4,122362,122477,122430,4085.081,plant,visible,Runner brakes on extended leg approaching the sideline.
+qb.mp4,122362,122477,122434,4085.21447,catch,approximate,White gloves close near far shoulder. Receiver turns to protect the ball.

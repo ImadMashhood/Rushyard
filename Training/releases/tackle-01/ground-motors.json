@@ -1,0 +1,173 @@
+[
+  {
+    "lane": -0.25,
+    "active": false,
+    "entrySpeed": 5.4,
+    "down": [
+      34,
+      12
+    ],
+    "lastGrip": 12,
+    "calls": [
+      18,
+      7
+    ],
+    "tone": [
+      0.055,
+      0.055
+    ],
+    "wristChestM": 0.777
+  },
+  {
+    "lane": -0.25,
+    "active": true,
+    "entrySpeed": 5.4,
+    "down": [
+      33,
+      12
+    ],
+    "lastGrip": 37,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.721,
+      0.72
+    ],
+    "wristChestM": 0.244
+  },
+  {
+    "lane": 0.32,
+    "active": false,
+    "entrySpeed": 5.4,
+    "down": [
+      28,
+      21
+    ],
+    "lastGrip": 21,
+    "calls": [
+      15,
+      11
+    ],
+    "tone": [
+      0.055,
+      0.055
+    ],
+    "wristChestM": 0.306
+  },
+  {
+    "lane": 0.32,
+    "active": true,
+    "entrySpeed": 5.4,
+    "down": [
+      28,
+      21
+    ],
+    "lastGrip": 41,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.69,
+      0.623
+    ],
+    "wristChestM": 0.17
+  },
+  {
+    "lane": 0.14,
+    "active": true,
+    "entrySpeed": 5.4,
+    "down": [
+      34,
+      12
+    ],
+    "lastGrip": 38,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.646,
+      0.609
+    ],
+    "wristChestM": 0.355
+  },
+  {
+    "lane": 0.14,
+    "active": true,
+    "entrySpeed": 7.5,
+    "down": [
+      30,
+      14
+    ],
+    "lastGrip": 40,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.425,
+      0.37
+    ],
+    "wristChestM": 0.388
+  },
+  {
+    "lane": 0.14,
+    "active": true,
+    "entrySpeed": 9.0,
+    "down": [
+      26,
+      21
+    ],
+    "lastGrip": 36,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.262,
+      0.219
+    ],
+    "wristChestM": 0.117
+  },
+  {
+    "lane": 0.14,
+    "active": true,
+    "entrySpeed": 10.5,
+    "down": [
+      24,
+      20
+    ],
+    "lastGrip": 25,
+    "calls": [
+      53,
+      53
+    ],
+    "tone": [
+      0.126,
+      0.101
+    ],
+    "wristChestM": 0.247
+  },
+  {
+    "lane": 0.14,
+    "active": true,
+    "entrySpeed": 13.0,
+    "down": [
+      21,
+      18
+    ],
+    "lastGrip": 18,
+    "calls": [
+      11,
+      10
+    ],
+    "tone": [
+      0.04,
+      0.04
+    ],
+    "wristChestM": 0.47
+  }
+]

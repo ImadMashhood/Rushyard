@@ -1,0 +1,30 @@
+{
+  "ticks_per_camera": 432,
+  "matched_cameras": 3,
+  "baseline_cameras": [
+    1,
+    2,
+    3
+  ],
+  "scope": "Zero-based reel frames. Matching rounded simulation and ball traces. Palm proxies measure distance to ball center, without finger or mesh collision tests.",
+  "plays": [
+    {
+      "possession_frame": 51,
+      "wrap_frame": 72,
+      "whistle_frame": 96,
+      "max_palm_to_ball_first_six_ticks_cm": 8.544
+    },
+    {
+      "possession_frame": 208,
+      "wrap_frame": 216,
+      "whistle_frame": 232,
+      "max_palm_to_ball_first_six_ticks_cm": 8.544
+    },
+    {
+      "possession_frame": 383,
+      "wrap_frame": 388,
+      "whistle_frame": 405,
+      "max_palm_to_ball_first_six_ticks_cm": 9.726
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakaway • Animation library</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e12;--panel:#141a20;--rule:#2a323b;--gray:#a2b0ba;--green:#bdf760;--ink:#f5f7f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:auto;padding:0 clamp(15px,3vw,50px) 30px}
+header,.row,nav,.controls,.seg,.bar,.label,.meta,.tools{display:flex;align-items:center;gap:12px}header,.row,.meta{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--rule);margin-bottom:25px}
+.brand{font-size:23px;font-weight:1000;font-style:italic;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+.mark{width:29px;height:23px;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,var(--green) 0 7px,transparent 7px 11px);margin-left:4px}
+.title{font-weight:500;font-style:normal;font-size:14px;letter-spacing:0;color:var(--gray);padding-left:18px;border-left:1px solid var(--rule);margin-left:10px}
+button,input,select,a{color:inherit;font:inherit}a{text-decoration:none}
+button,select,.link{background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:14px;font-weight:620;padding:9px 14px;cursor:pointer}
+button:hover,select:hover,.link:hover{background:#222c35;color:white}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green)}
+button[aria-pressed=true]{color:var(--green);background:#273425;border-color:#495e38}
+nav,.seg,.tools{gap:4px}
+nav,.seg{border-radius:10px;background:#141a20;border:1px solid var(--rule);padding:4px}
+nav button,.seg button{background:transparent;border:0;color:var(--gray);padding:8px 17px;border-radius:6px}
+nav button[aria-pressed=true],.seg button[aria-pressed=true]{background:#303b43;color:#fff}
+main>div{display:grid;grid-template-columns:minmax(270px,26fr) minmax(0,74fr);gap:clamp(18px,2.4vw,36px)}
+aside{min-width:0}
+#list{max-height:calc(100dvh - 221px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#34404b transparent;padding:1px 6px 12px 0}
+#list>button{display:flex;align-items:center;gap:14px;border:1px solid transparent;background:transparent;width:100%;text-align:left;margin:2px 0;padding:9px 9px}
+#list button:hover{background:var(--panel)}#list button[aria-pressed=true]{background:#1b281d;border-color:#496135}
+#list b{display:block;font-weight:650;font-size:15px;line-height:1.25}#list small{display:block;font-weight:480;margin-top:4px}
+#list img,.number{flex:none;width:74px;height:46px;border-radius:5px;object-fit:cover;background:#19242e}
+.number{font:700 17px/46px ui-monospace,monospace;text-align:center;color:#c0d8ec}
+#list img{border:1px solid #ffffff16}#find{display:block;width:100%;background:var(--panel);color:inherit;border:1px solid var(--rule);border-radius:9px;padding:11px 14px;font-size:15px}
+#find::placeholder{color:#95a3ae}
+small,#note,footer{color:var(--gray);font-size:13px}.label{padding:16px 4px 9px;font:650 11px/1.5 ui-monospace,monospace;color:var(--gray);letter-spacing:1.3px;text-transform:uppercase;justify-content:space-between}
+.viewer{min-width:0}h1{font-size:clamp(24px,2.45vw,38px);line-height:1.12;letter-spacing:-.9px;margin:6px 0 0}#source{letter-spacing:1.3px;text-transform:uppercase;color:var(--green);font-size:11px;font-weight:750}
+.stage{background:#11181e;border-radius:13px;overflow:hidden;border:1px solid var(--rule);margin:19px 0 14px}
+.screen{aspect-ratio:16/9;position:relative;background:#071011}video,canvas{position:absolute;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+[hidden]{display:none!important}
+#timeline{padding:14px 18px 16px}
+.bar{position:relative;height:28px}#seek{width:100%;margin:0;z-index:1;accent-color:var(--green);cursor:pointer}
+.controls{margin-top:9px;gap:7px}#play{background:var(--green);color:#102010;border-color:transparent;font-weight:780;min-width:80px}
+#counter{font:500 13px ui-monospace,monospace;margin:0 auto 0 6px;white-space:nowrap;color:#d3dfe6}
+.tools{flex-wrap:wrap;margin:8px 0;font-size:13px}#events{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#events button{font-size:13px;font-weight:520;padding:7px 10px}#events span{font-size:11px;color:var(--green);font-family:monospace;margin-right:7px}
+#attempt{max-width:100%;width:100%;margin-top:12px}
+.meta{border-top:1px solid var(--rule);margin-top:18px;padding:14px 0;flex-wrap:wrap}
+.link{display:inline-block;font-size:13px;color:#c7d5de;padding:8px 12px}
+#note{margin:0 0 10px}footer{line-height:1.6;font-size:12px}
+#id{color:var(--green)}
+@media(max-width:960px){.title{display:none}.controls{gap:5px}.controls button,.controls select{padding:8px 10px}#counter{font-size:12px}.seg button{padding:8px 10px}.long{display:none}}
+@media(max-width:790px){main>div{display:flex;flex-direction:column-reverse;gap:12px}header{margin:0 0 16px;padding:15px 0;gap:15px;flex-wrap:wrap}.brand{font-size:19px}.title{display:block}.row{gap:8px}.seg button,nav button{font-size:13px;padding:7px 12px}h1{font-size:24px}#source{font-size:10px;letter-spacing:.7px}
+.stage{margin:13px 0 8px}#timeline{padding:8px 10px 11px}.controls{margin-top:3px;gap:5px}#play{min-width:56px}#counter{font-size:11px;margin-left:2px}.controls button,.controls select{padding:7px 8px;font-size:13px}
+#list{max-height:none;padding:0}#list>button{margin:0;padding:7px}#events{margin:8px 0}.meta{margin-top:10px;padding:10px 0}footer{display:none}#note{font-size:12px}.label{padding-top:9px}#list img,.number{width:68px;height:43px}nav{flex:1}nav button{flex:1}#list b{font-size:14px}.tools{margin:2px 0}}
+@media(max-width:410px){#counter{font-size:10px}.seg button{padding:6px 8px}.controls{gap:4px}.controls button,.controls select{padding:7px 6px}}
+@media(min-width:1000px){.viewer{width:100%;max-width:max(700px,calc((100dvh - 338px)*16/9));justify-self:center}.stage{margin-top:14px}#timeline{padding:8px 14px 12px}.controls{margin-top:4px}main{max-width:clamp(1060px,calc((100dvh - 338px)*2.68),1500px)}}
+.screen:fullscreen{width:100vw;height:100vh;background:#081015}
+</style>
+</head><body>
+<main>
+<header><div class="brand"><i class="mark"></i>BREAKAWAY<span class="title">Animation library</span></div>
+<a class="link" href="hand/index.html">Hand-keyed library ↗</a><nav aria-label="Collections"><button>Drills</button><button>Training</button><button>Plays</button></nav></header>
+<div>
+<aside><input type="search" id="find" placeholder="Find a motion…" aria-label="Search all collections">
+<div class="label"><span id="collection"></span><span id="count"></span></div><div id="list"></div></aside>
+<section class="viewer">
+<div class="row"><div><div id="source"></div><h1 id="title"></h1></div><div class="seg" id="toggle"><button id="video">Film</button><button id="bones">3D rig</button></div></div>
+<select id="attempt" aria-label="Recorded round" hidden></select>
+<div class="stage"><div class="screen">
+<video id="movie" playsinline muted loop preload="auto" aria-label="Game capture"></video>
+<canvas id="rig" hidden aria-label="Recorded positions. Drag to rotate and scroll to zoom."></canvas>
+</div>
+<div id="timeline"><div class="bar"><input type="range" id="seek" value="0" min="0" aria-label="Frame"></div>
+<div class="controls"><button id="play">Pause</button><button id="back" aria-label="Previous frame">❮</button><button id="next" aria-label="Next frame">❯</button>
+<span id="counter"></span><select id="speed" aria-label="Speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><button id="expand" aria-label="Full screen">⛶</button></div></div></div>
+<div id="tools" class="tools" hidden><button id="reset">Reset view</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><small>Drag to orbit</small></div>
+<div id="events"></div><p id="note"></p>
+<div class="meta"><small id="detail"></small><div class="tools"><a class="link" id="raw" download>Joint data ↓</a><a class="link" id="mp4" download>Film ↓</a></div></div>
+<footer>Space to play or pause &nbsp; · &nbsp; ← → to step one frame &nbsp; · &nbsp; Each take loops<br><span id="riginfo"></span></footer>
+</section></div>
+</main><script src="catalog.js"></script><script src="library.js"></script></body></html>

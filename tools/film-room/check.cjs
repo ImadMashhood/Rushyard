@@ -1,0 +1,125 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const url=process.env.FILM_URL||'http://127.0.0.1:8764/'
+const where=process.env.PREVIEW_DIR||'/tmp'
+;(async()=>{
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:1310,height:826}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ async function open(id,n,compare){
+  await page.goto(url+'#'+id+'/'+n+(compare?'/'+compare:''))
+  await page.waitForFunction(([key,f])=>document.querySelector('#badges')?.innerText.includes(key)&&Number(document.querySelector('#time').value)===f,[id,n])
+ }
+ const pic=async name=>{await page.waitForTimeout(300);await page.screenshot({path:where+'/'+name+'.jpg',quality:90})}
+ await open('RY001',129)
+ assert.equal(await page.locator('#list button').count(),133)
+ assert.equal(await page.locator('#clipRY025,#clipWR025,#clipRY102').count(),0)
+ for(const [group,n] of Object.entries({'Catches':24,'Flourishes':9,'Positive reactions':11,'Negative reactions':11,'Touchdowns':10})){
+  await page.selectOption('#group',group)
+  assert.equal(await page.locator('#list button').count(),n)
+ }
+ await page.selectOption('#group','')
+ const tracks=await page.evaluate(async()=>{
+  const data=await (await fetch('sources.json',{cache:'no-cache'})).json()
+  delete data.take
+  for(const ref of [...data.passage,...Object.values(data.gesture)])delete ref.frames
+  return data
+ })
+ assert.equal(tracks.catch.length,24)
+ await pic('run')
+ await open('RY002',140,'previous')
+ await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('BEFORE'))
+ await pic('before')
+ await open('WR001',25)
+ assert.equal(await page.locator('#other option[value="previous"]').isDisabled(),true)
+ assert.equal(await page.locator('#direction option').count(),8)
+ assert.equal(await page.locator('#finish option').count(),3)
+ await page.click('#meet')
+ await page.waitForFunction(()=>Number(document.querySelector('#time').value)===37)
+ await page.selectOption('#direction','Front left')
+ await page.waitForFunction(()=>document.querySelector('#badges').textContent.includes('WR022'))
+ await page.selectOption('#finish','Jumping')
+ await page.waitForFunction(()=>document.querySelector('#badges').textContent.includes('WR024'))
+ assert.equal(await page.inputValue('#time'),'37')
+ await page.click('#compare')
+ await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('WR022'))
+ await pic('catch-compare')
+ await open('RY148',124,'source')
+ await page.waitForSelector('#ref:visible')
+ await pic('film')
+ await page.selectOption('#refPick','-8')
+ await pic('hurdle')
+ await page.selectOption('#refPick','auto')
+ await open('RY006',56,'source')
+ await pic('cut')
+ const catchNo=Math.max(0,tracks.catch.findIndex(ix=>tracks.passage[ix].sheet))
+ const sample=tracks.passage[tracks.catch[catchNo]]
+ await open('WR'+String(catchNo+1).padStart(3,'0'),37,'source')
+ assert((await page.textContent('#left')).includes('F '+sample.event))
+ if(sample.sheet){
+  await page.waitForFunction(sheet=>document.querySelector('#ref').dataset.loaded===sheet,sample.sheet)
+  await page.click('#trace')
+  assert.equal(await page.locator('#trace').getAttribute('aria-pressed'),'false')
+  await pic('catch-film')
+  await page.click('#trace')
+ }
+ await pic('glove')
+ await page.click('#grip')
+ await pic('close')
+ await page.click('#grip')
+ const replay=tracks.catch.findIndex(ix=>tracks.passage[ix].effectiveFps>tracks.passage[ix].fps)
+ if(replay>=0){
+  const take=tracks.passage[tracks.catch[replay]]
+  await open('WR'+String(replay+1).padStart(3,'0'),31,'source')
+  const expected=take.first+Math.round(take.eventIndex-6*take.effectiveFps/60)
+  assert((await page.textContent('#left')).includes('F '+expected))
+ }
+ await open('WR024',37,'source')
+ if(tracks.mirror[23])assert.match(await page.textContent('#explain'),/mirrored/)
+ const gesture=Object.keys(tracks.gesture).find(id=>tracks.gesture[id].sheet)||'RY012'
+ await open(gesture,68,'source')
+ if(tracks.gesture[gesture].sheet)
+  await page.waitForFunction(sheet=>document.querySelector('#ref').dataset.loaded===sheet,tracks.gesture[gesture].sheet)
+ await pic('move')
+ await page.click('#track')
+ await page.click('#rig')
+ await open('RY001',129)
+ await page.keyboard.press('ArrowLeft')
+ await page.waitForFunction(()=>Number(document.querySelector('#time').value)===128)
+ await page.keyboard.press('ArrowRight')
+ for(const angle of ['front','back','side']){
+  await page.click('#'+angle)
+  await page.click('#play')
+  await page.waitForTimeout(450)
+  await page.click('#play')
+  await pic('run-'+angle)
+ }
+ await page.selectOption('#speed','.25')
+ await open('RY146',70,'RY147')
+ await pic('kicks')
+ await page.click('#pads')
+ await page.click('#mesh')
+ await open('PB930',44)
+ await pic('review')
+ await page.click('#mesh')
+ await page.click('#pads')
+ await open('RY092',91)
+ await pic('touchdown')
+ await page.fill('#q','WR009')
+ await page.click('#clipWR009')
+ await page.waitForFunction(()=>document.querySelector('#badges').textContent.includes('WR009'))
+ await page.setViewportSize({width:393,height:850})
+ await open('WR009',37,'source')
+ await page.waitForSelector('#ref:visible')
+ assert.ok((await page.locator('#stage').boundingBox()).y>=0,'the library scrolled playback off-screen')
+ await pic('mobile')
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),393)
+ await page.goto(url+'registry.html')
+ await page.waitForSelector('#btnMV05')
+ assert.deepEqual(errors,[])
+ console.log('Passed current catalog, 24 catches, source timing, controls, comparison, mobile and index')
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

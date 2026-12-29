@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Skeletons · Breakaway</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --line: #2a3948;
+        --bg: #09111a;
+        --panel: #121e2a;
+        --muted: #a8bacb;
+        --lime: #bafa78;
+        --blue: #8bd2ff;
+        --amber: #ffbc66;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: var(--bg);
+        color: #f2f7fc;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        max-width: 1490px;
+        padding: 0 3.3% 32px;
+        margin: 0 auto;
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+      header,
+      .row,
+      nav,
+      .bar,
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header,
+      .bar {
+        justify-content: space-between;
+      }
+      header {
+        min-height: 66px;
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        font-size: 17px;
+        letter-spacing: 1px;
+        font-weight: 900;
+        font-style: italic;
+      }
+      header b i {
+        display: inline-block;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--lime) 0 7px,
+          transparent 7px 10px
+        );
+        width: 27px;
+        height: 17px;
+        transform: skew(-25deg);
+        margin-right: 10px;
+        vertical-align: -2px;
+      }
+      header b span {
+        color: var(--muted);
+        font: 600 14px system-ui;
+        margin-left: 14px;
+        letter-spacing: 0;
+      }
+      nav {
+        gap: 18px;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(21px, 2vw, 29px);
+        letter-spacing: -0.03em;
+        margin: 3px 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      p {
+        color: var(--muted);
+        margin: 6px 0 10px;
+        font-size: 13px;
+      }
+      label,
+      small,
+      .cap {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        font-weight: 750;
+        text-transform: uppercase;
+      }
+      button,
+      select,
+      input {
+        color: inherit;
+        font: 600 14px system-ui;
+        accent-color: var(--lime);
+        min-width: 0;
+      }
+      button,
+      select,
+      input[type='password'] {
+        background: #1c2c3d;
+        border: 1px solid #354859;
+        border-radius: 8px;
+        padding: 9px 12px;
+        min-height: 40px;
+      }
+      button,
+      select,
+      input[type='range'] {
+        cursor: pointer;
+      }
+      select {
+        max-width: 100%;
+        text-overflow: ellipsis;
+      }
+      button:hover,
+      select:hover,
+      :focus-visible {
+        border-color: var(--lime);
+      }
+      button:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+      button[aria-pressed='true'],
+      .primary {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #132012;
+      }
+      .lime {
+        color: var(--lime);
+      }
+      .warn {
+        color: var(--amber);
+      }
+      .blue {
+        color: var(--blue);
+      }
+      #login {
+        max-width: 430px;
+        margin: 10vh auto;
+        padding: 26px;
+      }
+      #login input {
+        flex: 1;
+      }
+      #head {
+        margin: 19px 0 14px;
+      }
+      #head select {
+        min-width: 260px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(294px, 31%);
+        align-items: start;
+        gap: 16px;
+      }
+      section,
+      aside {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 17px;
+        min-width: 0;
+      }
+      #viewport {
+        position: relative;
+        border-radius: 9px;
+        overflow: hidden;
+        background: #050c14;
+        margin: 12px 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: clamp(300px, 41vw, 64vh);
+        touch-action: none;
+        cursor: grab;
+      }
+      #badge,
+      #mode {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: #09111acd;
+        pointer-events: none;
+        font-size: 11px;
+        color: #edf5ff;
+        letter-spacing: 0.4px;
+      }
+      #mode {
+        left: auto;
+        right: 10px;
+        color: var(--amber);
+      }
+      input[type='range'] {
+        flex: 1;
+        margin: 0;
+        height: 27px;
+      }
+      #seek {
+        width: 100%;
+        display: block;
+        margin: 2px 0 6px;
+      }
+      #stepper {
+        gap: 6px;
+      }
+      #stepper button {
+        min-width: 41px;
+      }
+      #play {
+        min-width: 70px !important;
+      }
+      #camera {
+        margin-top: 12px;
+      }
+      #camera button {
+        flex: 1;
+      }
+      #sliders {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 14px;
+      }
+      .field {
+        flex-wrap: nowrap;
+        gap: 7px;
+      }
+      .field output {
+        font-size: 12px;
+        text-align: right;
+        min-width: 36px;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 16px 0;
+      }
+      #joints {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 170px;
+        overflow-y: auto;
+      }
+      #joints button {
+        font-size: 12px;
+        min-height: 33px;
+        padding: 6px 9px;
+        border-radius: 7px;
+      }
+      #joints button:not([aria-pressed='true']) {
+        color: var(--amber);
+        border-color: #775635;
+        background: #30281f;
+      }
+      #picker {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      #picker select {
+        width: 100%;
+        margin-top: 5px;
+        letter-spacing: normal;
+      }
+      #actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      #save,
+      #nextIssue {
+        grid-column: 1/-1;
+      }
+      #saveState {
+        min-height: 20px;
+        font-size: 13px;
+        margin: 9px 0;
+        overflow-wrap: anywhere;
+      }
+      #depth {
+        width: 100%;
+      }
+      #depthBox {
+        margin: 10px 0;
+      }
+      #summary {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+      }
+      progress {
+        height: 8px;
+        accent-color: var(--lime);
+        width: 72px;
+      }
+      #info {
+        margin: 15px 0;
+      }
+      #info p {
+        max-width: 920px;
+      }
+      #explain {
+        min-height: 36px;
+        margin: 10px 0 0;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        padding-top: 12px;
+      }
+      #quick {
+        display: none;
+      }
+      @media (max-width: 890px) {
+        #quick {
+          display: block;
+          padding-bottom: 9px;
+        }
+        #quick .row {
+          margin-top: 6px;
+          gap: 5px;
+        }
+        #quick button {
+          flex: 1;
+        }
+        #quickMsg {
+          font-size: 12px;
+        }
+        #quickTitle {
+          font-size: 13px;
+        }
+
+        main {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        section,
+        aside {
+          padding: 12px;
+        }
+        header {
+          padding: 12px 0;
+          min-height: 50px;
+        }
+        header b span {
+          margin-left: 7px;
+        }
+        #head {
+          margin: 12px 0 9px;
+          gap: 8px;
+        }
+        #head select {
+          min-width: 0;
+          width: 100%;
+        }
+        canvas {
+          height: clamp(248px, 73vw, 48vh);
+        }
+        #viewport {
+          margin: 9px 0;
+        }
+        #sliders {
+          gap: 10px;
+          margin-top: 6px;
+        }
+        .field {
+          gap: 4px;
+        }
+        .field label {
+          letter-spacing: 0.5px;
+          font-size: 10px;
+        }
+        #camera {
+          margin-top: 5px;
+          gap: 5px;
+        }
+        #camera button,
+        button,
+        select {
+          padding: 8px;
+          font-size: 13px;
+        }
+        #explain {
+          min-height: 0;
+          margin-top: 5px;
+        }
+        #stepper {
+          gap: 4px;
+        }
+        #stepper button {
+          min-width: 35px;
+        }
+        #play {
+          min-width: 55px !important;
+        }
+        nav {
+          font-size: 12px;
+        }
+        hr {
+          margin: 12px 0;
+        }
+        #picker {
+          margin: 8px 0;
+        }
+        #joints button {
+          min-height: 38px;
+        }
+      }
+      @media (max-width: 435px) {
+        #sliders {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .field label {
+          min-width: 74px;
+        }
+        #mode {
+          font-size: 10px;
+        }
+        #ticks {
+          font-size: 12px;
+        }
+        header b {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i></i>BREAKAWAY<span>Skeletons</span></b>
+      <nav id="links">
+        <a href="/">Training dashboard</a
+        ><a href="/skeletons/classic">Classic viewer</a>
+      </nav>
+    </header>
+    <section id="login" hidden>
+      <small class="lime">Private review</small>
+      <h1>Open the film room</h1>
+      <p>Enter your review code to see the footage and edit joints.</p>
+      <form class="row" id="unlock">
+        <input
+          type="password"
+          autocomplete="current-password"
+          aria-label="Review code"
+          id="code"
+          required
+        /><button class="primary">Open</button>
+      </form>
+      <p class="warn" id="error" role="alert"></p>
+    </section>
+    <div id="app" hidden>
+      <div class="bar" id="head">
+        <div>
+          <small class="lime" id="generation"></small>
+          <h1 id="title"></h1>
+        </div>
+        <select id="clip" aria-label="Football sequence"></select>
+      </div>
+      <main>
+        <section>
+          <div class="bar">
+            <div class="row">
+              <button id="film" aria-pressed="true">Film</button
+              ><button id="space" aria-pressed="false">3D view</button>
+            </div>
+            <div id="ticks"></div>
+          </div>
+          <div id="viewport">
+            <canvas
+              id="view"
+              aria-label="Football frame with editable skeletons"
+            ></canvas
+            ><span id="badge"></span><span id="mode" hidden></span>
+          </div>
+          <div id="quick">
+            <div class="bar">
+              <strong id="quickTitle"></strong
+              ><span id="quickMsg" aria-live="polite"></span>
+            </div>
+            <div class="row">
+              <button id="quickSave" class="primary">Save + next</button
+              ><button id="quickHide">Hidden</button
+              ><button id="quickNext">Skip →</button
+              ><button id="quickUndo">Undo</button>
+            </div>
+          </div>
+          <div class="bar" id="stepper">
+            <div class="row">
+              <button id="prev" aria-label="Previous frame">◀</button
+              ><button id="play">Play</button
+              ><button id="next" aria-label="Next frame">▶</button
+              ><select id="rate" aria-label="Playback speed">
+                <option value="0.1">0.1×</option>
+                <option value="0.25" selected>0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1">1×</option>
+              </select>
+            </div>
+            <button id="event">Contact</button>
+          </div>
+          <input
+            type="range"
+            id="seek"
+            min="0"
+            value="0"
+            aria-label="Source frame"
+          />
+          <div id="sliders">
+            <div class="field">
+              <label for="opacity">Skeleton</label
+              ><input
+                type="range"
+                id="opacity"
+                min="0"
+                max="100"
+                value="85"
+                aria-label="Skeleton opacity"
+              /><output id="opacityLabel"></output>
+            </div>
+            <div class="field">
+              <label for="imageAlpha">Footage</label
+              ><input
+                type="range"
+                id="imageAlpha"
+                min="0"
+                max="100"
+                value="90"
+                aria-label="Footage opacity"
+              /><output id="imageAlphaLabel"></output>
+            </div>
+          </div>
+          <div class="row" id="camera">
+            <button id="orbit" hidden>Orbit</button><button id="pan">Pan</button
+            ><button id="out" aria-label="Zoom out">−</button
+            ><button id="in" aria-label="Zoom in">+</button
+            ><button id="fit">Fit</button><button id="reset">Reset</button>
+          </div>
+          <p id="explain"></p>
+        </section>
+        <aside>
+          <div class="bar">
+            <h2>Joint review</h2>
+            <span id="summary"></span>
+          </div>
+          <div id="picker">
+            <label>Player<select id="actor"></select></label
+            ><label>Joint<select id="joint"></select></label>
+          </div>
+          <div class="bar">
+            <strong id="selected"></strong><span id="quality"></span>
+          </div>
+          <p id="coords"></p>
+          <div id="depthBox" hidden>
+            <div class="bar">
+              <label for="depth">Depth · toward camera +</label
+              ><output id="z"></output>
+            </div>
+            <input
+              type="range"
+              step="0.1"
+              id="depth"
+              aria-label="Joint depth"
+            />
+            <p>
+              Depth is estimated from limb lengths. Adjust it here or drag the
+              joint in a rotated view.
+            </p>
+          </div>
+          <div id="actions">
+            <button id="place">Place joint</button
+            ><button id="hide">Mark hidden</button>
+            <button id="save" class="primary">Confirm joint</button>
+            <button id="undo">Undo</button
+            ><button id="restore">Use original</button>
+            <button id="nextIssue">Next uncertain joint →</button>
+          </div>
+          <div id="saveState" aria-live="polite"></div>
+          <hr />
+          <div class="bar">
+            <small class="warn" id="issues">Uncertain</small
+            ><small id="pending"></small>
+          </div>
+          <p>
+            Amber marks confidence below 40% or overlapping estimates. Select a
+            joint to review it.
+          </p>
+          <div id="joints"></div>
+          <hr />
+          <div class="bar">
+            <span id="total"></span><button id="export">Export JSON</button>
+          </div>
+          <p>Changes are saved separately from the training data.</p>
+        </aside>
+      </main>
+      <div id="info">
+        <p id="note"></p>
+        <p id="source"></p>
+      </div>
+      <footer>
+        ← / → step through frames &nbsp; · &nbsp; Space plays or pauses &nbsp; ·
+        &nbsp; N finds the next uncertain joint &nbsp; · &nbsp; Enter confirms
+      </footer>
+    </div>
+    <script src="/review/app.js"></script>
+  </body>
+</html>

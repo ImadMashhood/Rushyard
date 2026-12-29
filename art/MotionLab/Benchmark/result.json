@@ -1,0 +1,99 @@
+{
+  "steps": 95,
+  "frames_pass": 54,
+  "frame_rate": 0.5684210526315789,
+  "target_met": false,
+  "frame_rate_10": 0.0,
+  "pck20": 0.969078947368421,
+  "pck10": 0.5039473684210526,
+  "mean_distance": 0.09783604153338339,
+  "p95_distance": 0.181745834372517,
+  "target": 0.95,
+  "tolerance": 0.2,
+  "step_range": [
+    48,
+    142
+  ],
+  "header_sha256": "9c15128503e61c82238cb7df5f66c66bebbc878baabfac7f57cf018ccd019edd",
+  "coverage": {
+    "total_frames": 1612,
+    "shots": 10,
+    "measured_frames": 1184,
+    "leg_cycles": 135,
+    "leg_observations": 1809,
+    "median_stride_seconds": 0.43171096994894786,
+    "training_windows": 36,
+    "training_cycles": 452,
+    "scored_landmarks": 13891,
+    "possible_landmarks": 14472
+  },
+  "body_scale_cm": 50.13466541590261,
+  "minimum_support": 31,
+  "unreal_stride_seconds": 0.42521541910724475,
+  "comparison": "Unreal X,Z side projection vs shot medians by leg phase",
+  "split": "retrospective holdout",
+  "individual": {
+    "frames_with_all_16": 364,
+    "complete_frames_pass": 0,
+    "pck20": 0.5099704844863581,
+    "pck10": 0.16579079979843064
+  },
+  "joints": {
+    "shoulder": {
+      "pck20": 1.0,
+      "pck10": 0.8947368421052632,
+      "mean": 0.04980721103445249,
+      "p95": 0.11119046686052304,
+      "measured": 1809
+    },
+    "elbow": {
+      "pck20": 1.0,
+      "pck10": 0.6157894736842106,
+      "mean": 0.08900808675935193,
+      "p95": 0.16860109126767112,
+      "measured": 1782
+    },
+    "wrist": {
+      "pck20": 0.9894736842105263,
+      "pck10": 0.42105263157894735,
+      "mean": 0.10331730354665121,
+      "p95": 0.1695047898559875,
+      "measured": 1715
+    },
+    "hip": {
+      "pck20": 1.0,
+      "pck10": 0.2789473684210526,
+      "mean": 0.11614255798759597,
+      "p95": 0.161635241515004,
+      "measured": 1809
+    },
+    "knee": {
+      "pck20": 0.8157894736842105,
+      "pck10": 0.2578947368421053,
+      "mean": 0.14438051623065307,
+      "p95": 0.23901731259123107,
+      "measured": 1806
+    },
+    "ankle": {
+      "pck20": 1.0,
+      "pck10": 0.8631578947368421,
+      "mean": 0.05726948769251886,
+      "p95": 0.1263418632707228,
+      "measured": 1795
+    },
+    "heel": {
+      "pck20": 0.9631578947368421,
+      "pck10": 0.3473684210526316,
+      "mean": 0.1171453531558566,
+      "p95": 0.193325978996927,
+      "measured": 1741
+    },
+    "toe": {
+      "pck20": 0.9842105263157894,
+      "pck10": 0.3526315789473684,
+      "mean": 0.10561781585998689,
+      "p95": 0.17863113115922766,
+      "measured": 1434
+    }
+  }
+}

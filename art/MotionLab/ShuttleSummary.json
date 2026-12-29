@@ -1,0 +1,20 @@
+{
+  "windows": 7,
+  "raw_frames": 800,
+  "identity_filtered_frames": 789,
+  "reliable_foot_points": 3978,
+  "total_foot_points": 4734,
+  "support_s": 0.23357,
+  "support_range_s": [
+    0.1001,
+    0.26693
+  ],
+  "hip_lowering_torsos": 0.27406,
+  "hip_recovery_torsos": 0.20192,
+  "signed_trunk_angles_deg": [
+    -12.88198,
+    -2.07839,
+    31.00524
+  ],
+  "note": "Approximate visible shoe contacts in monocular footage. Trunk sign aligned toward intended cut. See README.txt."
+}

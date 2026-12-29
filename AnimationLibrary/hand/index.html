@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakaway · Hand-keyed animation library</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#f7fafc;--dim:#a6b7c9;--line:#293949;--lime:#bafa72;--coal:#111e2a}
+body{margin:0 auto;padding:0 clamp(12px,3vw,52px) 50px;max-width:1620px;background:#091119;color:var(--ink);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
+header b{font-style:italic;letter-spacing:.035em;font-size:21px}header b:before{display:inline-block;content:'';width:27px;height:18px;margin-right:12px;background:repeating-linear-gradient(90deg,var(--lime) 0 6px,transparent 6px 10px);transform:skew(-22deg)}
+label,small,p,.dim{color:var(--dim);font-size:13px}p{margin:5px 0}b{font-weight:690}
+main{display:grid;grid-template-columns:minmax(265px,26fr) minmax(0,74fr);gap:2.4vw}
+section,aside{min-width:0}h1{margin:3px 0 8px;line-height:1.18;font-size:clamp(23px,2.3vw,36px);letter-spacing:-.035em}
+button,input,select,a{max-width:100%;background:#172637;font:600 13px system-ui;color:var(--ink);padding:9px 12px;border:1px solid #32465a;border-radius:8px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:var(--lime)}button[aria-pressed=true],button.primary{background:var(--lime);color:#111e2a;border-color:transparent}
+input{accent-color:var(--lime);vertical-align:middle;margin:0;padding:0}#q{width:100%;padding:12px;cursor:text;margin-bottom:9px}#category,#status{flex:1;min-width:0}#filters{gap:6px}
+#count{margin:15px 0 8px}#list{overflow:auto;height:calc(100dvh - 230px);min-height:310px;scrollbar-width:thin}
+#list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:2px 0;background:transparent;border-color:transparent;padding:10px 8px;font-size:14px}
+#list button:hover{background:var(--coal)}#list button[aria-pressed=true]{background:#1c322b;border-color:#426044;color:white}
+#list small{display:block;font-weight:450;font-size:12px;margin-top:3px}#list code{font-size:12px;color:var(--lime);background:#18292e;padding:6px;border-radius:5px}#list span{flex:1}
+.cap{text-transform:uppercase;color:var(--lime);font-weight:750;font-size:11px;letter-spacing:.12em}
+canvas{margin:16px 0 0;display:block;width:100%;height:clamp(300px,42vh,555px);background:#102128;border-radius:13px;touch-action:none;cursor:grab}#seek{width:100%;margin:12px 0 4px}
+.controls{justify-content:flex-start;gap:7px}#time{margin-left:auto}#play{min-width:66px}
+article{padding:16px 18px;border:1px solid var(--line);background:var(--coal);border-radius:13px;margin-top:14px}
+#assessment{font-weight:700;color:#ffd097}summary{cursor:pointer}#files{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){main{display:flex;flex-direction:column-reverse;gap:18px}header{padding:12px 0;margin-bottom:15px}header b{font-size:16px}button,select,a{padding:8px}#time{font-size:12px}canvas{height:265px}#list{height:55dvh}article{padding:12px}#category{flex:1.2}#status{flex:1}}
+</style>
+<header><b>BREAKAWAY</b><span class="dim">Motion review &nbsp; / &nbsp; Pass 2 · 60 Hz</span><div class="controls"><a style="color:#bafa72" href="before-after.mp4">▶ Compare</a><a href="reel.mp4">Unreal reel</a><a href="slow.mp4">½ speed</a><a download href="motions.csv">List ↓</a></div></header>
+<main>
+<aside><input type="search" id="q" placeholder="Search by action or ID" aria-label="Search by action or ID">
+<div class="row" id="filters"><select id="category" aria-label="Movement category"><option value="">All categories</option></select><select id="status" aria-label="Review class"><option value="">All reviews</option></select></div>
+<div id="count" class="cap"></div><div id="list"></div></aside>
+<section>
+<div class="row"><span class="cap" id="code"></span><div class="controls"><button id="prev" aria-label="Previous clip">←</button><button id="next" aria-label="Next clip">→</button></div></div>
+<h1 id="title"></h1><p id="cue"></p>
+<canvas id="view" aria-label="Animated skeletal movement. Drag to orbit the 3D view."></canvas>
+<input type="range" min="0" value="0" id="seek" aria-label="Frame">
+<div class="controls"><button class="primary" id="play">Pause</button><button id="before" aria-label="Previous frame">−1</button><button id="after" aria-label="Next frame">+1</button><button id="event">Key pose</button><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option></select><span id="time"></span></div>
+<div class="row" style="margin-top:12px"><label><input type="checkbox" id="study" checked> Film skeleton</label><label style="color:#ffb47b"><input type="checkbox" id="ghost"> Previous pass</label><button id="match">Film angle</button><label><input type="checkbox" id="trace"> Wrist trails</label><button id="reset">Reset camera</button><small>Drag to orbit · Scroll to zoom</small></div>
+<article><div class="row"><b id="assessment"></b><span id="reference" class="dim"></span></div><p id="change" style="color:#bafa72"></p><p id="review"></p><p id="note"></p><p id="scope"></p>
+<details style="margin-top:10px"><summary>Compare projected joints</summary>
+<p id="metric"></p><p><a style="display:inline-block;margin-top:8px" href="pass-review.csv" download>Pass comparison ↓</a></p>
+<p>The previous pass appears in orange when selected. The film angle uses the direction selected for the current pose comparison. Results for poses adjusted using these recordings describe the fit to the same footage. The check pairs frames by clip progress, centers the first athlete at the hips, and fits one horizontal camera angle for the entire clip. It measures twelve joints from shoulders through ankles. Each point must land within 20% of the reference torso length. Only frames with both hips, both shoulders and at least eight usable points count.</p>
+<p>Different camera cuts, gestures, durations or lead players can produce large errors. A high point count still leaves depth, hand contact and secondary players untested.</p></details></article>
+<article><details><summary>Unreal assets and keyed poses</summary><p>Open the matching sequences together at a shared origin. Use the launcher for synchronized ball playback.</p><pre id="files"></pre><button id="download">Save keyed poses ↓</button></details></article>
+</section></main>
+<script src="catalog.js"></script><script src="viewer.js"></script>
+</html>

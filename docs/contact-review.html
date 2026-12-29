@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rushyard • Impact camera</title>
+<style>
+@font-face{font-family:Anton;src:url('../Unreal/Rushyard/Content/Data/Anton.ttf')}
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1560px;background:#0c1219;color:#f5f7fc;font:16px/1.45 system-ui;--lime:#c2ff35}strong,a{color:var(--lime)}a{text-underline-offset:4px}header,.line{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header,.kicker,figcaption{font:600 13px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#a6b5c7}
+h1,h2{font:normal clamp(30px,3.5vw,60px)/1.2 Anton,Impact,sans-serif;text-transform:uppercase;margin:12px 0 20px}
+h2{font-size:26px;margin-top:28px}figure{margin:0}figcaption{padding:9px 0;display:flex;justify-content:space-between}video{width:100%;display:block;aspect-ratio:16/9;background:#05080d}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input{width:100%;margin:22px 0;accent-color:var(--lime);cursor:pointer}button{background:#1c2836;border:1px solid #374657;border-radius:5px;color:#e4edfa;font:600 14px system-ui;padding:10px 15px;cursor:pointer}button:hover{border-color:var(--lime)}button[aria-pressed=true]{background:var(--lime);color:#10170e}nav,.keys{display:flex;gap:6px;flex-wrap:wrap}
+#note{background:#151f2b;border-left:4px solid var(--lime);padding:16px 20px;margin:20px 0}p{color:#bfccdb;max-width:95ch}small{color:#abc}section{border-top:1px solid #414e5d}li{margin-bottom:14px}li span{color:#b3c5d6}
+@media(max-width:760px){.pair{grid-template-columns:1fr}.line{gap:12px}button{padding:8px;font-size:13px}header{font-size:11px}video{max-height:30vh}}
+</style>
+<header><strong>Rushyard &nbsp; / &nbsp; Film room</strong>Houston &nbsp; 5 – 6 &nbsp; Indianapolis &nbsp; • &nbsp; 4th &amp; 10</header>
+<h1>Contact before the cut</h1>
+<div class="pair">
+<figure><figcaption>Previous cut <output id="oldtime"></output></figcaption><video id="old" preload="auto" muted playsinline src="screenshots/Pro/FourthDown-Zoom.mp4"></video></figure>
+<figure><figcaption><strong>Contact first</strong><output id="newtime"></output></figcaption><video id="rev" preload="auto" muted playsinline src="screenshots/Pro/FourthDown-Contact.mp4"></video></figure>
+</div>
+<input aria-label="Frame in the new cut" type="range" id="bar" min="0" max="392" value="236">
+<div class="line"><div class="keys"><button id="prev" aria-label="Previous frame">← 1 frame</button><button id="next" aria-label="Next frame">1 frame →</button></div><nav></nav></div>
+<div id="note" aria-live="polite"></div>
+<div class="line"><small>Use ← and → to step the new cut. The two 30 fps clips share a clock until the old clip ends.</small><a href="screenshots/Pro/Contact-Closeup.mp4">Watch just the kick ↗</a><a href="screenshots/Pro/FourthDown-Contact.mp4">Watch with sound ↗</a></div>
+<script>
+const el=id=>document.getElementById(id)
+const stops=[
+[0,0,'Play','The route, throw, catch and tackle are the same in both versions.'],
+[174,174,'Prompt','Both players stay in view while the six presses register.'],
+[220,220,'Windup','The old cut starts turning away from the foot. The new camera moves closer from the side.'],
+[230,230,'Approach','The old cut is already on the helmet. The new shot shows the gap between the cleat and the helmet closing.'],
+[234,234,'Contact','The previous cut is already inside the scan. Step forward to follow the cleat against the shell.'],
+[239,239,'Zoom','The camera turns into profile after contact. The motion blur increases as the view tightens.'],
+[246,246,'X-ray','The scan starts half a second later, at 8.20 seconds.'],
+[284,284,'Return','The blurred pullback returns to the follow-through and then the injury report.'],
+[345,345,'Turnover','Houston came up one yard short. Indianapolis takes possession.'],
+[392,377]]
+let buttons=stops.slice(0,-1).map(([n,,label])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>go(n);document.querySelector('nav').append(b);return b})
+function show(id,field,f){
+ let v=el(id)
+ if(v.readyState>=1)v.currentTime=(f+.25)/30
+ el(field).textContent='F '+String(f).padStart(3,'0')+'  /  '+(f/30).toFixed(2)+'s'
+}
+function go(n){
+ n=Math.max(0,Math.min(392,n));el('bar').value=n
+ let i=0;while(i<stops.length-2&&n>=stops[i+1][0])i++
+ const note=stops[i][3]
+ show('old','oldtime',Math.min(n,377));show('rev','newtime',n)
+ buttons.forEach((button,j)=>button.setAttribute('aria-pressed',j===i))
+ el('note').textContent=note
+}
+function step(n){go(+el('bar').value+n)}
+el('bar').oninput=e=>go(+e.target.value)
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+for(let v of document.querySelectorAll('video'))v.onloadedmetadata=()=>go(+el('bar').value)
+go(236)
+</script></html>

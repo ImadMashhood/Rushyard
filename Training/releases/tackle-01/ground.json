@@ -1,0 +1,147 @@
+[
+  {
+    "lane": 0.32,
+    "passive": {
+      "result": "down",
+      "first": 63,
+      "down": 29,
+      "gripMs": 442,
+      "forwardM": 1.379
+    },
+    "active": {
+      "result": "down",
+      "first": 63,
+      "down": 29,
+      "gripMs": 962,
+      "forwardM": 1.382
+    }
+  },
+  {
+    "lane": -0.25,
+    "passive": {
+      "result": "down",
+      "first": 62,
+      "down": 35,
+      "gripMs": 225,
+      "forwardM": 1.2
+    },
+    "active": {
+      "result": "down",
+      "first": 62,
+      "down": 34,
+      "gripMs": 648,
+      "forwardM": 1.079
+    }
+  },
+  {
+    "lane": -0.5,
+    "passive": {
+      "result": "recovered",
+      "first": 60,
+      "down": null,
+      "gripMs": 110,
+      "forwardM": 2.434
+    },
+    "active": {
+      "result": "recovered",
+      "first": 60,
+      "down": null,
+      "gripMs": 110,
+      "forwardM": 2.434
+    }
+  },
+  {
+    "lane": 1.4,
+    "passive": {
+      "result": "miss"
+    },
+    "active": {
+      "result": "miss"
+    }
+  },
+  {
+    "lane": -0.07,
+    "passive": {
+      "result": "down",
+      "first": 62,
+      "down": 34,
+      "gripMs": 219,
+      "forwardM": 1.03
+    },
+    "active": {
+      "result": "down",
+      "first": 62,
+      "down": 36,
+      "gripMs": 652,
+      "forwardM": 1.056
+    }
+  },
+  {
+    "lane": 0.14,
+    "passive": {
+      "result": "down",
+      "first": 62,
+      "down": 40,
+      "gripMs": 150,
+      "forwardM": 1.145
+    },
+    "active": {
+      "result": "down",
+      "first": 62,
+      "down": 35,
+      "gripMs": 1017,
+      "forwardM": 1.168
+    }
+  },
+  {
+    "lane": 0.55,
+    "passive": {
+      "result": "down",
+      "first": 64,
+      "down": 27,
+      "gripMs": 202,
+      "forwardM": 1.73
+    },
+    "active": {
+      "result": "down",
+      "first": 64,
+      "down": 27,
+      "gripMs": 202,
+      "forwardM": 1.727
+    }
+  },
+  {
+    "lane": 0.65,
+    "passive": {
+      "result": "recovered",
+      "first": 65,
+      "down": null,
+      "gripMs": 81,
+      "forwardM": 2.413
+    },
+    "active": {
+      "result": "down",
+      "first": 65,
+      "down": 34,
+      "gripMs": 212,
+      "forwardM": 2.083
+    }
+  },
+  {
+    "lane": 0.8,
+    "passive": {
+      "result": "recovered",
+      "first": 68,
+      "down": null,
+      "gripMs": 102,
+      "forwardM": 2.544
+    },
+    "active": {
+      "result": "recovered",
+      "first": 68,
+      "down": null,
+      "gripMs": 102,
+      "forwardM": 2.544
+    }
+  }
+]

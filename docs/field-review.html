@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foundry Park · Rushyard</title>
+<style>
+@font-face{font-family:Anton;src:url(film-room/anton.woff2)}
+@font-face{font-family:Barlow;src:url(film-room/barlow.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#ecf3f4;background:#090e14;font:17px/1.38 Barlow,system-ui,sans-serif}
+main{width:min(100% - 36px,1140px);margin:0 auto 6em}
+header,.actions,nav{display:flex;align-items:center;justify-content:space-between;gap:.7em;flex-wrap:wrap}
+header{border-bottom:1px solid #35414a;padding:20px 0;margin-bottom:30px}
+header b, h1, h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase}
+header b{font-size:22px;letter-spacing:1.2px}header i{color:#bafa3c;margin-right:.3em}
+h1{font-size:clamp(48px,8vw,102px);line-height:1;margin:0}
+h2{font-size:clamp(29px,5vw,52px);margin:1.2em 0 .22em}
+a{color:#bafa3c;text-underline-offset:4px}p,figcaption{color:#b6c4cf}
+p{max-width:790px;margin:.55em 0 1.15em}figcaption{font-size:15px;margin-top:.48em}
+figure{margin:0}img{width:100%;display:block;aspect-ratio:16/9;background:#17242d;object-fit:cover}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+#panel{position:relative;isolation:isolate}
+#before{position:absolute;inset:0;clip-path:inset(0 57% 0 0)}
+#split{position:absolute;height:100%;top:0;left:43%;width:2px;background:white;pointer-events:none;box-shadow:0 0 7px #0006}
+#split:after{content:'◀   ▶';font:14px Arial;position:absolute;top:50%;background:white;color:#10161a;padding:9px;white-space:pre;transform:translate(-50%,-50%);border-radius:30px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+#panel:focus-within{outline:3px solid #bafa3c}
+.tag{position:absolute;top:4%;font-size:clamp(12px,1.5vw,16px);background:#061320e8;padding:.24em .65em;border-radius:.25em;pointer-events:none}
+#label{right:2%}.start{left:2%}.actions{margin-top:14px}
+button{background:#16242e;color:white;border:1px solid #35434a;font:inherit;padding:.5em .85em;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{color:#0b1503;background:#bafa3c;border-color:transparent}
+.actions span{font-size:15px;color:#b6c4cf}
+footer{margin-top:2.4em;border-top:1px solid #35414a;padding-top:1.2em;color:#b6c4cf;font-size:15px}
+@media(max-width:680px){.pair{grid-template-columns:1fr}nav{font-size:15px}header b{font-size:19px}}
+</style>
+<main>
+<header><b><i>///</i> Rushyard</b><nav><a href="#stands">Stadium</a><a href="#kits">Players</a><a href="south-uniforms.html">All 40 uniforms ↗</a></nav></header>
+<h1>Foundry Park</h1>
+<h2>How the field wears</h2>
+<p>Drag across the field to compare the same patch before and after contact. Watch the white paint disappear while the yellow first-down guide stays bright. This controlled Unreal test repeats the same slide with small changes in position.</p>
+<div id="panel">
+<img id="after" src="screenshots/Foundry/GameDay/FieldReview07.png" alt="Eight passes across the painted yard line">
+<img id="before" src="screenshots/Foundry/GameDay/FieldReview05.png" alt="Fresh turf with two intact lines">
+<div id="split"></div>
+<span class="tag start">Fresh turf</span><span class="tag" id="label">Eight slides</span>
+<input type="range" value="43" min="0" max="100" aria-label="Amount of fresh turf visible">
+</div>
+<div class="actions"><nav><button aria-pressed="false">One slide</button><button aria-pressed="true">Eight slides</button></nav><span>Drag the divider or use the arrow keys</span></div>
+<div class="pair">
+<figure><a href="screenshots/Foundry/GameDay/FieldReview08.png"><img src="screenshots/Foundry/GameDay/FieldReview08.png" alt="Low view of wet soil"></a><figcaption>Wet soil at grass level, with the guides hidden for inspection.</figcaption></figure>
+<figure><a href="screenshots/Foundry/GameDay/Play.png"><img src="screenshots/Foundry/GameDay/Play.png" alt="Game camera"></a><figcaption>The standard 7v7 camera. <a href="screenshots/Foundry/GameDay/Play8.png">See 8v8 ↗</a></figcaption></figure>
+</div>
+<h2 id="stands">Under the suites</h2>
+<figure><a href="screenshots/Foundry/GameDay/FieldReview00.png"><img src="screenshots/Foundry/GameDay/FieldReview00.png" alt="Foundry Park from field level"></a></figure>
+<div class="pair">
+<figure><a href="screenshots/Foundry/GameDay/FieldReview01.png"><img src="screenshots/Foundry/GameDay/FieldReview01.png" alt="Food court"></a><figcaption>Open food counters beneath the press boxes.</figcaption></figure>
+<figure><a href="screenshots/Foundry/GameDay/FieldReview02.png"><img src="screenshots/Foundry/GameDay/FieldReview02.png" alt="Supporters waving signs"></a><figcaption>Supporters in the lower bowl.</figcaption></figure>
+</div>
+<h2 id="kits">On the field</h2>
+<div class="pair">
+<figure><a href="screenshots/Foundry/GameDay/FieldReview03.png"><img src="screenshots/Foundry/GameDay/FieldReview03.png" alt="Houston quarterback"></a><figcaption>Houston · Home</figcaption></figure>
+<figure><a href="screenshots/Foundry/GameDay/FieldReview04.png"><img src="screenshots/Foundry/GameDay/FieldReview04.png" alt="Indianapolis defender"></a><figcaption>Indianapolis · Away</figcaption></figure>
+</div>
+<p><a href="south-uniforms.html">Explore all four clubs and their player builds ↗</a> &nbsp; <a href="film-room/OpenField.mp4">Watch the open-field run ↗</a></p>
+<footer>Captured in Unreal Engine. Ground material uses <a href="https://polyhaven.com/a/brown_mud_03">Brown Mud 03</a> by Rob Tuytel, Poly Haven · CC0.</footer>
+</main>
+<script>
+const range=document.querySelector('input')
+const id=s=>document.getElementById(s)
+range.oninput=()=>{
+ id('before').style.clipPath='inset(0 '+(100-range.value)+'% 0 0)'
+ id('split').style.left=range.value+'%'
+ id('label').hidden=range.value>84
+ document.querySelector('.start').hidden=range.value<16
+}
+let choices=[...document.querySelectorAll('button')]
+choices.forEach((b,i)=>b.onclick=()=>{
+ choices.forEach(x=>x.setAttribute('aria-pressed',x===b))
+ id('after').src='screenshots/Foundry/GameDay/FieldReview0'+(6+i)+'.png'
+ id('after').alt=id('label').textContent=b.textContent
+})
+</script>
+</html>

@@ -1,0 +1,382 @@
+{
+  "before": {
+    "AirHoldout": {
+      "release": {
+        "valid": 14,
+        "available": 22,
+        "mean_absolute_difference": 11.307,
+        "median_absolute_difference": 9.541
+      },
+      "catch": {
+        "valid": 44,
+        "available": 44,
+        "mean_absolute_difference": 26.878,
+        "median_absolute_difference": 24.17
+      },
+      "scope": "Vertical wrist offset from shoulder center only. 50-unit torso. Single right-pass play vs four excluded events. 2D projection error and uncertain cue times remain. No time warping."
+    },
+    "AirAudit": {
+      "simulation_steps": 286,
+      "release_last_held_tick": 55,
+      "first_possession_tick": 75,
+      "grip_max_cm": 8.0,
+      "throwing_hand_max_cm": 5.0,
+      "first_flight_gap_cm": 69.004,
+      "reception_farthest_hand_cm": 9.982,
+      "last_approach_wrist_cm": -2.718,
+      "middle_band_wrist_cm": -2.005,
+      "absolute_middle_band_difference_cm": 0.713,
+      "checks": {
+        "grip_max_under_11cm": true,
+        "windup_max_under_9cm": true,
+        "released_over_15cm": true,
+        "possession_max_under_13cm": true
+      },
+      "scope": "Single standard right pass. Palm proxies to ball center, not full mesh contact. Wrist band is a calibration diagnostic, not independent accuracy."
+    },
+    "joint_steps": {
+      "ticks": 2556,
+      "peak": 41.92,
+      "p99": 31.1,
+      "mean_peak": 13.11,
+      "steps_over_45": 0,
+      "total_degrees": 165484.0
+    },
+    "per_drill": {
+      "1": {
+        "ticks": 142,
+        "peak": 23.76,
+        "p99": 23.43,
+        "mean_peak": 15.74,
+        "steps_over_45": 0,
+        "total_degrees": 12015.0
+      },
+      "2": {
+        "ticks": 142,
+        "peak": 31.13,
+        "p99": 31.1,
+        "mean_peak": 20.07,
+        "steps_over_45": 0,
+        "total_degrees": 13214.3
+      },
+      "3": {
+        "ticks": 142,
+        "peak": 40.27,
+        "p99": 39.46,
+        "mean_peak": 10.91,
+        "steps_over_45": 0,
+        "total_degrees": 7774.7
+      },
+      "4": {
+        "ticks": 142,
+        "peak": 30.83,
+        "p99": 30.28,
+        "mean_peak": 15.39,
+        "steps_over_45": 0,
+        "total_degrees": 11472.8
+      },
+      "5": {
+        "ticks": 142,
+        "peak": 29.76,
+        "p99": 27.67,
+        "mean_peak": 16.1,
+        "steps_over_45": 0,
+        "total_degrees": 10564.9
+      },
+      "6": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.42,
+        "steps_over_45": 0,
+        "total_degrees": 5366.7
+      },
+      "7": {
+        "ticks": 142,
+        "peak": 26.37,
+        "p99": 23.65,
+        "mean_peak": 11.59,
+        "steps_over_45": 0,
+        "total_degrees": 9041.0
+      },
+      "8": {
+        "ticks": 142,
+        "peak": 19.06,
+        "p99": 16.53,
+        "mean_peak": 7.92,
+        "steps_over_45": 0,
+        "total_degrees": 6283.5
+      },
+      "9": {
+        "ticks": 142,
+        "peak": 37.43,
+        "p99": 32.87,
+        "mean_peak": 20.08,
+        "steps_over_45": 0,
+        "total_degrees": 12921.4
+      },
+      "10": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.17,
+        "mean_peak": 17.37,
+        "steps_over_45": 0,
+        "total_degrees": 11519.4
+      },
+      "11": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.97,
+        "mean_peak": 19.68,
+        "steps_over_45": 0,
+        "total_degrees": 12881.4
+      },
+      "12": {
+        "ticks": 142,
+        "peak": 26.04,
+        "p99": 25.11,
+        "mean_peak": 7.07,
+        "steps_over_45": 0,
+        "total_degrees": 5587.3
+      },
+      "13": {
+        "ticks": 142,
+        "peak": 29.28,
+        "p99": 28.33,
+        "mean_peak": 19.87,
+        "steps_over_45": 0,
+        "total_degrees": 12980.5
+      },
+      "14": {
+        "ticks": 142,
+        "peak": 28.83,
+        "p99": 25.56,
+        "mean_peak": 7.16,
+        "steps_over_45": 0,
+        "total_degrees": 5080.3
+      },
+      "15": {
+        "ticks": 142,
+        "peak": 32.69,
+        "p99": 32.45,
+        "mean_peak": 13.94,
+        "steps_over_45": 0,
+        "total_degrees": 10168.8
+      },
+      "16": {
+        "ticks": 142,
+        "peak": 41.92,
+        "p99": 41.92,
+        "mean_peak": 10.81,
+        "steps_over_45": 0,
+        "total_degrees": 8249.0
+      },
+      "17": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 6.91,
+        "steps_over_45": 0,
+        "total_degrees": 4867.9
+      },
+      "18": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.87,
+        "steps_over_45": 0,
+        "total_degrees": 5495.1
+      }
+    }
+  },
+  "revised": {
+    "AirHoldout": {
+      "release": {
+        "valid": 14,
+        "available": 22,
+        "mean_absolute_difference": 8.985,
+        "median_absolute_difference": 6.309
+      },
+      "catch": {
+        "valid": 44,
+        "available": 44,
+        "mean_absolute_difference": 13.863,
+        "median_absolute_difference": 14.008
+      },
+      "scope": "Vertical wrist offset from shoulder center only. 50-unit torso. Single right-pass play vs four excluded events. 2D projection error and uncertain cue times remain. No time warping."
+    },
+    "AirAudit": {
+      "simulation_steps": 286,
+      "release_last_held_tick": 55,
+      "first_possession_tick": 75,
+      "grip_max_cm": 8.0,
+      "throwing_hand_max_cm": 5.0,
+      "first_flight_gap_cm": 69.128,
+      "reception_farthest_hand_cm": 8.544,
+      "last_approach_wrist_cm": -2.719,
+      "middle_band_wrist_cm": -2.005,
+      "absolute_middle_band_difference_cm": 0.714,
+      "checks": {
+        "grip_max_under_11cm": true,
+        "windup_max_under_9cm": true,
+        "released_over_15cm": true,
+        "possession_max_under_13cm": true
+      },
+      "scope": "Single standard right pass. Palm proxies to ball center, not full mesh contact. Wrist band is a calibration diagnostic, not independent accuracy."
+    },
+    "joint_steps": {
+      "ticks": 2556,
+      "peak": 41.95,
+      "p99": 31.1,
+      "mean_peak": 13.09,
+      "steps_over_45": 0,
+      "total_degrees": 165439.8
+    },
+    "per_drill": {
+      "1": {
+        "ticks": 142,
+        "peak": 23.76,
+        "p99": 23.43,
+        "mean_peak": 15.74,
+        "steps_over_45": 0,
+        "total_degrees": 12015.0
+      },
+      "2": {
+        "ticks": 142,
+        "peak": 31.13,
+        "p99": 31.1,
+        "mean_peak": 20.07,
+        "steps_over_45": 0,
+        "total_degrees": 13214.3
+      },
+      "3": {
+        "ticks": 142,
+        "peak": 40.42,
+        "p99": 40.12,
+        "mean_peak": 10.98,
+        "steps_over_45": 0,
+        "total_degrees": 7863.7
+      },
+      "4": {
+        "ticks": 142,
+        "peak": 24.23,
+        "p99": 23.54,
+        "mean_peak": 15.08,
+        "steps_over_45": 0,
+        "total_degrees": 11336.4
+      },
+      "5": {
+        "ticks": 142,
+        "peak": 29.76,
+        "p99": 27.67,
+        "mean_peak": 16.1,
+        "steps_over_45": 0,
+        "total_degrees": 10564.9
+      },
+      "6": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.42,
+        "steps_over_45": 0,
+        "total_degrees": 5366.7
+      },
+      "7": {
+        "ticks": 142,
+        "peak": 26.37,
+        "p99": 23.65,
+        "mean_peak": 11.59,
+        "steps_over_45": 0,
+        "total_degrees": 9041.0
+      },
+      "8": {
+        "ticks": 142,
+        "peak": 23.12,
+        "p99": 17.56,
+        "mean_peak": 8.05,
+        "steps_over_45": 0,
+        "total_degrees": 6321.8
+      },
+      "9": {
+        "ticks": 142,
+        "peak": 37.43,
+        "p99": 32.87,
+        "mean_peak": 20.08,
+        "steps_over_45": 0,
+        "total_degrees": 12921.4
+      },
+      "10": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.17,
+        "mean_peak": 17.37,
+        "steps_over_45": 0,
+        "total_degrees": 11519.4
+      },
+      "11": {
+        "ticks": 142,
+        "peak": 31.8,
+        "p99": 30.97,
+        "mean_peak": 19.68,
+        "steps_over_45": 0,
+        "total_degrees": 12881.4
+      },
+      "12": {
+        "ticks": 142,
+        "peak": 26.04,
+        "p99": 25.11,
+        "mean_peak": 7.07,
+        "steps_over_45": 0,
+        "total_degrees": 5587.3
+      },
+      "13": {
+        "ticks": 142,
+        "peak": 29.28,
+        "p99": 28.33,
+        "mean_peak": 19.87,
+        "steps_over_45": 0,
+        "total_degrees": 12980.5
+      },
+      "14": {
+        "ticks": 142,
+        "peak": 28.83,
+        "p99": 25.56,
+        "mean_peak": 7.16,
+        "steps_over_45": 0,
+        "total_degrees": 5080.3
+      },
+      "15": {
+        "ticks": 142,
+        "peak": 32.69,
+        "p99": 32.45,
+        "mean_peak": 13.94,
+        "steps_over_45": 0,
+        "total_degrees": 10168.8
+      },
+      "16": {
+        "ticks": 142,
+        "peak": 41.95,
+        "p99": 41.95,
+        "mean_peak": 10.68,
+        "steps_over_45": 0,
+        "total_degrees": 8213.9
+      },
+      "17": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 6.91,
+        "steps_over_45": 0,
+        "total_degrees": 4867.9
+      },
+      "18": {
+        "ticks": 142,
+        "peak": 24.68,
+        "p99": 24.44,
+        "mean_peak": 7.87,
+        "steps_over_45": 0,
+        "total_degrees": 5495.1
+      }
+    }
+  }
+}

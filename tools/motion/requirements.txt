@@ -1,0 +1,4 @@
+# Offline tracking tools, tested with Python 3.12. FFmpeg required only for --video.
+numpy>=1.26,<3
+opencv-python-headless>=4.9,<6
+onnxruntime>=1.18,<2

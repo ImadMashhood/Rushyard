@@ -1,0 +1,21 @@
+{
+  "teacher": "anatomic_soma_bones_fsq",
+  "training_trials": 648,
+  "held_out_trials": 72,
+  "training_samples": 11664,
+  "held_out_samples": 1296,
+  "zero_response_mae_cm": {
+    "upper_body": 6.875,
+    "pelvis_z": 10.992,
+    "cleats": 13.895,
+    "arm_spread": 7.483
+  },
+  "network_mae_cm": {
+    "upper_body": 2.656,
+    "pelvis_z": 6.518,
+    "cleats": 9.203,
+    "arm_spread": 4.225
+  },
+  "onnx_max_abs_error": 4.76837158203125e-07,
+  "scope": "Simulation residuals at one held-out jog start, before game retargeting. Same source clip as training. No football footage accuracy measured."
+}

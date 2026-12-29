@@ -1,0 +1,90 @@
+[
+  {
+    "case": 6,
+    "lane": null,
+    "endHipM": [
+      0.969,
+      0.967
+    ],
+    "outcome": "standing wrap and staggered rise"
+  },
+  {
+    "case": 7,
+    "lane": null,
+    "endHipM": [
+      1.01,
+      0.965
+    ],
+    "outcome": "touchdown",
+    "steadyFrom": 36,
+    "blendFrom": 65,
+    "defenderRejoined": true
+  },
+  {
+    "case": 0,
+    "lane": -0.5,
+    "endHipM": [
+      0.934,
+      0.969
+    ],
+    "steadyFrom": 31,
+    "blendFrom": 90
+  },
+  {
+    "case": 0,
+    "lane": 0.8,
+    "endHipM": [
+      0.927,
+      0.97
+    ],
+    "steadyFrom": 36,
+    "blendFrom": 95
+  },
+  {
+    "case": 0,
+    "lane": -0.25,
+    "endHipM": [
+      0.97,
+      0.967
+    ],
+    "outcome": "tackle and stand"
+  },
+  {
+    "case": 0,
+    "lane": 0.32,
+    "endHipM": [
+      0.971,
+      0.971
+    ],
+    "outcome": "tackle and stand"
+  },
+  {
+    "case": 0,
+    "lane": 1.4,
+    "outcome": "miss"
+  },
+  {
+    "case": 1,
+    "lane": null,
+    "endHipM": [
+      0.965,
+      0.968
+    ],
+    "outcome": "tackle and stand"
+  },
+  {
+    "case": 2,
+    "lane": null,
+    "outcome": "touchdown"
+  },
+  {
+    "case": 3,
+    "lane": null,
+    "outcome": "touchdown"
+  },
+  {
+    "case": 4,
+    "lane": null,
+    "outcome": "out"
+  }
+]

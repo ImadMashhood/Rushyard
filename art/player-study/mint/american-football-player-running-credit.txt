@@ -1,0 +1,4 @@
+Source: Mint, https://mint.gg/free-3d-models/american-football-player-running
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+GLB: https://cdn.mint.gg/owned-artifacts/5694b3194e7d3d4a14776b14a51b9c2af9e2f5444485c87047946fb3f896d682
+SHA-256: a4440d1050294a59979fcc3222acf071ba30ed06196837dcf8a39cc50eb11984

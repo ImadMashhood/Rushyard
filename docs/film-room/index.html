@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-revision="385dea34634de0c9">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Film Room · Rushyard</title>
+<link rel="stylesheet" href="./room.css?v=385dea34634de0c9">
+</head>
+<body>
+<header><div class="brand"><i></i>RUSHYARD</div><b>FILM ROOM</b><div class="spacer"></div><a href="registry.html">Motion index ↗</a><button id="share">Copy frame link</button></header>
+<main>
+<aside>
+<div class="heading"><h2>LIBRARY</h2><small id="total"></small></div>
+<div class="find"><input type="search" id="q" placeholder="Search motion or ID" aria-label="Search motion or ID"><select id="group" aria-label="Motion category"><option value="">All categories</option></select></div>
+<div id="list"></div>
+</aside>
+<section>
+<div class="title"><div><small id="detail">LOADING RECORDINGS</small> <a id="linkReel" href="OpenField.mp4" target="_blank" rel="noopener" hidden>Stadium video ↗</a><h1 id="title">FILM ROOM</h1></div><div class="row"><button id="track" aria-pressed="false" title="See tracked source frames">Source</button><button id="compare" aria-pressed="false">◫ &nbsp; Compare</button></div></div>
+<div id="comp"><label for="other">B</label><select id="other"></select><small>SYNCED BY PHASE</small></div>
+<div class="row" id="receiver" hidden>
+<select id="direction" aria-label="Catch direction"></select>
+<select id="finish" aria-label="Catch movement"></select>
+<button id="meet" title="Pause at the glove contact target">Contact · F 37</button>
+</div>
+<div id="stage">
+<canvas id="field"></canvas>
+<canvas id="ref" hidden></canvas>
+<div class="camera"><button id="grip" aria-pressed="false" title="Close up on the ball and the nearest hands">Grip</button><button id="side">Side</button><button id="front">Front</button><button id="back">Rear</button><button id="reset" title="Reset camera">↺</button></div>
+<div id="badges"><span id="left"></span><span id="right"></span></div>
+<div id="hint">Drag to orbit &nbsp; / &nbsp; Scroll to zoom</div>
+<div id="notice" role="status" hidden></div>
+<div id="error" role="alert" hidden><span></span> <button id="retry">Retry</button></div>
+</div>
+<div id="refbar" hidden>
+<select id="refPick" aria-label="Reference study">
+<option value="auto">Timed source</option>
+<option value="-9">Study · Carry</option>
+<option value="-11">Study · Catch</option>
+<option value="-10">Study · Block</option>
+<option value="-12">Study · Get up</option>
+<option value="-7">Study · Dive</option>
+<option value="-8">Study · Hurdle</option>
+<option value="qb">Study · Throw</option>
+</select>
+<button id="trace" aria-pressed="true" title="Toggle tracked joints on the film">Overlay</button>
+<div id="annotation"><strong id="take"></strong><span id="explain"></span>
+<details id="more" hidden><summary>Tracking notes</summary><span id="notes"></span><span id="support"></span></details>
+</div>
+<a id="credit" href="#" target="_blank" rel="noopener">Source ↗</a>
+</div>
+<div class="transport"><div id="stats"></div>
+<div class="timer"><span id="clock">0.00s</span><div class="track"><input id="time" type="range" aria-label="Frame" min="0" value="0"><span id="marker"></span></div><output id="frame"></output></div>
+<div class="row">
+<button id="prev" title="Previous frame (left arrow)" aria-label="Previous frame">❮</button>
+<button id="play" title="Play or pause (space)" aria-label="Play or pause">Ⅱ</button>
+<button id="next" title="Next frame (right arrow)" aria-label="Next frame">❯</button>
+<button id="repeat" aria-pressed="true">Loop</button>
+<select id="speed" aria-label="Speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+<div class="spacer"></div>
+<select id="focus" aria-label="Track athlete"></select>
+</div></div>
+<div class="display"><div class="row">
+<button id="mesh" aria-pressed="true">Player</button>
+<button id="rig" aria-pressed="false">Skeleton</button>
+<button id="pads" aria-pressed="false" title="Approximate secondary contact volumes">Contact</button>
+<button id="ball" aria-pressed="true">Ball</button>
+<label>Mesh opacity <input id="opacity" type="range" min="0" max="100" value="100" aria-label="Mesh opacity"></label></div>
+<small id="source"></small></div>
+</section>
+</main>
+<script src="./room.js?v=385dea34634de0c9"></script>
+</body></html>

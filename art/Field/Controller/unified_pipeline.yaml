@@ -1,0 +1,359 @@
+schema: unified_pipeline/1
+type: unified_pipeline
+host: simulation
+dt: 0.03333333333333333
+joint_names: [Spine1_z, Spine1_y, Spine1_x, Spine2_z, Spine2_y, Spine2_x, Chest_z,
+  Chest_y, Chest_x, Neck1_z, Neck1_y, Neck1_x, Neck2_yaw, Head_z, Head_y, Head_x,
+  RightShoulder_x, RightShoulder_y, RightShoulder_z, RightArm_x, RightArm_z, RightArm_y,
+  RightForeArm_z, RightHand_y, RightHand_x, RightHand_z, LeftShoulder_x, LeftShoulder_y,
+  LeftShoulder_z, LeftArm_x, LeftArm_z, LeftArm_y, LeftForeArm_z, LeftHand_y, LeftHand_x,
+  LeftHand_z, RightLeg_x, RightLeg_y, RightLeg_z, RightShin_x, RightFoot_x, RightFoot_y,
+  RightFoot_z, RightToeBase_x, LeftLeg_x, LeftLeg_y, LeftLeg_z, LeftShin_x, LeftFoot_x,
+  LeftFoot_y, LeftFoot_z, LeftToeBase_x]
+body_names: [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link,
+  Spine2, Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2,
+  Head_x_link, Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+  RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+  RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+  LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+  RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+  RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+  LeftFoot_y_link, LeftFoot, LeftToeBase]
+default_joint_stiffness: [50.224048089216474, 50.224048089216474, 50.224048089216474,
+  50.224048089216474, 50.224048089216474, 50.224048089216474, 50.224048089216474,
+  50.224048089216474, 50.224048089216474, 17.81327887234286, 17.81327887234286, 17.81327887234286,
+  20.97290935111599, 20.97290935111599, 20.97290935111599, 20.97290935111599, 17.81327887234286,
+  17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286,
+  17.81327887234286, 20.97290935111599, 20.97290935111599, 20.97290935111599, 17.81327887234286,
+  17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286,
+  17.81327887234286, 20.97290935111599, 20.97290935111599, 20.97290935111599, 50.224048089216474,
+  123.87303472082642, 50.224048089216474, 123.87303472082642, 35.62655774468572, 35.62655774468572,
+  35.62655774468572, 17.81327887234286, 50.224048089216474, 123.87303472082642, 50.224048089216474,
+  123.87303472082642, 35.62655774468572, 35.62655774468572, 35.62655774468572, 17.81327887234286]
+default_joint_damping: [3.1973622062849323, 3.1973622062849323, 3.1973622062849323,
+  3.1973622062849323, 3.1973622062849323, 3.1973622062849323, 3.1973622062849323,
+  3.1973622062849323, 3.1973622062849323, 1.1340285541155286, 1.1340285541155286,
+  1.1340285541155286, 1.3351768777375002, 1.3351768777375002, 1.3351768777375002,
+  1.3351768777375002, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+  1.1340285541155286, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+  1.3351768777375002, 1.3351768777375002, 1.3351768777375002, 1.1340285541155286,
+  1.1340285541155286, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+  1.1340285541155286, 1.1340285541155286, 1.3351768777375002, 1.3351768777375002,
+  1.3351768777375002, 3.1973622062849323, 7.886002316870799, 3.1973622062849323, 7.886002316870799,
+  2.268057108231057, 2.268057108231057, 2.268057108231057, 1.1340285541155286, 3.1973622062849323,
+  7.886002316870799, 3.1973622062849323, 7.886002316870799, 2.268057108231057, 2.268057108231057,
+  2.268057108231057, 1.1340285541155286]
+policy_inputs:
+- name: current_ground_heights
+  key: current.ground_heights
+  shape: [1]
+  kind: simulated_ground_heights
+  provider: simulator_truth
+  source_namespace: current
+  dtype: float32
+  source: Terrain height in metres under the robot's anchor body, from the simulator's
+    terrain.
+- name: current_rigid_body_ang_vel
+  key: current.rigid_body_ang_vel
+  shape: [1, 53, 3]
+  kind: simulated_body_ang_vel
+  provider: simulator_truth
+  source_namespace: current
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  source: Every body's angular velocity in rad/s in the simulator's world frame.
+- name: current_rigid_body_pos
+  key: current.rigid_body_pos
+  shape: [1, 53, 3]
+  kind: simulated_body_pos
+  provider: simulator_truth
+  source_namespace: current
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  source: Every body's link-frame origin in metres in the simulator's world frame
+    (not its centre of mass), robot body order; read from the simulator, never estimated
+    on a robot.
+- name: current_rigid_body_rot
+  key: current.rigid_body_rot
+  shape: [1, 53, 4]
+  kind: simulated_body_rot
+  provider: simulator_truth
+  source_namespace: current
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z, w]
+  source: Every body's link-frame orientation as an xyzw unit quaternion in the simulator's
+    world frame, robot body order.
+- name: current_rigid_body_vel
+  key: current.rigid_body_vel
+  shape: [1, 53, 3]
+  kind: simulated_body_vel
+  provider: simulator_truth
+  source_namespace: current
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  source: Every body's linear velocity in m/s in the simulator's world frame, of the
+    link-frame origin, not the centre of mass (the common state convention the training
+    simulators enforce; a centre-of-mass velocity differs by omega x the centre-of-mass
+    offset).
+- name: mimic_future_ang_vel
+  key: mimic.future_ang_vel
+  shape: [1, 7, 53, 3]
+  kind: reference_motion_body_ang_vel
+  provider: reference_motion
+  source_namespace: mimic
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  future_steps: 7
+  source: Reference body angular velocities at each future step, rad/s, in the same
+    frame as the reference body positions.
+- name: mimic_future_pos
+  key: mimic.future_pos
+  shape: [1, 7, 53, 3]
+  kind: reference_motion_body_pos_future
+  provider: reference_motion
+  source_namespace: mimic
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  future_steps: 7
+  source: Reference body positions at each future step, in the same frame as mimic.ref_anchor_pos.
+    Only observations that read every reference body need this; the baked-FK path
+    does not.
+- name: mimic_future_rot
+  key: mimic.future_rot
+  shape: [1, 7, 53, 4]
+  kind: reference_motion_body_rot
+  provider: reference_motion
+  source_namespace: mimic
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z, w]
+  future_steps: 7
+  source: Reference body orientations at each future step, rotated by the start-heading
+    offset.
+- name: mimic_future_vel
+  key: mimic.future_vel
+  shape: [1, 7, 53, 3]
+  kind: reference_motion_body_vel
+  provider: reference_motion
+  source_namespace: mimic
+  dtype: float32
+  element_names:
+  - [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link, Spine2,
+    Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1, Neck2, Head_x_link,
+    Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link, RightShoulder,
+    RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link, RightHand_y_link,
+    RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder, LeftArm_x_link,
+    LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link, LeftHand,
+    RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link, RightFoot_y_link,
+    RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg, LeftShin, LeftFoot_x_link,
+    LeftFoot_y_link, LeftFoot, LeftToeBase]
+  - [x, y, z]
+  future_steps: 7
+  source: Reference body linear velocities at each future step, m/s, in the same frame
+    as the reference body positions.
+policy_outputs:
+- name: actions
+  kind: actions
+  key: actions
+  shape: [1, 52]
+- name: joint_pos_targets
+  kind: joint_pos_targets
+  key: joint_pos_targets
+  shape: [1, 52]
+  joint_names: [Spine1_z, Spine1_y, Spine1_x, Spine2_z, Spine2_y, Spine2_x, Chest_z,
+    Chest_y, Chest_x, Neck1_z, Neck1_y, Neck1_x, Neck2_yaw, Head_z, Head_y, Head_x,
+    RightShoulder_x, RightShoulder_y, RightShoulder_z, RightArm_x, RightArm_z, RightArm_y,
+    RightForeArm_z, RightHand_y, RightHand_x, RightHand_z, LeftShoulder_x, LeftShoulder_y,
+    LeftShoulder_z, LeftArm_x, LeftArm_z, LeftArm_y, LeftForeArm_z, LeftHand_y, LeftHand_x,
+    LeftHand_z, RightLeg_x, RightLeg_y, RightLeg_z, RightShin_x, RightFoot_x, RightFoot_y,
+    RightFoot_z, RightToeBase_x, LeftLeg_x, LeftLeg_y, LeftLeg_z, LeftShin_x, LeftFoot_x,
+    LeftFoot_y, LeftFoot_z, LeftToeBase_x]
+- name: stiffness_targets
+  kind: stiffness_targets
+  key: stiffness_targets
+  shape: [1, 52]
+  joint_names: [Spine1_z, Spine1_y, Spine1_x, Spine2_z, Spine2_y, Spine2_x, Chest_z,
+    Chest_y, Chest_x, Neck1_z, Neck1_y, Neck1_x, Neck2_yaw, Head_z, Head_y, Head_x,
+    RightShoulder_x, RightShoulder_y, RightShoulder_z, RightArm_x, RightArm_z, RightArm_y,
+    RightForeArm_z, RightHand_y, RightHand_x, RightHand_z, LeftShoulder_x, LeftShoulder_y,
+    LeftShoulder_z, LeftArm_x, LeftArm_z, LeftArm_y, LeftForeArm_z, LeftHand_y, LeftHand_x,
+    LeftHand_z, RightLeg_x, RightLeg_y, RightLeg_z, RightShin_x, RightFoot_x, RightFoot_y,
+    RightFoot_z, RightToeBase_x, LeftLeg_x, LeftLeg_y, LeftLeg_z, LeftShin_x, LeftFoot_x,
+    LeftFoot_y, LeftFoot_z, LeftToeBase_x]
+- name: damping_targets
+  kind: damping_targets
+  key: damping_targets
+  shape: [1, 52]
+  joint_names: [Spine1_z, Spine1_y, Spine1_x, Spine2_z, Spine2_y, Spine2_x, Chest_z,
+    Chest_y, Chest_x, Neck1_z, Neck1_y, Neck1_x, Neck2_yaw, Head_z, Head_y, Head_x,
+    RightShoulder_x, RightShoulder_y, RightShoulder_z, RightArm_x, RightArm_z, RightArm_y,
+    RightForeArm_z, RightHand_y, RightHand_x, RightHand_z, LeftShoulder_x, LeftShoulder_y,
+    LeftShoulder_z, LeftArm_x, LeftArm_z, LeftArm_y, LeftForeArm_z, LeftHand_y, LeftHand_x,
+    LeftHand_z, RightLeg_x, RightLeg_y, RightLeg_z, RightShin_x, RightFoot_x, RightFoot_y,
+    RightFoot_z, RightToeBase_x, LeftLeg_x, LeftLeg_y, LeftLeg_z, LeftShin_x, LeftFoot_x,
+    LeftFoot_y, LeftFoot_z, LeftToeBase_x]
+_runtime:
+  onnx_in_names: [current_ground_heights, current_rigid_body_ang_vel, current_rigid_body_pos,
+    current_rigid_body_rot, current_rigid_body_vel, mimic_future_ang_vel, mimic_future_pos,
+    mimic_future_rot, mimic_future_vel]
+  onnx_out_names: [actions, joint_pos_targets, stiffness_targets, damping_targets]
+  onnx_name_to_in_key: {current_ground_heights: current.ground_heights, current_rigid_body_ang_vel: current.rigid_body_ang_vel,
+    current_rigid_body_pos: current.rigid_body_pos, current_rigid_body_rot: current.rigid_body_rot,
+    current_rigid_body_vel: current.rigid_body_vel, mimic_future_ang_vel: mimic.future_ang_vel,
+    mimic_future_pos: mimic.future_pos, mimic_future_rot: mimic.future_rot, mimic_future_vel: mimic.future_vel}
+  passthrough_keys: []
+  obs_context_keys: [current.ground_heights, current.rigid_body_ang_vel, current.rigid_body_pos,
+    current.rigid_body_rot, current.rigid_body_vel, mimic.future_ang_vel, mimic.future_pos,
+    mimic.future_rot, mimic.future_vel]
+metadata: {checkpoint: data/pretrained_models/motion_tracker/anatomic_soma_bones_fsq/inference_last.ckpt,
+  control_type: BUILT_IN_PD, onnx_sha256: 8da5b1d8e794082c7873ef2fee46acf1a377648e0aa1fa447f84df0ed7918887}
+sensors: null
+robot:
+  mjcf_path: mjcf/anatomic_soma.xml
+  num_bodies: 53
+  num_dofs: 52
+  anchor_body_name: Chest
+  anchor_body_index: 9
+  root_body_name: Hips
+  root_body_index: 0
+  body_names: [Hips, Spine1_x_link, Spine1_y_link, Spine1, Spine2_x_link, Spine2_y_link,
+    Spine2, Chest_x_link, Chest_y_link, Chest, Neck1_x_link, Neck1_y_link, Neck1,
+    Neck2, Head_x_link, Head_y_link, Head, RightShoulder_x_link, RightShoulder_y_link,
+    RightShoulder, RightArm_x_link, RightArm_y_link, RightArm, RightForeArm, RightHand_x_link,
+    RightHand_y_link, RightHand, LeftShoulder_x_link, LeftShoulder_y_link, LeftShoulder,
+    LeftArm_x_link, LeftArm_y_link, LeftArm, LeftForeArm, LeftHand_x_link, LeftHand_y_link,
+    LeftHand, RightLeg_x_link, RightLeg_y_link, RightLeg, RightShin, RightFoot_x_link,
+    RightFoot_y_link, RightFoot, RightToeBase, LeftLeg_x_link, LeftLeg_y_link, LeftLeg,
+    LeftShin, LeftFoot_x_link, LeftFoot_y_link, LeftFoot, LeftToeBase]
+  joint_names: [Spine1_z, Spine1_y, Spine1_x, Spine2_z, Spine2_y, Spine2_x, Chest_z,
+    Chest_y, Chest_x, Neck1_z, Neck1_y, Neck1_x, Neck2_yaw, Head_z, Head_y, Head_x,
+    RightShoulder_x, RightShoulder_y, RightShoulder_z, RightArm_x, RightArm_z, RightArm_y,
+    RightForeArm_z, RightHand_y, RightHand_x, RightHand_z, LeftShoulder_x, LeftShoulder_y,
+    LeftShoulder_z, LeftArm_x, LeftArm_z, LeftArm_y, LeftForeArm_z, LeftHand_y, LeftHand_x,
+    LeftHand_z, RightLeg_x, RightLeg_y, RightLeg_z, RightShin_x, RightFoot_x, RightFoot_y,
+    RightFoot_z, RightToeBase_x, LeftLeg_x, LeftLeg_y, LeftLeg_z, LeftShin_x, LeftFoot_x,
+    LeftFoot_y, LeftFoot_z, LeftToeBase_x]
+control:
+  stiffness: [50.224048089216474, 50.224048089216474, 50.224048089216474, 50.224048089216474,
+    50.224048089216474, 50.224048089216474, 50.224048089216474, 50.224048089216474,
+    50.224048089216474, 17.81327887234286, 17.81327887234286, 17.81327887234286, 20.97290935111599,
+    20.97290935111599, 20.97290935111599, 20.97290935111599, 17.81327887234286, 17.81327887234286,
+    17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286,
+    20.97290935111599, 20.97290935111599, 20.97290935111599, 17.81327887234286, 17.81327887234286,
+    17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286, 17.81327887234286,
+    20.97290935111599, 20.97290935111599, 20.97290935111599, 50.224048089216474, 123.87303472082642,
+    50.224048089216474, 123.87303472082642, 35.62655774468572, 35.62655774468572,
+    35.62655774468572, 17.81327887234286, 50.224048089216474, 123.87303472082642,
+    50.224048089216474, 123.87303472082642, 35.62655774468572, 35.62655774468572,
+    35.62655774468572, 17.81327887234286]
+  damping: [3.1973622062849323, 3.1973622062849323, 3.1973622062849323, 3.1973622062849323,
+    3.1973622062849323, 3.1973622062849323, 3.1973622062849323, 3.1973622062849323,
+    3.1973622062849323, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+    1.3351768777375002, 1.3351768777375002, 1.3351768777375002, 1.3351768777375002,
+    1.1340285541155286, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+    1.1340285541155286, 1.1340285541155286, 1.1340285541155286, 1.3351768777375002,
+    1.3351768777375002, 1.3351768777375002, 1.1340285541155286, 1.1340285541155286,
+    1.1340285541155286, 1.1340285541155286, 1.1340285541155286, 1.1340285541155286,
+    1.1340285541155286, 1.3351768777375002, 1.3351768777375002, 1.3351768777375002,
+    3.1973622062849323, 7.886002316870799, 3.1973622062849323, 7.886002316870799,
+    2.268057108231057, 2.268057108231057, 2.268057108231057, 1.1340285541155286, 3.1973622062849323,
+    7.886002316870799, 3.1973622062849323, 7.886002316870799, 2.268057108231057, 2.268057108231057,
+    2.268057108231057, 1.1340285541155286]
+  effort_limits: [110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 31.25,
+    31.25, 31.25, 6.25, 6.25, 6.25, 6.25, 31.25, 31.25, 31.25, 31.25, 31.25, 31.25,
+    31.25, 6.25, 6.25, 6.25, 31.25, 31.25, 31.25, 31.25, 31.25, 31.25, 31.25, 6.25,
+    6.25, 6.25, 110.0, 173.75, 110.0, 173.75, 62.5, 62.5, 62.5, 31.25, 110.0, 173.75,
+    110.0, 173.75, 62.5, 62.5, 62.5, 31.25]
+  action_scale: [0.5475464463233948, 0.5475464463233948, 0.5475464463233948, 0.5475464463233948,
+    0.5475464463233948, 0.5475464463233948, 0.5475464463233948, 0.5475464463233948,
+    0.5475464463233948, 0.4385773241519928, 0.4385773241519928, 0.4385773241519928,
+    0.07450086623430252, 0.07450086623430252, 0.07450086623430252, 0.07450086623430252,
+    0.4385773241519928, 0.4385773241519928, 0.4385773241519928, 0.4385773241519928,
+    0.4385773241519928, 0.4385773241519928, 0.4385773241519928, 0.07450086623430252,
+    0.07450086623430252, 0.07450086623430252, 0.4385773241519928, 0.4385773241519928,
+    0.4385773241519928, 0.4385773241519928, 0.4385773241519928, 0.4385773241519928,
+    0.4385773241519928, 0.07450086623430252, 0.07450086623430252, 0.07450086623430252,
+    0.5475464463233948, 0.3506614863872528, 0.5475464463233948, 0.3506614863872528,
+    0.4385773241519928, 0.4385773241519928, 0.4385773241519928, 0.4385773241519928,
+    0.5475464463233948, 0.3506614863872528, 0.5475464463233948, 0.3506614863872528,
+    0.4385773241519928, 0.4385773241519928, 0.4385773241519928, 0.4385773241519928]
+  pd_action_offset: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  pd_target_max_accel: null
+  action_fn: bm_pd_action
+  action_ema_alpha: 1.0
+timing: {control_dt: 0.03333333333333333, physics_dt: 0.0010416666666666667, decimation: 32}
+motion:
+  future_step_indices: [1, 2, 5, 7, 12, 18, 25]
+  future_dt_seconds: [0.033333, 0.066667, 0.166667, 0.233333, 0.4, 0.6, 0.833333]

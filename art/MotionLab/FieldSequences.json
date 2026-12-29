@@ -1,0 +1,418 @@
+{
+  "dash": [
+    {
+      "take": 505,
+      "first": 517,
+      "count": 52,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        518.957,
+        531.096,
+        542.788,
+        554.692,
+        566.697
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 1595,
+      "first": 1611,
+      "count": 39,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        1612.787,
+        1624.443,
+        1635.637,
+        1647.789
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 4188,
+      "first": 4200,
+      "count": 58,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        4201.535,
+        4215.146,
+        4228.189,
+        4241.624,
+        4255.154
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 7035,
+      "first": 7059,
+      "count": 79,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        7060.362,
+        7072.877,
+        7084.569,
+        7097.55,
+        7109.895,
+        7121.425,
+        7135.505
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 10691,
+      "first": 10714,
+      "count": 42,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        10715.448,
+        10727.858,
+        10740.667,
+        10753.146
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 13718,
+      "first": 13732,
+      "count": 51,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        13733.316,
+        13745.122,
+        13757.003,
+        13768.733,
+        13780.707
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 15007,
+      "first": 15063,
+      "count": 41,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        15064.767,
+        15076.979,
+        15089.05,
+        15101.647
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 18993,
+      "first": 19007,
+      "count": 92,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        19008.682,
+        19020.922,
+        19032.78,
+        19045.245,
+        19057.405,
+        19069.434,
+        19082.443,
+        19096.872
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 20012,
+      "first": 20088,
+      "count": 43,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        20089.189,
+        20102.107,
+        20115.445,
+        20128.603
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 20357,
+      "first": 20365,
+      "count": 53,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        20366.777,
+        20378.664,
+        20391.118,
+        20403.43,
+        20415.466
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 20701,
+      "first": 20714,
+      "count": 68,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        20715.459,
+        20728.211,
+        20740.453,
+        20753.758,
+        20766.563,
+        20779.552
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 23908,
+      "first": 23932,
+      "count": 40,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        23933.239,
+        23945.605,
+        23957.692,
+        23969.733
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 25916,
+      "first": 25972,
+      "count": 57,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        25973.507,
+        25985.518,
+        25998.182,
+        26012.135,
+        26026.385
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 26740,
+      "first": 26763,
+      "count": 80,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        26764.763,
+        26776.759,
+        26788.735,
+        26800.679,
+        26812.831,
+        26825.835,
+        26840.163
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 27549,
+      "first": 27566,
+      "count": 40,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        27567.573,
+        27579.444,
+        27591.616,
+        27603.618
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 27939,
+      "first": 27982,
+      "count": 79,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        27983.051,
+        27994.523,
+        28006.49,
+        28018.345,
+        28030.248,
+        28043.984,
+        28058.65
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 29527,
+      "first": 29552,
+      "count": 66,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        29553.679,
+        29565.903,
+        29578.129,
+        29590.391,
+        29603.246,
+        29615.746
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 30756,
+      "first": 30778,
+      "count": 71,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        30779.165,
+        30792.567,
+        30805.996,
+        30819.348,
+        30833.11,
+        30846.953
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 32000,
+      "first": 32013,
+      "count": 78,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        32014.374,
+        32026.631,
+        32038.908,
+        32051.024,
+        32063.291,
+        32075.652,
+        32088.916
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 33948,
+      "first": 33962,
+      "count": 54,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        33963.681,
+        33976.46,
+        33988.808,
+        34001.304,
+        34013.749
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 36525,
+      "first": 36534,
+      "count": 114,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        36535.873,
+        36548.93,
+        36561.87,
+        36575.249,
+        36588.652,
+        36602.111,
+        36616.067,
+        36630.55,
+        36645.718
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 37844,
+      "first": 37871,
+      "count": 41,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        37872.092,
+        37884.725,
+        37897.379,
+        37909.899
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    },
+    {
+      "take": 41156,
+      "first": 41170,
+      "count": 51,
+      "fps": 29.97002997002997,
+      "supportFrames": [
+        41171.114,
+        41182.917,
+        41194.95,
+        41206.773,
+        41218.718
+      ],
+      "angle": "side",
+      "source": "Tracking.zip"
+    }
+  ],
+  "moves": [
+    {
+      "take": -2,
+      "first": 47577,
+      "count": 21,
+      "fps": 29.970029970029973,
+      "source": "left",
+      "measuredFraction": 0.9796
+    },
+    {
+      "take": -3,
+      "first": 8661,
+      "count": 22,
+      "fps": 29.970029970029973,
+      "source": "right",
+      "measuredFraction": 0.987
+    },
+    {
+      "take": -4,
+      "first": 55922,
+      "count": 32,
+      "fps": 29.970029970029973,
+      "source": "retreat",
+      "measuredFraction": 1.0
+    },
+    {
+      "take": -5,
+      "first": 32850,
+      "count": 25,
+      "fps": 29.970029970029973,
+      "source": "brake",
+      "measuredFraction": 0.98
+    },
+    {
+      "take": -6,
+      "first": 33084,
+      "count": 24,
+      "fps": 29.970029970029973,
+      "source": "plant",
+      "measuredFraction": 0.994
+    },
+    {
+      "take": -7,
+      "first": 4217,
+      "count": 18,
+      "fps": 29.970029970029973,
+      "source": "layout",
+      "measuredFraction": 0.9127
+    },
+    {
+      "take": -8,
+      "first": 233,
+      "count": 13,
+      "fps": 25,
+      "source": "hurdle",
+      "measuredFraction": 0.8681
+    }
+  ]
+}

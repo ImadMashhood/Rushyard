@@ -1,0 +1,5 @@
+# Python 3.11
+bpy==4.3.0
+numpy==1.26.4
+fonttools==4.69.1
+shapely==2.2.0

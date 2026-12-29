@@ -1,0 +1,128 @@
+{
+  "steps": 2574,
+  "drills": 18,
+  "sole_readings": 10296,
+  "minimum_cm": 0.05,
+  "matched_other_capture": true,
+  "event_first_last_steps": {
+    "3": {
+      "passing": [
+        46,
+        74
+      ]
+    },
+    "4": {
+      "passing": [
+        46,
+        74
+      ]
+    },
+    "6": {
+      "lead": [
+        32,
+        142
+      ],
+      "phase": [
+        49,
+        142
+      ]
+    },
+    "9": {
+      "spin": [
+        42,
+        74
+      ]
+    },
+    "10": {
+      "hurdle": [
+        43,
+        80
+      ]
+    },
+    "11": {
+      "shove": [
+        29,
+        54
+      ]
+    },
+    "12": {
+      "block": [
+        6,
+        135
+      ]
+    },
+    "13": {
+      "lead": [
+        32,
+        37
+      ],
+      "spin": [
+        37,
+        69
+      ],
+      "stumble": [
+        38,
+        55
+      ]
+    },
+    "14": {
+      "lead": [
+        32,
+        142
+      ],
+      "help": [
+        34,
+        142
+      ],
+      "phase": [
+        42,
+        142
+      ]
+    },
+    "15": {
+      "late": [
+        78,
+        142
+      ],
+      "second": [
+        118,
+        142
+      ]
+    },
+    "16": {
+      "lead": [
+        42,
+        42
+      ],
+      "release": [
+        43,
+        142
+      ],
+      "passing": [
+        43,
+        93
+      ]
+    },
+    "17": {
+      "injury": [
+        46,
+        142
+      ]
+    },
+    "18": {
+      "injury": [
+        49,
+        142
+      ],
+      "timing": [
+        68,
+        117
+      ],
+      "treated": [
+        118,
+        142
+      ]
+    }
+  },
+  "scope": "Featured player heel and toe heights, state transitions and capture parity only. No accuracy inference from these checks."
+}

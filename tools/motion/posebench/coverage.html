@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakaway · Catch coverage</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1013;color:#f2f7f4;font:16px/1.5 system-ui;margin:0}main{max-width:920px;margin:auto;padding:4vw 16px}
+nav,section,header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav{font-weight:800;font-size:13px;letter-spacing:1.5px;border-bottom:1px solid #3b4b54;padding-bottom:16px}
+a,strong,output{color:#c5fa65}a{text-decoration:none}h1{font-size:clamp(26px,5vw,46px);letter-spacing:-1.2px;margin:20px 0 0}
+p,small,label{color:#adbdc5}label{flex:1}select,button{border-radius:7px;border:1px solid #32434b;color:inherit;font:inherit;cursor:pointer;padding:10px;width:100%;background:#182329}
+select{color:white;margin-top:5px}table{width:100%;table-layout:fixed;border-spacing:4px;margin:20px -4px;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:#adbdc5}th:first-child{width:19%;text-align:left}td{padding:0}button{color:#c5fa65;background:#172f2c;border-color:#294b43;font-weight:650}
+button:hover,button[aria-pressed=true]{color:#112018;background:#c5fa65}button.flag{background:#943c2b;color:white}
+footer{background:#151f26;padding:16px;border-radius:10px}footer strong{display:block;font-size:20px;color:white}footer section{margin-top:12px}
+@media(max-width:540px){table,select{font-size:12px}button{padding:10px 0}select{padding:9px 2px}body{font-size:14px}footer section div{width:44%}}
+</style>
+<main>
+<nav>BREAKAWAY <a href="animation-lab.html">Animation lab ↗</a></nav>
+<header><h1>Catch coverage</h1><output id="summary"></output></header>
+<p>Throws around the receiver’s direction of travel. Each cell shows the farther glove’s distance from the ball center in centimeters. Select a cell to inspect the contact frame.</p>
+<section>
+<label>Catch type<select id="intent"><option>Aggressive</option><option>Possession</option><option>Run after catch</option></select></label>
+<label>Footwork<select id="move"><option>Compact gather</option><option>Lead step</option><option>Open pivot</option></select></label>
+</section>
+<table><thead><tr><th>Height</th><th>0.49 m</th><th>0.97 m</th><th>1.38 m</th><th>1.73 m</th><th>2.13 m</th></tr></thead><tbody id="grid"></tbody></table>
+<footer><b id="case"></b> &nbsp; <a id="view">Play catch ↗</a><section id="measures"></section></footer>
+<p><small>Scripted throwing practice in Unreal at 60 Hz. Flag for review if either glove is over 11 cm away or the ball is closer than 26 cm to the helmet marker or 28 cm to the chest marker. These measurements cover one frame per throw. They can’t establish how natural a turn looks or predict live catch rates.</small></p>
+</main>
+<script>
+const trials=/*data*/[]
+const byId=id=>document.getElementById(id)
+const intent=byId('intent'),move=byId('move')
+const directions=['Ahead','Front R','Right','Back R','Behind','Back L','Left','Front L']
+const clean=([l,r,h,c])=>Math.max(l,r)<=11 && h>=26 && c>=28
+byId('summary').textContent=trials.filter(clean).length+' / '+trials.length+' clear'
+let focusCase=0
+function draw(){
+ const grid=byId('grid')
+ grid.replaceChildren()
+ for(let d=0; d<8; d++){
+   const tr=grid.insertRow()
+   const label=document.createElement('th')
+   label.textContent=directions[d]
+   tr.append(label)
+   for(let level=0; level<5; level++){
+     const n=d*5+level, i=(intent.selectedIndex*40+n)*3+move.selectedIndex
+     const row=trials[i], b=document.createElement('button')
+     tr.insertCell().append(b)
+     b.textContent=Math.max(row[0],row[1]).toFixed(2)
+     b.classList.toggle('flag',!clean(row))
+     const title=directions[d]+' · '+[.49,.97,1.38,1.73,2.13][level]+' m · Test '+(i+1)
+     b.setAttribute('aria-label',title+' · '+b.textContent+' cm')
+     b.setAttribute('aria-pressed','false')
+     b.onclick=()=>{
+       grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
+       b.setAttribute('aria-pressed','true')
+       focusCase=n
+       byId('case').textContent=title
+       byId('view').href='receivers.html#'+(i+1)
+       byId('measures').innerHTML=['Left glove','Right glove','Helmet','Chest'].map((k,j)=>'<div><small>'+k+'</small><strong>'+row[j].toFixed(2)+' cm</strong></div>').join('')
+     }
+     if(n===focusCase)b.click()
+   }
+ }
+}
+intent.onchange=move.onchange=draw
+draw()
+</script></html>

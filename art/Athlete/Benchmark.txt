@@ -1,0 +1,45 @@
+[perf]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -noraytracing -sm5 -ini:Engine:[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0,[SystemSettings]:r.ScreenPercentage=85,[SystemSettings]:r.ShadowQuality=2,[SystemSettings]:r.Shadow.MaxResolution=1024,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=2,[SystemSettings]:r.MotionBlurQuality=0,[SystemSettings]:r.DepthOfFieldQuality=0,[SystemSettings]:r.DynamicGlobalIlluminationMethod=0,[SystemSettings]:r.ReflectionMethod=0 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.54.10:399][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.54.27:341][ 21]LogTemp: Display: BalancePerf samples=900 FPS=74.55 p50_ms=12.449 p95_ms=23.727 p99_ms=38.096 wraps=4 decisions=633
+
+[warm]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -noraytracing -sm5 -ini:Engine:[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0,[SystemSettings]:r.ScreenPercentage=85,[SystemSettings]:r.ShadowQuality=2,[SystemSettings]:r.Shadow.MaxResolution=1024,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=2,[SystemSettings]:r.MotionBlurQuality=0,[SystemSettings]:r.DepthOfFieldQuality=0,[SystemSettings]:r.DynamicGlobalIlluminationMethod=0,[SystemSettings]:r.ReflectionMethod=0 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.55.08:344][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.55.25:370][ 21]LogTemp: Display: BalancePerf samples=900 FPS=74.41 p50_ms=12.646 p95_ms=23.015 p99_ms=33.570 wraps=4 decisions=633
+
+[fast]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -noraytracing -sm5 -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0,[SystemSettings]:r.ScreenPercentage=85,[SystemSettings]:r.ShadowQuality=2,[SystemSettings]:r.Shadow.MaxResolution=1024,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=2,[SystemSettings]:r.MotionBlurQuality=0,[SystemSettings]:r.DepthOfFieldQuality=0,[SystemSettings]:r.DynamicGlobalIlluminationMethod=0,[SystemSettings]:r.ReflectionMethod=0 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.55.39:391][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.55.48:581][ 21]LogTemp: Display: BalancePerf samples=900 FPS=155.63 p50_ms=6.156 p95_ms=9.516 p99_ms=11.411 wraps=4 decisions=633
+
+[fast2]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -noraytracing -sm5 -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0,[SystemSettings]:r.ScreenPercentage=85,[SystemSettings]:r.ShadowQuality=2,[SystemSettings]:r.Shadow.MaxResolution=1024,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=2,[SystemSettings]:r.MotionBlurQuality=0,[SystemSettings]:r.DepthOfFieldQuality=0,[SystemSettings]:r.DynamicGlobalIlluminationMethod=0,[SystemSettings]:r.ReflectionMethod=0 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.55.50:117][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.55.59:618][ 21]LogTemp: Display: BalancePerf samples=900 FPS=151.20 p50_ms=6.322 p95_ms=9.690 p99_ms=12.193 wraps=4 decisions=633
+
+[last]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -noraytracing -sm5 -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0,[SystemSettings]:r.ScreenPercentage=85,[SystemSettings]:r.ShadowQuality=2,[SystemSettings]:r.Shadow.MaxResolution=1024,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=2,[SystemSettings]:r.MotionBlurQuality=0,[SystemSettings]:r.DepthOfFieldQuality=0,[SystemSettings]:r.DynamicGlobalIlluminationMethod=0,[SystemSettings]:r.ReflectionMethod=0 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.58.06:445][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.58.15:849][ 21]LogTemp: Display: BalancePerf samples=900 FPS=149.23 p50_ms=6.416 p95_ms=9.896 p99_ms=16.167 wraps=4 decisions=633
+
+[native]
+LogInit: Command Line: -windowed -ResX=1920 -ResY=1080 -sm5 -noraytracing -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.ScreenPercentage=100 -YardPerf -RenderOffscreen -nosound -unattended -NoVSync -stdout -FullStdOutLogOutput
+[2026.12.26-19.58.17:578][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.58.27:473][ 21]LogTemp: Display: BalancePerf samples=900 FPS=146.89 p50_ms=6.657 p95_ms=9.254 p99_ms=11.982 wraps=4 decisions=633
+
+[regular]
+LogInit: Command Line: -windowed -ResX=1600 -ResY=900 -sm5 -noraytracing -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0 -YardInputs -RenderOffscreen -unattended -nosound -stdout -FullStdOutLogOutput
+[2026.12.26-19.58.01:156][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA GeForce RTX 3080
+[2026.12.26-19.58.04:578][126]LogTemp: Display: Rushyard inputs PASS, teams 2 3, lineup 7, play 1, snaps 1
+
+[mesa3]
+LogInit: Command Line: -windowed -ResX=192 -ResY=108 -RenderOffscreen -unattended -nosound -AllowSoftwareRendering -sm5 -noraytracing -stdout -FullStdOutLogOutput -YardAudit
+[2026.12.26-19.52.34:426][  0]LogVulkanRHI: Display: - DeviceName: llvmpipe (LLVM 22.1.8, 256 bits)
+[2026.12.26-19.52.42:575][  1]LogTemp: Display: LabAudit complete
+
+[mesa4]
+LogInit: Command Line: -windowed -ResX=192 -ResY=108 -RenderOffscreen -unattended -nosound -AllowSoftwareRendering -sm5 -noraytracing -stdout -FullStdOutLogOutput -YardInputs -ini:Engine:[SystemSettings]:r.PSOPrecaching=0,[SystemSettings]:r.ScreenPercentage=60,[SystemSettings]:r.ShadowQuality=0,[SystemSettings]:r.SSR.Quality=0,[SystemSettings]:r.AntiAliasingMethod=0,[SystemSettings]:r.VolumetricFog=0,[SystemSettings]:r.BloomQuality=0
+[2026.12.26-19.56.00:726][  0]LogVulkanRHI: Display: - DeviceName: llvmpipe (LLVM 22.1.8, 256 bits)
+[2026.12.26-19.57.43:742][126]LogTemp: Display: Rushyard inputs PASS, teams 2 3, lineup 7, play 1, snaps 1
+

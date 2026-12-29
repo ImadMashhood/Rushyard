@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakaway · Archived captures</title>
+<style>
+*{box-sizing:border-box}body{background:#09111a;color:#f2f6fa;font:15px/1.5 system-ui,sans-serif;margin:auto;width:min(1210px,94%);padding:25px 0 48px;font-variant-numeric:tabular-nums}
+header,.row,.bar,.tabs{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding-bottom:21px;border-bottom:1px solid #314453}b{font-style:italic;letter-spacing:.07em;font-size:18px;font-weight:900}i{color:#bafa78}a{color:#95d6ff}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em}h2{font-size:20px}small{font-weight:650;letter-spacing:.09em;font-size:11px;color:#a6bbd0;text-transform:uppercase}p{color:#acbdcc;font-size:14px}main{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;margin:22px 0}button,select{font:inherit;font-size:14px;font-weight:600;border:1px solid #354659;border-radius:9px;background:#182637;color:#e4edf5;padding:9px 13px;cursor:pointer}
+button[aria-pressed=true],#play{color:#102015;background:#bafa78;border-color:#bafa78}button:hover{border-color:#bafa78}section,aside{border-radius:15px;background:#111e2a;border:1px solid #243849;padding:18px}aside button{display:block;width:100%;text-align:left;margin:7px 0}aside small{display:block;margin:16px 0 7px}aside small:first-child{margin-top:0}
+canvas{display:block;width:100%;background:radial-gradient(ellipse at 50% 70%,#19373e,#0b171f);border-radius:10px;margin:16px 0 10px;touch-action:none}
+input{min-width:66px;flex:1;accent-color:#bafa78}.bar{margin:12px 0}#play{min-width:70px}#details{padding:12px 0}#legend{color:#bafa78}.muted{color:#8ad5ff}.partner{color:#ffb37a}#joint{min-height:28px;color:white;font-weight:600}#strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#strip button{padding:2px;font:12px system-ui}#strip canvas{margin:0 0 2px}
+@media(max-width:830px){main{display:block}aside{display:none}section{padding:12px}body{padding-top:12px}.bar{gap:6px}button,select{font-size:12px;padding:8px}.row{gap:5px}#tick{font-size:12px}#strip button{font-size:10px}#counter{display:none}}
+</style>
+<header><b><i>///</i> BREAKAWAY</b><small>Archive · Disabled for training</small><a href="http://127.0.0.1:8787/">Dashboard ↗</a></header>
+<main><aside id="list"></aside><section>
+<div class="row"><small id="gen"></small><select id="select" aria-label="Drill"></select></div>
+<h1 id="title"></h1><p id="desc"></p>
+<canvas id="view" width="1080" height="690" aria-label="Rotatable skeleton drawing"></canvas>
+<div class="row"><p><span id="legend">● Right</span> &nbsp; <span class="muted">● Left</span> &nbsp; <span class="partner" id="partner">● Partner</span></p><small id="tick"></small></div>
+<div class="bar"><button id="play">Pause</button><button id="prev" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button><input type="range" id="frame" min="0" value="0" aria-label="Frame"><select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select></div>
+<div class="bar"><button id="orbit">Angle</button><button id="front">Front</button><button id="side">Side</button><button id="labels">Labels</button><small id="counter">25 points · 30 Hz</small></div>
+<p id="joint">Drag to rotate. Select a joint to inspect its position.</p>
+<div id="strip"></div><p id="details"></p>
+<small>Reference limits</small><p>Archived experiment. No training credit. The old matcher compared the body regions listed above in 0.2-second windows, including mirrored movement. The drawings show human movement references, not the trained athlete. Heel positions and spine subdivisions are estimated. Wrist markers stop short of the fingertips. Props and ball paths are not tracked.</p>
+</section></main>
+<p>From the <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>, funded by NSF EIA-0196217. BVH conversion by Bruce Hahne. <a href="https://github.com/una-dinosauria/cmu-mocap">Source archive</a>.</p>
+<script>
+const {names,chains,catalog}=/*TRACKS*/null, $=id=>document.getElementById(id)
+let item,index=0,frame=0,angle=0,base=0,play=true,labels=false,last=0,selected=-1,projected=[],drag
+const gen=['Agility','Ball handling','Contact']
+function draw(el,f,small=false){
+ const c=el.getContext('2d'),w=el.width,h=el.height,group=item.frames[f],co=Math.cos(angle),si=Math.sin(angle)
+ const center=[0,1].map(i=>group.reduce((a,p)=>a+p[0][i],0)/group.length)
+ const scale=h/(group.length===1?2050:2440)
+ function project(p){let x=p[0]-center[0],y=p[1]-center[1],d=x*si+y*co
+ return [w/2+scale*(x*co-y*si),h*.855-scale*(p[2]+.18*d),d]}
+ c.clearRect(0,0,w,h)
+ function line(a,b,color,size){c.beginPath();c.moveTo(...a.slice(0,2));c.lineTo(...b.slice(0,2));c.lineWidth=size;c.strokeStyle=color;c.stroke()}
+ function dot(p,r,color){c.beginPath();c.arc(p[0],p[1],r,0,7);c.fillStyle=color;c.fill()}
+ c.lineCap='round'
+ for(let i=-5;i<=5;i++)for(const flip of [false,true]){
+ const q=j=>project([center[0]+(flip?i:j)*350,center[1]+(flip?j:i)*350,0])
+ line(q(-5),q(5),'#31535b',1)
+ }
+ const bones=[]
+ group.forEach((pose,k)=>{
+ const p=pose.map(project)
+ if(!k&&!small)projected=p
+ const colors=k?['#ffdfb7','#ffb37a','#fa8751','#ffb37a','#fa8751']:['#e3eff5','#bcf87f','#87ccff','#bcf87f','#87ccff']
+ chains.forEach((chain,j)=>chain.slice(1).forEach((b,n)=>{
+ let a=chain[n];bones.push({a:p[a],b:p[b],color:colors[j],depth:(p[a][2]+p[b][2])/2,head:b===6,sole:b>22||b===18||b===22})}))
+ const foot=[17,18,21,22,23,24]
+ foot.forEach(i=>{if(pose[i][2]<62)dot(project([pose[i][0],pose[i][1],0]),scale*74,k?'#fbb16f50':'#8dfce045')})
+ })
+ bones.sort((a,b)=>b.depth-a.depth).forEach(b=>{
+ let thick=scale*(b.sole?21:32)
+ line(b.a,b.b,'#07121a',thick+scale*15);line(b.a,b.b,b.color,thick)
+ for(let p of [b.a,b.b]){dot(p,scale*23,'#0b1821');dot(p,scale*13,b.color)}
+ if(b.head)dot(b.b,scale*81,b.color)
+ })
+ if(!small){
+ c.font='600 18px system-ui';c.fillStyle='#b5cdd6';c.fillText('CMU   /   '+item.clips.replace('+','   +   '),24,36)
+ const ids=labels?[6,8,9,10,0,16,17,23,18,12,13,14,20,21,24,22]:[]
+ if(selected>=0&&!ids.includes(selected))ids.push(selected)
+ for(const left of [true,false]){
+ let groupIds=ids.filter(i=>([6,8,9,10,0,16,17,23,18].includes(i))===left).sort((a,b)=>projected[a][1]-projected[b][1])
+ let cursor=65
+ groupIds.forEach((i,n)=>{
+ const p=projected[i],y=Math.min(h-30-32*(groupIds.length-1-n),Math.max(cursor,p[1])),x=left?184:w-184
+ cursor=y+32;line(p,[x,y],'#8aa9b9b0',1.4);dot(p,5,'white')
+ c.textAlign=left?'right':'left';c.fillStyle=i===selected?'#bafa78':'white'
+ c.fillText(names[i],x+(left?-9:9),y+6)
+ })
+ }
+ c.textAlign='left'
+ }
+}
+function paint(){
+ draw($('view'),frame)
+ $('tick').textContent='Frame '+(frame+1)+' / '+item.frames.length+'   ·   '+(frame/30).toFixed(2)+' s'
+ $('frame').value=frame
+ $('joint').textContent=selected===-1?'Drag to rotate. Select a joint to inspect its position.':names[selected]+'   ·   XYZ  '+item.frames[frame][0][selected].join(' / ')+' mm'
+}
+function strip(){
+ $('strip').replaceChildren()
+ for(let k=0;k<4;k++){
+ let f=Math.round((item.frames.length-1)*(.1+.265*k)),b=document.createElement('button'),v=document.createElement('canvas')
+ v.width=320;v.height=262;b.append(v,'Frame '+(f+1));b.onclick=()=>seek(f);$('strip').append(b);draw(v,f,true)
+ }
+}
+function choose(i){
+ index=i;item=catalog[i];frame=0;selected=-1;last=performance.now()
+ const f=item.frames[Math.floor(item.frames.length/2)][0],l=f[12],r=f[8]
+ base=Math.atan2(r[1]-l[1],l[0]-r[0]);angle=base+.58
+ $('frame').max=item.frames.length-1;$('select').value=i
+ $('gen').textContent='Gen '+item.gen+'   /   '+gen[item.gen-6]
+ $('title').textContent=item.name;$('desc').textContent=item.desc
+ $('details').textContent='CMU '+item.clips.replace('+',' and ')+' · Source frames '+item.first+'–'+(item.first+4*(item.frames.length-1))+' · '+({arms:'Arm and wrist alignment',lower:'Legs and footwork',balance:'Balance and support',brace:'Arm position and bracing'})[item.focus]
+ $('partner').hidden=item.frames[0].length<2
+ Array.from($('list').querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ paint();strip()
+}
+catalog.forEach((d,i)=>{
+ if(!i||d.gen!==catalog[i-1].gen){const h=document.createElement('small');h.textContent='G'+d.gen+' · '+gen[d.gen-6];$('list').append(h)}
+ const b=document.createElement('button');b.textContent=d.name;b.onclick=()=>choose(i);$('list').append(b)
+ $('select').add(new Option('G'+d.gen+' · '+d.name,i))
+})
+$('select').onchange=e=>choose(+e.target.value)
+function seek(f){play=false;$('play').textContent='Play';frame=(f+item.frames.length)%item.frames.length;paint()}
+$('play').onclick=()=>{play=!play;last=performance.now();$('play').textContent=play?'Pause':'Play'}
+$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);$('frame').oninput=e=>seek(+e.target.value)
+$('labels').onclick=()=>{$('labels').setAttribute('aria-pressed',labels=!labels);paint()}
+for(let [id,a] of [['front',0],['side',Math.PI/2],['orbit',.58]])$(id).onclick=()=>{angle=base+a;paint();strip()}
+const v=$('view')
+v.onpointerdown=e=>{drag=[e.clientX,angle];v.setPointerCapture(e.pointerId)}
+v.onpointermove=e=>{if(drag){angle=drag[1]+.01*(e.clientX-drag[0]);paint()}}
+v.onpointerup=e=>{
+ if(drag&&Math.abs(e.clientX-drag[0])<4){
+ let rect=v.getBoundingClientRect(),dist=projected.map(p=>Math.hypot(p[0]-(e.clientX-rect.left)*v.width/rect.width,p[1]-(e.clientY-rect.top)*v.height/rect.height))
+ selected=Math.min(...dist)<40?dist.indexOf(Math.min(...dist)):-1;seek(frame)
+ }drag=null;strip()
+}
+v.onpointercancel=()=>drag=null
+function animate(t){let delta=1000/(30*+$('rate').value);if(play&&t-last>=delta){frame=(frame+Math.floor((t-last)/delta))%item.frames.length;last=t-(t-last)%delta;paint()}requestAnimationFrame(animate)}
+choose(0);requestAnimationFrame(animate)
+</script></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Breakaway · 360 catches</title>
+<style>
+*{box-sizing:border-box}body{--lime:#c5fa65;--dim:#a0b5bd;--edge:#304047;margin:0;background:#090f12;color:#f2f7f6;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:18px 3vw}
+nav,header,footer,.row,.bar,.overlay{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav,footer,header{justify-content:space-between}nav{border-bottom:1px solid var(--edge);padding-bottom:14px;letter-spacing:1px;font-weight:800}a{color:var(--lime);font-size:13px;text-decoration:none}
+h1{font-size:clamp(21px,2.5vw,32px);letter-spacing:-.7px;margin:0}header{margin:15px 0}
+label,small,footer,p{color:var(--dim)}button,select,input{font:inherit;accent-color:var(--lime);min-width:0}
+button,select,input[type=number]{background:#172329;border:1px solid var(--edge);color:inherit;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:600}
+input[type=number]{width:70px}button:hover,select:hover{border-color:var(--lime)}button[aria-pressed=true],#play{color:#121a15;background:var(--lime)}
+#intent{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#intent button{padding:12px 5px}button small{font-weight:400;color:inherit;opacity:.76}
+.layout{display:grid;grid-template-columns:245px 1fr;gap:14px;margin-top:14px}
+aside{display:grid;gap:12px;align-content:start}
+aside label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+select{color:white;font-size:15px}
+#stage{position:relative;border-radius:12px;overflow:hidden;background:#14262f;min-width:0}canvas{width:100%;height:clamp(420px,61vh,780px);display:block;touch-action:none;cursor:grab}
+.overlay{position:absolute;left:12px;top:12px;right:12px;pointer-events:none;gap:5px}.overlay button{pointer-events:auto;font-size:13px;padding:8px}
+#stats{position:absolute;bottom:12px;left:12px;right:12px;pointer-events:none;display:flex;flex-wrap:wrap;gap:6px}
+#stats span{font-size:13px;border-radius:5px;padding:6px 9px;background:#10191ee6;color:#aec0c7}b{color:white}
+.bar{margin:12px 0}#time{flex:1;min-width:120px}#play{min-width:74px}output{font-variant-numeric:tabular-nums;min-width:46px}footer{font-size:13px;border-top:1px solid var(--edge);padding-top:12px}p{line-height:1.55;font-size:14px;margin:6px 0}#note{border-left:2px solid var(--lime);padding-left:12px}
+#angles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#angles button{font-size:20px;padding:5px}#angles span{text-align:center;align-self:center;color:var(--dim);font-size:10px}
+@media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr;gap:9px;margin-top:8px}
+aside{grid-template-columns:1fr 1fr 1fr;gap:6px}#angles,#note,.desktop,button small{display:none}
+select,button,input[type=number]{padding:8px 5px;font-size:12px}aside label{font-size:11px}input[type=number]{width:53px}
+nav{font-size:12px}header{margin:10px 0}header .row{gap:6px}
+canvas{height:clamp(310px,51vh,510px)}#stats span{font-size:11px;padding:5px}#stats{left:7px;gap:4px;right:0}
+.bar{gap:6px}#time{flex-basis:100%;order:-1}#play{min-width:53px}.overlay{top:7px;left:7px}.overlay button{font-size:12px;padding:6px}
+footer{font-size:12px}#alpha{max-width:100px}}
+</style></head>
+<body><main>
+<nav><div>BREAKAWAY <small> / RECEIVER LIBRARY</small></div><a href="catch-coverage.html">Contact checks ↗</a></nav>
+<header><h1 id=title>Catch animations</h1><div class=row><button id=prev aria-label="Previous catch">←</button>
+<label><input type=number min=1 max=360 value=1 aria-label="Clip number" id=num> / 360</label><button id=next aria-label="Next catch">→</button></div></header>
+<div id=intent></div>
+<div class=layout>
+<aside>
+<label>Direction<select id=angle></select></label>
+<div id=angles></div>
+<label>Ball height<select id=height></select></label>
+<label>Footwork<select id=variation></select></label>
+<p id=note></p>
+</aside>
+<div id=stage>
+<canvas id=screen></canvas>
+<div class=overlay><button id=bones>Skeleton</button><button id=feet>Feet</button><button id=path>Flight</button><button id=reset>Reset view</button></div>
+<div id=stats></div></div>
+</div>
+<div class=bar>
+<button id=play>Play</button><button id=back aria-label="Previous frame">◀</button><button id=step aria-label="Next frame">▶</button>
+<input type=range id=time min=-37 max=44 step=1 value=0 aria-label="Frame relative to contact"><output id=frame></output>
+<button id=meet>Contact</button><select id=speed aria-label="Speed"><option value=".125">⅛ speed</option><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">1× speed</option></select>
+</div>
+<footer><span>Drag to orbit · Scroll to zoom · 60 fps <span class=desktop>· ← → Step · Space to play</span></span><label class=row>Kit opacity <input id=alpha type=range min=0 max=100 value=100></label></footer>
+<p>Each replay follows a scripted pass in Unreal. The viewer uses 21 joints and separate palm and heel markers. The orange line traces the ball into the catch. Frame 0 marks glove contact.</p>
+</main><script>/*DATA*/</script><script>/*VIEW*/</script></body></html>

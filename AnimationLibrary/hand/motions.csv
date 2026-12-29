@@ -1,0 +1,583 @@
+id,name,category,players,authored_keys,frames,film,review,note,scoreable_frames,tight_frames,visible_points,tight_points
+TK01,Square chest wrap,Tackle entry,2,10,38,629070:3018-3043,variation,Front defender rises into the passer at 3024. The square stop isolates him and lowers the hold.,20,0,207,82
+TK02,Near hip from the side,Tackle entry,2,10,39,629070:3018-3043,variation,Low shoulder reaches the hip by 3043. The single sideways deflection replaces a two-man squeeze.,20,0,207,85
+TK03,Diagonal pursuit,Tackle entry,2,12,48,629070:4984-5009,variation,Uses the running pressure at 4996 with a steeper crossing angle and a new exit lane.,23,0,246,61
+TK04,Rear waist catch,Tackle entry,2,10,42,629070:2384-2409,variation,Pursuer closes from behind at 2403. The belt grip sits lower than the visible arm.,8,0,79,27
+TK05,Low thigh wrap,Tackle entry,2,10,36,629070:2119-2144,variation,Low reach at 2138 becomes a two-arm clamp. Film shows the runner escaping.,20,0,206,91
+TK06,Diving ankle catch,Tackle entry,2,10,41,629070:2119-2144,variation,Outstretched arm reaches shoe height at 2144. The ankle catch and forward stumble are added.,20,0,206,92
+TK07,High shoulder catch,Tackle entry,2,10,41,629070:2384-2409,variation,Rear arm comes high across the passer. Duck and renewed grip extend the exchange.,8,0,79,29
+TK08,One-arm reach across lane,Tackle entry,2,10,38,629070:4984-5009,variation,Borrows the trailing reach at 4990. Fabric snag and release are inferred.,23,0,246,80
+TK09,Backside shoestring attempt,Tackle entry,2,10,38,629070:2119-2144,variation,Low miss and prone finish follow 2138–2144. Entry comes from directly behind the stride.,20,0,206,84
+TK10,Glancing shoulder blow,Tackle entry,2,10,37,629070:4984-5009,staged,Players glance off in opposite directions. Film shows continued pursuit along one lane.,23,0,246,90
+TK11,Blindside hit,Tackle entry,2,12,37,629070:2384-2409,variation,Rear pressure and forward pitch follow 2403–2409. Delayed look and lateral tip are staged.,8,0,79,30
+TK12,Runner airborne,Tackle entry,2,10,38,629070:3018-3043,staged,High knee and suspended catch exaggerate the passer lifting a leg under pressure.,20,0,207,75
+TK13,Catcher still turning,Tackle entry,2,10,38,629070:4788-4798,variation,Receiver turns through contact at 4790. Here he keeps possession and the defender stays up.,11,0,115,42
+TK14,Ball-side clamp,Tackle entry,2,10,35,629070:2384-2409,variation,Tackle closes over the carry at 2403. Elbow entrapment is obscured in the shot.,8,0,79,30
+TK15,Opposite-arm clamp,Tackle entry,2,10,38,629070:2384-2409,variation,Reverses the angle of rear pressure and adds a free-arm post.,8,0,79,31
+TK16,Goal-line collision,Tackle entry,2,10,37,629070:3018-3043,variation,Both players lower into contact. The stationary goal-line stop replaces the passer being driven sideways.,20,0,207,89
+TK17,Sideline shove,Tackle entry,2,12,51,629070:4984-5009,variation,Running hands reach the back at 4996. Full extension and boundary exit are added.,23,0,246,79
+TK18,Defender overcommits,Tackle entry,2,10,41,629070:3942-3957,variation,Lean through the cut follows 3950. A defender overrunning the lane replaces the block.,16,0,189,65
+UP01,Absorb first hit,Upright struggle,2,10,36,629070:3018-3043,variation,Bent knees absorb front pressure as in 3030. Backward check and reset isolate the first hit.,20,0,207,103
+UP02,Wrap and hold,Upright struggle,2,10,38,629070:2384-2409,variation,Uses the rear torso hold at 2403. Repeated elbow tightening is inferred behind the passer.,8,0,79,29
+UP03,Runner churns forward,Upright struggle,2,10,41,629070:3018-3043,staged,Forward churn reverses the balance of the two-defender squeeze in the film.,20,0,207,79
+UP04,Defender walks runner back,Upright struggle,2,10,42,629070:3018-3043,variation,Keeps the pressure on a yielding passer but lengthens it into alternating backward steps.,20,0,207,91
+UP05,Even standstill,Upright struggle,2,10,45,629070:3018-3043,staged,Wide static resistance and grip changes replace a collapsing pocket.,20,0,207,70
+UP06,Sideways ride,Upright struggle,2,10,43,629070:4984-5009,variation,Running contact persists through 5009. Cross-stepping sideways changes the direction of travel.,23,0,246,65
+UP07,Drag a trailing tackler,Upright struggle,2,10,38,629070:2384-2409,variation,Trailing defender stretches into the back as at 2403. Added strides prolong the drag.,8,0,79,29
+UP08,One-arm hang,Upright struggle,2,10,38,629070:4984-5009,variation,Single hand on the upper back adapts the chase at 4996. The sustained tug is invented.,23,0,246,51
+UP09,Grip slides to thighs,Upright struggle,2,10,37,629070:2384-2409,variation,Defender starts high as in 2403 then descends farther to the thighs.,8,0,79,33
+UP10,Defender climbs back up,Upright struggle,2,10,42,629070:2119-2144,staged,Low attempt becomes an upward recovery. In the film the tackler goes prone.,20,0,206,66
+UP11,Runner posts a hand,Upright struggle,2,10,42,629070:2384-2409,staged,Deep fold to a left-hand post and recovery go beyond the forward tilt at 2409.,8,0,79,31
+UP12,Hop on one leg,Upright struggle,2,10,41,629070:2119-2144,staged,Elevated knee and hop assume a retained leg grip absent from the missed dive.,20,0,206,56
+UP13,Twist away from ball side,Upright struggle,2,8,33,629070:2384-2409,variation,Rear pressure initiates the turn. Protective arm rotation is inferred where the players overlap.,8,0,79,36
+UP14,Ball exposed in traffic,Upright struggle,2,10,39,629070:2384-2409,staged,An exposed ball and second reaching hand are added to the rear tackle.,8,0,79,32
+UP15,Defender tries to turn hips,Upright struggle,2,10,44,629070:3018-3043,staged,Wide counterplant against a rotating hip hold replaces the two converging rushers.,20,0,207,86
+UP16,Reach while held,Upright struggle,2,10,42,629070:2384-2409,staged,Full extension and retraction of the ball are invented under rear pressure.,8,0,79,24
+UP17,Dead upright,Upright struggle,2,12,52,629070:3018-3043,staged,Both players straighten and release. Film ends with the hold still tightening.,20,0,207,73
+BR01,Rip through arm tackle,Broken tackles,2,10,39,629070:4984-5009,staged,High elbow rip and separation are added to running shoulder pressure.,23,0,246,81
+BR02,Bounce off square hit,Broken tackles,2,12,44,629070:3018-3043,variation,Starts with frontal compression as at 3024 then breaks both players apart.,20,0,207,102
+BR03,Slip shoulder under wrap,Broken tackles,2,10,41,629070:2384-2409,variation,High trailing arm follows 2403. A low shoulder escape changes the result.,8,0,79,31
+BR04,Spin out of hip clamp,Broken tackles,2,14,60,629070:3942-3957,staged,Full clockwise spin and hip clamp replace the filmed bank into a cut.,16,0,189,44
+BR05,Run out of ankle grab,Broken tackles,2,10,42,629070:2119-2144,variation,Heel-height reach follows 2144. A brief catch and defender roll extend the miss.,20,0,206,78
+BR06,Fall forward then recover,Broken tackles,2,12,48,629070:2119-2144,variation,Uses the low sprawl with a deeper runner stumble and added recovery steps.,20,0,206,59
+BR07,Shed rear rider,Broken tackles,2,12,50,629070:2384-2409,variation,Starts with the rear body hold. Twist and pursuer dive create a new escape.,8,0,79,26
+BR08,Peel wrist away,Broken tackles,2,10,42,629070:2384-2409,staged,Free hand peels the wrist downward. Film obscures the grip and shows no peel.,8,0,79,36
+BR09,Drive through chest contact,Broken tackles,2,12,50,629070:3018-3043,staged,"Continued drive sends one defender onto his back, reversing the filmed pressure.",20,0,207,88
+BR10,Stiff-arm holds,Broken tackles,2,12,50,629070:4984-5009,staged,A straight left arm establishes distance. The original contact comes from a trailing defender.,23,0,246,98
+BR11,Stiff-arm collapses,Broken tackles,2,10,39,629070:3018-3043,staged,Reaching arm folds before an inside wrap. Film shows no stiff-arm entry.,20,0,207,74
+BR12,Defender gets bounced aside,Broken tackles,2,12,45,629070:3018-3043,staged,Sideways bounce and open arms replace the continuing squeeze at 3037.,20,0,207,83
+BR13,Escape into another wrap,Broken tackles,3,18,49,629070:3018-3043,variation,Two defenders converge as in 3024. The staggered transfer between them is authored.,20,0,207,76
+BR14,Slip but drop ball,Broken tackles,2,12,55,629070:4788-4798,variation,Ball falls clear as at 4798. The staged fumble begins from a secure carry and both players stay up.,11,0,115,29
+DN01,Front wrap and drive back,Tackle finishes,2,14,62,629070:3018-3069,variation,Two defenders drive the passer down at 3056. The solo brace and seat-first landing are inferred.,22,0,228,66
+DN02,Forward fall with drag,Tackle finishes,2,14,66,629070:2384-2434,variation,Rear pressure at 2409 supplies the approach. The pile hides the forearm landing.,8,0,79,35
+DN03,Side roll to hip,Tackle finishes,2,12,54,629070:3018-3069,variation,The passer tips sideways at 3056. The isolated hip touch and clean release are added.,22,0,228,70
+DN04,Rear pull-down,Tackle finishes,2,14,67,629070:2384-2434,variation,The rear grip follows 2409. The controlled backward sit replaces the crowded fall.,8,0,79,35
+DN05,Low wrap and fold,Tackle finishes,2,14,59,629070:2119-2159,variation,The defender reaches low at 2139. The filmed runner escapes the knee stop.,26,0,267,96
+DN06,Ankle trip to hands,Tackle finishes,2,14,56,629070:2119-2159,variation,The reaching hand nears a shin at 2139. The successful trip and palm skid are added.,26,0,267,98
+DN07,Twist to the turf,Tackle finishes,2,14,69,629070:3018-3069,variation,The two-man collapse at 3056 suggests the turn. One defender supplies the entire pivot here.,22,0,228,62
+DN08,Runner falls on top,Tackle finishes,2,14,65,629070:3018-3069,staged,The film ends in a pile. Reversing the landing order to put the runner on top is staged.,22,0,228,84
+DN09,Runner lands across bodies,Tackle finishes,3,21,68,629070:3018-3069,staged,The airborne pause over two grounded defenders has no clear counterpart at 3069.,22,0,228,68
+DN10,Headlong dive stopped,Tackle finishes,2,14,58,629070:4788-4813,variation,The defender launches at 4794. The airborne runner and retained ball change the incomplete pass.,13,0,135,19
+DN11,Backpedaling runner toppled,Tackle finishes,2,14,67,629070:4984-5023,staged,The shove in 5004 travels forward. A backpedal and heel lift supply the new finish.,25,0,266,95
+DN12,High-speed crossing hit,Tackle finishes,2,14,64,629070:4984-5023,staged,The pursuit in 4994 becomes a crossing collision with two opposing spins.,25,0,266,66
+DN13,Sideline tumble,Tackle finishes,2,14,72,629070:4788-4813,variation,The defender skids near the stripe at 4807. The upright receiver also tumbles here.,13,0,135,23
+DN14,Wall stop and slide,Tackle finishes,2,12,57,629070:4984-5023,staged,The stationary wall and downward slide are invented for an open-field shove.,25,0,266,92
+DN15,Forward reach stopped short,Tackle finishes,2,14,58,629070:4788-4813,staged,The defender stretches in 4794. The runner now extends a held ball and pulls it back.,13,0,135,22
+DN16,Tackle through goal line,Tackle finishes,2,14,71,629070:2384-2434,staged,The rear pursuit becomes a goal-line escape with an added raised arm.,8,0,79,25
+DN17,Lift and dump,Tackle finishes,2,14,68,629070:3018-3069,variation,Feet lift during the fall at 3056. A single low defender performs the lift here.,22,0,228,78
+DN18,Powered knockback,Tackle finishes,2,16,86,629070:4984-5023,staged,The short shoulder drive becomes a long backward skid followed by a sit-up.,25,0,266,30
+MT01,Second tackler joins high,Multiple players,3,18,56,629070:3018-3069,variation,High and low contacts overlap at 3044. The delayed upper grip and upright finish are inferred.,22,0,228,69
+MT02,Second tackler joins low,Multiple players,3,18,52,629070:3018-3069,variation,One tackler drops low at 3044 while another stays up. The runner folds forward here.,22,0,228,68
+MT03,Both sides close together,Multiple players,3,18,50,629070:3018-3069,variation,The defenders converge at 3031. Their synchronized squeeze holds longer than in the film.,22,0,228,85
+MT04,Pursuit strikes moving wrap,Multiple players,3,18,56,629070:2384-2434,variation,Pressure from behind at 2409 motivates the push. The three-player turn is choreographed.,8,0,79,38
+MT05,Third player attacks ball,Multiple players,3,18,53,629070:3018-3069,staged,The pile obscures the ball. The third player reaches for it and withdraws here.,22,0,228,69
+MT06,Blocker pushes runner,Multiple players,3,18,59,629070:4984-5023,variation,The rear push follows 5004. A teammate now drives the carrier into a waiting defender.,25,0,266,89
+MT07,Blocker frees runner,Multiple players,3,18,53,629070:4984-5023,variation,The shoulder drive at 4994 becomes a block that frees a separate runner.,25,0,266,99
+MT08,Defender replaces tackler,Multiple players,3,18,57,629070:3018-3069,staged,Both defenders stay involved through 3056. The first releases early here.,22,0,228,74
+MT09,Runner splits two reaches,Multiple players,3,18,51,629070:2119-2159,variation,A runner steps past the diving defender at 2139. A second missed reach narrows the gap.,26,0,267,118
+MT10,Late arrival brakes,Multiple players,3,18,60,629070:3018-3069,variation,Nearby players remain clear at 3069. The late arrival takes a wider braking arc.,22,0,228,7
+MT11,Pile settles,Multiple players,3,21,69,629070:3018-3069,reference,The low defender drops to his knees at 3056 and flattens under the second contact by 3069. Grips are obscured.,22,0,228,7
+MT12,Players untangle,Multiple players,3,18,62,629070:3018-3069,staged,The film stops at the pile. The rolling exit and two defenders rising are extrapolated.,22,0,228,8
+MT13,Teammates collide in pursuit,Multiple players,3,18,52,629070:4984-5023,staged,The filmed pursuit becomes a collision between teammates after the runner passes.,25,0,266,97
+MT14,Power surge through two,Multiple players,3,21,66,629070:3018-3069,staged,Both tackles hold in the film. An extra leg drive breaks the pair apart here.,22,0,228,86
+QP01,Receive shotgun snap,QB footwork,1,6,47,qb:14179-14347,staged,Running receiver drill gives no clear stationary snap. Hands meet at chest height.,169,0,2016,798
+QP02,Catch high snap,QB footwork,1,6,49,qb:60202-60313,staged,Film shows a receiver securing on the run. Overhead rise and pull-down invented.,112,0,1332,293
+QP03,Catch low snap,QB footwork,1,5,44,qb:14179-14347,staged,Deep squat and knee-height collection absent from running drill.,169,0,2016,639
+QP04,Reach for wide snap,QB footwork,1,6,56,qb:60202-60313,variation,Outside foot braces like 60230. Added lateral snap with both arms extended.,112,0,1332,317
+QP05,Quick one-step set,QB footwork,1,4,27,qb:57115-57195,variation,Two hands settle high as at 57155. Retreat condensed to one step.,79,0,880,327
+QP06,Three-step drop,QB footwork,1,6,54,qb:57980-58235,variation,Film widens into set near 58235. Crossover count choreographed.,247,0,2898,1230
+QP07,Deep drop,QB footwork,1,9,85,qb:120075-120190,variation,Wide braking step resembles 120161. Extended retreat and reset added.,114,0,1310,576
+QP08,Pocket bounce,QB footwork,1,5,45,qb:57980-58235,variation,Both hands stay near chest. Alternating heel bounce substitutes for filmed travel.,247,0,2898,1130
+QP09,Read across field,QB footwork,1,6,57,qb:57980-58235,variation,Head turns over high grip in replay. Full scan sequence added.,247,0,2898,1239
+QP10,Hitch forward,QB footwork,1,5,42,qb:57115-57195,variation,Back heel lifts into set as around 57155. Second hitch added.,79,0,880,304
+QP11,Slide inside pocket,QB footwork,1,6,49,qb:57980-58235,variation,Lateral travel and broad finish reflect replay. Step rhythm simplified.,247,0,2898,1180
+QP12,Climb past edge rush,QB footwork,1,6,50,qb:55922-56030,variation,Moving two-hand gather from 55949 becomes a forward climb with no blockers.,109,0,1263,364
+QP13,Retreat from interior rush,QB footwork,1,5,47,qb:57980-58235,staged,Backward lean and second retreat replace steady balance in the replay.,247,0,2898,1320
+QP14,Roll to throwing side,QB footwork,1,6,47,qb:55922-56030,variation,Running plant drawn from 55949–55976. Turn redirected to throwing side.,109,0,1263,323
+QP15,Roll to opposite side,QB footwork,1,6,49,qb:55922-56030,variation,Moving setup reversed. Rig opens the arms while turning back upfield.,109,0,1263,316
+QP16,Tuck to scramble,QB footwork,1,6,47,629070:2212-2294,variation,Right forearm carry clear near 2253. Added transition from passing stance.,76,0,905,333
+QP17,Scramble back to pass,QB footwork,1,6,45,qb:55922-56030,variation,Two hands gather on the move as at 55949. Initial one-arm tuck added.,109,0,1263,318
+QP18,Spin out of pocket,QB footwork,1,7,56,629070:3942-3960,staged,Carrier cuts with both hands in film. Rig turns a full circle before accelerating.,19,0,224,50
+QP19,Step through arm reach,QB footwork,1,6,54,629070:2119-2152,variation,Film shows stride beyond low reach. Rig substitutes a solo shoulder dip.,26,0,267,97
+QP20,Throw fake and escape,QB footwork,1,7,58,qb:57115-57195,staged,Real setup interrupted before release. Added tuck and angled escape.,79,0,880,269
+TH01,Set and drive,Throw mechanics,1,63,63,qb:57156-57187,reference,"Two-hand setup, planted lead foot and lifted trail foot follow 57155–57175. Wrist blurred.",32,26,335,327
+TH02,Quick short release,Throw mechanics,1,8,45,qb:120075-120190,variation,Wide filmed step shortened into compact release at frame 17.,114,0,1310,413
+TH03,Deep launch,Throw mechanics,1,8,75,qb:120075-120190,variation,Wide brace from 120161 retained. Higher arm and rearward load amplify distance.,114,0,1310,381
+TH04,Touch pass,Throw mechanics,1,8,63,qb:56482-56644,variation,Rising arm near 56563 supports release. Lob height and slower finish inferred.,163,0,1869,627
+TH05,Throw running arm side,Throw mechanics,1,8,63,qb:55922-56030,variation,Moving plant and trailing foot resemble 55976–56003. Rig runs onward.,109,0,1263,370
+TH06,Throw across body,Throw mechanics,1,8,63,qb:55922-56030,variation,Running set retained. Torso winds against travel for the throw.,109,0,1263,295
+TH07,Stop and square,Throw mechanics,1,8,72,qb:57980-58235,variation,Replay supplies the broad stop. Added squared release after braking.,247,0,2898,1047
+TH08,Back-foot fade,Throw mechanics,1,8,63,qb:57115-57195,staged,Backward lean at release reverses forward transfer in film.,79,0,880,305
+TH09,Sidearm around rush,Throw mechanics,1,8,63,qb:57115-57195,staged,Waist-high lateral release replaces the filmed overhand delivery.,79,0,880,271
+TH10,High release over hands,Throw mechanics,1,8,63,qb:56482-56644,variation,High hand visible at 56563. Rig rises further to clear imagined hands.,163,0,1869,623
+TH11,Jump pass,Throw mechanics,1,8,60,qb:56482-56644,variation,Filmed rise extended into a tucked-knee airborne release and broad landing.,163,0,1869,595
+TH12,Underhand shovel,Throw mechanics,1,8,63,qb:55922-56030,staged,Low forward scoop replaces the moving overhand throw.,109,0,1263,403
+TH13,Throw away,Throw mechanics,1,8,63,qb:120075-120190,variation,Wide rotation drawn from 120161. Sideline direction and disposal intent inferred.,114,0,1310,396
+TH14,Across-field heave,Throw mechanics,1,8,75,qb:120075-120190,variation,Long stride retained. Added crossover hop and large cross-field turn.,114,0,1310,358
+TH15,Pump fake,Throw mechanics,1,7,53,qb:57115-57195,staged,Rig raises the ball then retracts it. Filmed passer completes the throw.,79,0,880,230
+TH16,Abort throw,Throw mechanics,1,6,51,qb:57115-57195,staged,Hand separation stops at draw and folds into protection instead of release.,79,0,880,242
+TH17,Release follow-through,Throw mechanics,1,54,54,qb:57166-57193,reference,Lifted trailing foot and shoulder rotation through 57175 settle into stance by 57195. Arm partly hidden.,28,21,282,270
+TH18,No-look pass,Throw mechanics,1,8,63,qb:57115-57195,variation,Weight transfer follows 57155–57175. Decoy gaze cannot be confirmed from rear view.,79,0,880,294
+TH19,Behind-back flip,Throw mechanics,1,7,50,qb:57115-57195,staged,Ball drops behind hip and travels backward across the body. Film shows a conventional pivot.,79,0,880,309
+PR01,Rush closing untouched,Throw under pressure,1,6,39,qb:57115-57195,variation,Clean plant in film. Shortened windup leaves the rush implied.,79,0,880,277
+PR02,Chest push during windup,Throw under pressure,2,12,55,629070:3018-3069,variation,Frontal closing angle preserved. Chest shove ends in reset instead of takedown.,22,0,228,77
+PR03,Chest push during release,Throw under pressure,2,12,55,629070:3018-3069,variation,Defender closes from front as in film. Added a leaning throw under the push.,22,0,228,74
+PR04,Hit from throwing side,Throw under pressure,2,12,55,629070:2384-2411,staged,Rear pursuit redirected to throwing shoulder. Ball stays in through the jam.,8,0,79,33
+PR05,Hit from nonthrowing side,Throw under pressure,2,12,55,629070:2384-2411,staged,Opposite rib strike and free throwing arm replace the filmed rear grip.,8,0,79,34
+PR06,Waist wrapped from behind,Throw under pressure,2,12,55,629070:2384-2411,variation,Rear catch visible around 2404. Rig stays upright long enough to pass.,8,0,79,33
+PR07,Arm caught before acceleration,Throw under pressure,2,12,55,629070:2384-2411,variation,Pursuer reaches over shoulder. Pinning the cocked arm is inferred through overlap.,8,0,79,32
+PR08,Arm struck during acceleration,Throw under pressure,2,12,55,629070:2384-2411,staged,High swipe and downward loose ball invented from a rear tackle.,8,0,79,32
+PR09,Contact just after release,Throw under pressure,2,12,55,629070:2384-2411,staged,Rig releases as the defender arrives diagonally. Film shows a rear chase.,8,0,79,29
+PR10,Legs caught during stride,Throw under pressure,2,12,55,629070:2119-2152,variation,Defender drops to knees then extends prone like 2144. Passer trips instead of escaping.,26,0,267,86
+PR11,Back pushed forward,Throw under pressure,2,12,55,629070:2384-2411,variation,Rear contact drives the torso forward. Rig recovers without being wrapped.,8,0,79,32
+PR12,Jersey pulled from behind,Throw under pressure,2,12,55,629070:2384-2411,variation,Rear reach visible but jersey grip obscured. Added delayed release while leaning back.,8,0,79,34
+PR13,Twisting waist restraint,Throw under pressure,2,12,55,629070:2384-2411,variation,Film supports the waist catch. Turn away and low delivery added.,8,0,79,32
+PR14,Falling to one knee,Throw under pressure,2,12,55,629070:2384-2411,variation,Rear pressure folds the carrier in film. Rig releases first and stops on one knee.,8,0,79,36
+PR15,Falling backward,Throw under pressure,2,12,55,629070:3018-3069,variation,Back landing resembles 3069. Loft and standing defender change the finish.,22,0,228,76
+PR16,Elbow clipped at release,Throw under pressure,2,12,55,629070:2384-2411,staged,Elbow check timed to a bent-arm release. Film lacks a distinct elbow strike.,8,0,79,35
+PR17,Free hand fends off rusher,Throw under pressure,2,12,55,629070:2384-2411,staged,Extended free hand and lateral escape replace the filmed rear collision.,8,0,79,32
+PR18,Trapped against wall,Throw under pressure,2,12,55,629070:3018-3069,staged,Stationary turn and short flip imply a wall absent from the footage.,22,0,228,73
+PR19,Pocket collapses both sides,Throw under pressure,3,18,55,629070:3018-3069,variation,Converging rushers visible. Symmetric side grips and kneeling finish inferred.,22,0,228,77
+PR20,Blocker driven into QB,Throw under pressure,3,18,55,629070:3018-3069,staged,Three players aligned in a push. Film shows defenders converging directly.,22,0,228,73
+PR21,Defender jumps in lane,Throw under pressure,2,12,55,629070:3018-3069,staged,Two raised arms draw a pump and sidestep. Filmed rusher stays low.,22,0,228,77
+PR22,Release beyond fingertips,Throw under pressure,2,12,55,629070:3018-3069,staged,Leap and high release staged above the lower filmed tackle.,22,0,228,77
+SK01,Sack from front,Sack and escape,2,12,55,629070:3018-3069,variation,Front collision and back landing visible. Rig omits second defender and ground pile.,22,0,228,78
+SK02,Blindside sack,Sack and escape,2,12,55,629070:2384-2411,variation,Rear contact bends passer forward near 2411. Landing extends beyond the shot.,8,0,79,35
+SK03,Rear wrap sack,Sack and escape,2,12,55,629070:2384-2411,variation,Rear wrap visible. Seated finish replaces deeper forward fold.,8,0,79,31
+SK04,Low sack,Sack and escape,2,12,55,629070:2119-2152,variation,Defender slides prone as at 2152. Carrier now drops to both knees.,26,0,267,94
+SK05,Escape grasp,Sack and escape,2,12,55,629070:2384-2411,staged,Pursuer slips past on turn. Film shows a completed rear wrap.,8,0,79,30
+SK06,Slip under high reach,Sack and escape,2,12,55,629070:2384-2411,staged,Rig ducks under an elevated reach. Filmed pursuit ends in contact.,8,0,79,32
+SK07,Strip sack,Sack and escape,2,12,55,629070:2384-2411,staged,Swipe dislodges ball and passer turns down to chase. No clear filmed strip.,8,0,79,34
+SK08,Rusher slides off legs,Sack and escape,2,12,55,629070:2119-2152,reference,Runner lifts beyond a kneeling reach while defender stretches prone across 2127–2152.,26,0,267,95
+SK09,Wrap without fall,Sack and escape,2,12,55,629070:2384-2411,variation,Rear restraint visible around 2404. Rig keeps stepping without folding.,8,0,79,31
+SK10,QB gives up,Sack and escape,2,12,55,629070:3018-3069,staged,Controlled kneel and defender withdrawal replace the filmed takedown.,22,0,228,76
+RC01,Facing passer at chest,Catch angles,1,5,42,qb:14218-14238,variation,Red gloves pull in at 14276 while running. Here the feet stay set.,21,0,252,119
+RC02,Facing passer at waist,Catch angles,1,5,42,qb:14179-14347,variation,The film shows a chest pull. The lower squat and belt catch are added.,169,0,2016,776
+RC03,Face-high catch,Catch angles,1,5,42,qb:14179-14347,variation,Hands rise higher than the running catch at 14267.,169,0,2016,806
+RC04,Above helmet,Catch angles,1,5,42,qb:60202-60313,variation,The overhead reach at 60272 is retained with a smaller rise and no turn.,112,0,1332,326
+RC05,Low scoop in stride,Catch angles,1,6,42,qb:60338-60474,variation,The plant comes from 60338. The scoop replaces a high reach.,135,0,1593,340
+RC06,Running into pass,Catch angles,1,41,41,qb:59771-59791,reference,Gloves reach at 59774 and fold by 59782. The right leg overtakes on the gather. The left arm then cradles the ball.,21,20,248,246
+RC07,Crossing in front,Catch angles,1,6,42,qb:59725-59865,variation,The stride follows 59778 with a stronger twist across the body.,141,0,1655,464
+RC08,Crossing behind,Catch angles,1,5,42,qb:60338-60474,variation,The cut at 60372 informs the pivot. Contact moves out to the side.,135,0,1593,264
+RC09,Wide outside frame,Catch angles,1,5,42,qb:60338-60474,variation,The plant remains but the rig reaches sideways from a set start.,135,0,1593,305
+RC10,Over inside shoulder,Catch angles,1,6,42,qb:59725-59865,variation,The runner at 59774 reaches forward. Looking back for a deep pass is added.,141,0,1655,454
+RC11,Over outside shoulder,Catch angles,1,6,42,qb:122362-122477,variation,The sideline sprint is visible. The basket and continued run replace braking.,115,0,1328,215
+RC12,Directly overhead from behind,Catch angles,1,6,42,qb:60202-60313,variation,Both hands rise as at 60272. Flight from behind and continued strides are staged.,112,0,1332,314
+RC13,Back shoulder,Catch angles,1,5,42,qb:122362-122477,variation,The low brake at 122448 supports the turn. The wrist position is unclear.,115,0,1328,224
+RC14,Underthrown deep ball,Catch angles,1,7,60,qb:60338-60474,variation,The route turns into raised gloves as at 60440. The full reversal is extended.,135,0,1593,346
+RC15,Switch tracking shoulder,Catch angles,1,6,42,qb:60202-60313,staged,The overhead source has no clear switch between tracking shoulders.,112,0,1332,336
+RC16,Behind near hip,Catch angles,1,5,42,rb:47043-47113,variation,The one-arm lean at 47107 is redirected behind the hip and secured.,71,0,846,318
+RC17,Ankle height,Catch angles,1,5,42,qb:60338-60474,staged,The filmed plant leads to a high catch. The deep turf squat is invented.,135,0,1593,276
+RC18,Sliding to knees,Catch angles,1,5,42,qb:59725-59865,staged,The running source stays upright through the tuck. The knee slide is added.,141,0,1655,502
+RC19,Jump straight up,Catch angles,1,58,58,qb:60255-60283,reference,Both feet clear the turf with hands overhead at 60272. The rig jumps straighter.,29,15,348,332
+RC20,Leap across body,Catch angles,1,7,58,qb:60202-60313,variation,The sideways lean at 60272 becomes a longer lateral leap with lower contact.,112,0,1332,319
+RC21,Full-extension dive,Catch angles,1,7,60,629070:4788-4800,variation,The defender extends horizontally at 4797. The receiver role and catch are added.,13,0,135,29
+RC22,Falling backward catch,Catch angles,1,5,42,qb:60202-60313,staged,The overhead catch turns into a run in film. This one falls onto the back.,112,0,1332,214
+RC23,One hand high,Catch angles,1,5,42,rb:47043-47113,variation,One hand stretches at 47107. Here it reaches higher and keeps possession.,71,0,846,267
+RC24,One hand low,Catch angles,1,5,42,rb:47043-47113,variation,The lean at 47109 is deepened into a low one-hand gather.,71,0,846,281
+RC25,Trailing hand snag,Catch angles,1,6,42,rb:47043-47113,variation,The extended arm at 47107 trails farther back and retains the ball here.,71,0,846,277
+RC26,Airborne basket catch,Catch angles,1,7,58,qb:60202-60313,variation,The jump at 60272 is visible. Gloves cradle at the belly instead of overhead.,112,0,1332,346
+RC27,Stationary screen catch,Catch angles,1,5,42,qb:14179-14347,variation,Front glove action at 14276 is paired with a stationary pivot.,169,0,2016,699
+RC28,Short backward pitch catch,Catch angles,1,5,42,qb:59725-59865,variation,The running tuck at 59782 follows a higher pass than this hip-level pitch.,141,0,1655,537
+RC29,Low wall rebound,Catch angles,1,5,42,qb:60338-60474,staged,No wall appears in the cut drill. The rebound and low recovery are invented.,135,0,1593,369
+RC30,Blind reverse grab,Catch angles,1,5,42,rb:47043-47113,staged,The back looks toward his reaching hand at 47107. A blind grab is invented.,71,0,846,320
+CT01,Defender at back,Contested catch,2,10,42,629070:2384-2411,variation,Rear pressure at 2404 supports the wrap. The front catch is added.,8,0,79,36
+CT02,Hip to hip,Contested catch,2,10,42,629070:4984-5023,variation,Shoulder pressure at 5004 becomes a running contest alongside the receiver.,25,0,266,93
+CT03,Defender in front,Contested catch,2,10,42,629070:4788-4800,variation,The defender closes at 4788. Here he stays upright as the receiver secures it.,13,0,135,47
+CT04,Two hands challenged,Contested catch,2,10,42,629070:4788-4800,variation,The film shows pressure near the gloves but no sustained high grip.,13,0,135,54
+CT05,Hit as ball arrives,Contested catch,2,10,42,629070:4984-5023,variation,The shoulder hit at 5004 is timed to a new catch and seated fall.,25,0,266,88
+CT06,Hit after control,Contested catch,2,10,42,629070:2384-2411,variation,The closing wrap at 2404 follows an added running catch and tuck.,8,0,79,30
+CT07,Simultaneous high point,Contested catch,2,14,58,629070:4788-4800,staged,The defender dives low in film. The simultaneous vertical jump is invented.,13,0,135,50
+CT08,Shared grip,Contested catch,2,10,42,629070:4984-5023,staged,Off-ball contact at 5004 gives no evidence of a shared grip or tug.,25,0,266,109
+CT09,Box out,Contested catch,2,10,42,629070:2384-2411,variation,The rear wrap is visible. Backing into it with raised gloves is staged.,8,0,79,38
+CT10,Back shoulder duel,Contested catch,2,10,42,qb:122362-122477,variation,The receiver brakes near the stripe. The defender running past is added.,115,0,1328,216
+CT11,Over trailing defender,Contested catch,2,10,42,629070:4788-4800,staged,The filmed defender goes to ground. The high trailing contest is invented.,13,0,135,39
+CT12,Underthrown collision,Contested catch,2,10,42,629070:4984-5023,variation,Contact at 5004 informs the collision. The paired reversal is added.,25,0,266,96
+CT13,Arm pinned,Contested catch,2,10,42,629070:4984-5023,variation,Shoulder pressure is visible. The pin and single-hand reach are staged.,25,0,266,79
+CT14,Legs clipped airborne,Contested catch,2,10,42,629070:2119-2152,variation,The tackler slides low at 2144 but the runner escapes. The airborne fall is added.,26,0,267,85
+CT15,Squeezed against boundary,Contested catch,2,10,42,qb:122362-122477,variation,The boundary approach is visible. The lateral squeeze is added.,115,0,1328,219
+CT16,Between two defenders,Contested catch,3,15,42,629070:3018-3069,variation,Two defenders converge at 3031. The film ends on the ground without this high catch.,22,0,228,71
+CT17,Tip to second player,Contested catch,3,18,56,629070:4788-4800,staged,The ball falls at 4797. The high tip and second reception are invented.,13,0,135,60
+CT18,Climb above defender,Contested catch,2,10,42,629070:4788-4800,staged,The source has a diving defender. The jump above his hands is staged.,13,0,135,47
+SE01,Hands to ribs,Secure and land,1,42,42,qb:14263-14283,reference,Gloves close from extension at 14267 to the chest by 14276. Footwork is simplified.,21,19,252,250
+SE02,Body catch,Secure and land,1,5,42,qb:14179-14347,variation,Film shows an outward reach before the pull. Here the catch starts against the torso.,169,0,2016,755
+SE03,Catch and run,Secure and land,1,42,42,qb:59774-59794,reference,The catch at 59778 folds to a running tuck by 59786 without breaking stride.,21,20,248,246
+SE04,Turn upfield inside,Secure and land,1,5,42,qb:60338-60474,variation,The plant and exit resemble 60440–60474 with a lower initial reach.,135,0,1593,283
+SE05,Turn upfield outside,Secure and land,1,5,42,qb:122362-122477,variation,The turn away from the stripe at 122477 becomes a faster outside exit.,115,0,1328,117
+SE06,Stop and protect,Secure and land,1,5,42,qb:122362-122477,variation,The brake at 122448 is clear. The precise glove cover is obscured.,115,0,1328,190
+SE07,Land on both feet,Secure and land,1,6,42,qb:60202-60313,variation,The airborne reach at 60272 becomes a square two-foot landing without the turn.,112,0,1332,344
+SE08,Land on one foot,Secure and land,1,6,42,qb:60202-60313,variation,The high catch turns into a running exit in film. The balance arm is exaggerated.,112,0,1332,303
+SE09,Catch into immediate wrap,Secure and land,2,10,42,629070:2384-2411,variation,The rear wrap at 2404 is retained after a staged rising catch.,8,0,79,23
+SE10,Catch while spinning,Secure and land,1,6,58,qb:60338-60474,staged,The route changes direction but the continuous spin after contact is invented.,135,0,1593,312
+SE11,Toe tap,Secure and land,1,5,42,qb:122362-122477,variation,The sideline approach is visible. The airborne toe placement is inferred.,115,0,1328,227
+SE12,Drag trailing foot,Secure and land,1,5,42,qb:122362-122477,staged,The runner stays upright near the line. The drag into a side fall is invented.,115,0,1328,127
+SE13,Hop back in bounds,Secure and land,1,5,42,qb:122362-122477,variation,The athlete redirects near the boundary. The second hop is staged.,115,0,1328,209
+SE14,Land on back,Secure and land,1,5,42,qb:60202-60313,staged,The high catch at 60272 leads to a turn in film. The backward landing is invented.,112,0,1332,216
+SE15,Land on side,Secure and land,1,5,42,629070:4984-5023,staged,The contact source shows a standing runner. The solo rolling landing is added.,25,0,266,106
+SE16,Slide on chest,Secure and land,1,5,42,629070:4788-4800,variation,The defender slides at 4800. The rig adds possession under the chest.,13,0,135,26
+SE17,Transfer after landing,Secure and land,1,5,42,qb:59725-59865,staged,The running tuck at 59782 gives no evidence for an airborne catch and hand transfer.,141,0,1655,572
+SE18,Lose balance after catch,Secure and land,1,6,42,qb:60338-60474,variation,The cut drill shows a lean into acceleration. The stumble and recovery are added.,135,0,1593,291
+DR01,Ball through hands,Missed catches,1,5,42,rb:47317-47440,variation,The running miss at 47383 becomes a stationary pass through spread hands.,123,0,1434,403
+DR02,Reach falls short,Missed catches,1,42,42,rb:47372-47392,reference,Long stride and two reaching arms at 47379–47383 precede a forward chase.,21,3,241,207
+DR03,Chest rebound,Missed catches,1,5,42,qb:14179-14347,staged,The filmed gloves draw in. The bounce off the chest is invented.,169,0,2016,821
+DR04,Bobble once,Missed catches,1,5,42,qb:14179-14347,staged,The front pull at 14276 has no clear upward bobble or recatch.,169,0,2016,808
+DR05,Juggle in stride,Missed catches,1,7,60,qb:59725-59865,variation,The reach at 59774 is retained. The extra high and low recoveries are added.,141,0,1655,539
+DR06,Turn for own deflection,Missed catches,1,7,60,rb:47317-47440,staged,The miss at 47383 continues forward. The turn and second catch are invented.,123,0,1434,351
+DR07,Ball off fingertips,Missed catches,1,5,42,rb:47043-47113,variation,The pass slips by the raised glove at 47109. The upward deflection is inferred.,71,0,846,262
+DR08,Lost over shoulder,Missed catches,1,5,42,rb:47317-47440,variation,The runner stretches both arms in film. Here the head turns late and hands stay low.,123,0,1434,382
+DR09,Trap against ground,Missed catches,1,5,42,rb:47317-47440,staged,The filmed miss is upright. The low trap after a bounce is staged.,123,0,1434,388
+DR10,Ball jars loose on landing,Missed catches,1,7,58,qb:60202-60313,variation,The high reach is visible at 60272. The filmed runner keeps the ball after landing.,112,0,1332,326
+DR11,Failed dive,Missed catches,1,6,64,629070:4788-4800,variation,The diving player at 4797 is a defender. The receiver missing in flight is staged.,13,0,135,29
+DR12,Drop near boundary,Missed catches,1,5,42,qb:122362-122477,variation,The boundary brake is visible but the ball escaping sideways is invented.,115,0,1328,239
+RT01,Free release,Routes and releases,1,8,50,rb:9192-9250,variation,Drill push-off becomes a straight launch from staggered feet.,58,0,681,196
+RT02,Inside release,Routes and releases,1,8,53,rb:9192-9250,variation,Right plant reused for an inside step and return to straight running.,58,0,681,191
+RT03,Outside release,Routes and releases,1,7,50,rb:47043-47113,variation,Curving run starts from a new boundary release stance.,71,0,846,264
+RT04,Beat press with swipe,Routes and releases,2,13,49,629070:4984-5023,staged,Face-to-face swipe replaces pursuit from behind.,25,0,266,69
+RT05,Release with rip,Routes and releases,2,13,51,629070:4984-5023,staged,Dipping shoulder and rising rip staged against frontal pressure.,25,0,266,77
+RT06,Jammed at line,Routes and releases,2,15,59,629070:4984-5023,staged,Frontal chest stall and reroute differ from the running grab.,25,0,266,89
+RT07,Stutter release,Routes and releases,1,9,53,rb:9192-9250,variation,Wide push-off follows added quick alternating steps.,58,0,681,216
+RT08,Split release,Routes and releases,1,7,47,rb:9192-9250,variation,Added split landing before the drill push.,58,0,681,190
+RT09,Slant break,Routes and releases,1,7,44,rb:9192-9250,variation,Lateral plant adapted into a slant with hands presented.,58,0,681,165
+RT10,Speed out,Routes and releases,1,7,47,rb:47043-47113,variation,Downfield bend sharpened into a square exit outside.,71,0,846,266
+RT11,Square in,Routes and releases,1,9,59,qb:60202-60245,variation,Hard braking step retained for a shorter quarter turn.,44,0,518,140
+RT12,Hitch,Routes and releases,1,9,63,qb:60202-60245,variation,Turn ends at a stationary target instead of accelerating away.,44,0,518,117
+RT13,Curl back,Routes and releases,1,9,63,qb:60202-60245,variation,Reversal curves back down the stem with added open hands.,44,0,518,111
+RT14,Vertical route,Routes and releases,1,9,54,rb:47043-47113,reference,Straight sprint with alternating high heels visible before the bend.,71,0,846,311
+RT15,Post cut,Routes and releases,1,8,49,rb:9192-9250,variation,Right plant sends the runner diagonally with an added inside look.,58,0,681,171
+RT16,Corner cut,Routes and releases,1,8,50,rb:47043-47113,variation,Downfield bend becomes a distinct corner with a sustained look back.,71,0,846,285
+RT17,Shallow cross,Routes and releases,1,5,27,rb:47043-47113,variation,Running stride redirected across the field with shoulders turned.,71,0,846,316
+RT18,Double move,Routes and releases,1,10,68,qb:60202-60245,staged,Second plant and acceleration sell an invented fake.,44,0,518,140
+RT19,Whip route,Routes and releases,1,9,70,qb:60202-60245,variation,Wide reversal follows a new inside feint.,44,0,518,131
+RT20,Wheel turn,Routes and releases,1,8,50,rb:47043-47113,variation,Curve extended from lateral travel into a full upfield wheel.,71,0,846,265
+RT21,Screen release,Routes and releases,1,7,62,rb:9192-9250,staged,Mock block and retreat into a screen are absent from the drill.,58,0,681,138
+RT22,Sit in open zone,Routes and releases,1,10,73,qb:60202-60245,variation,Brake and pivot finish in a new raised-arm signal.,44,0,518,131
+RT23,Scramble adjustment,Routes and releases,1,9,60,qb:60202-60245,variation,Redirect begins with an added look back and ends offering hands.,44,0,518,107
+RT24,Rub avoidance,Routes and releases,1,7,47,rb:47043-47113,staged,Shoulder duck evades imaginary traffic on the running path.,71,0,846,294
+RT25,Late hands,Routes and releases,1,7,44,rb:47317-47440,reference,Two hands extend late in stride as in frame 47379. No pass simulated.,123,0,1434,426
+RT26,Call for ball,Routes and releases,1,7,43,rb:47043-47113,staged,Raised left glove signals in stride instead of reaching for a pass.,71,0,846,305
+RT27,Convert route to block,Routes and releases,1,8,54,629070:4984-5023,variation,Two-arm contact pose adapted to solo braking and extension without a blocker.,25,0,266,112
+CV01,Low mirror shuffle,Coverage,1,7,51,rb:9192-9250,variation,Wide stance from partner drill. The defender now shuffles both ways.,58,0,681,231
+CV02,Press jam,Coverage,2,14,55,629070:4984-5023,variation,Running contact becomes a face-to-face jam and ride.,25,0,266,108
+CV03,Controlled backpedal,Coverage,1,5,27,rb:9192-9250,staged,Alternating backward steps replace the forward drill.,58,0,681,230
+CV04,Hip flip,Coverage,1,8,54,qb:60202-60245,variation,Outside plant adapted to open the hips after a drop.,44,0,518,114
+CV05,Speed turn,Coverage,1,8,57,rb:47043-47113,staged,Film shows a bend downfield. The blind spin is new.,71,0,846,149
+CV06,Trail at hip,Coverage,1,5,27,rb:47043-47113,variation,Running stride retained with an added glance and arm check. No opponent.,71,0,846,320
+CV07,Over-the-top coverage,Coverage,1,5,30,rb:47043-47113,variation,Angled running with a prolonged head turn for coverage.,71,0,846,297
+CV08,Drive on short route,Coverage,1,8,55,rb:9192-9250,variation,Drill launch reused after a new backward drop.,58,0,681,212
+CV09,Undercut receiver,Coverage,1,7,50,qb:60202-60245,variation,Wide foot redirects the defender across a hypothetical lane.,44,0,518,128
+CV10,Zone drop,Coverage,1,5,32,rb:9192-9250,staged,Diagonal zone retreat added to a forward agility drill.,58,0,681,214
+CV11,Point and pass off route,Coverage,1,6,43,rb:9192-9250,staged,Left arm points during retreat. No handoff signal in film.,58,0,681,204
+CV12,Recover after bite,Coverage,1,9,63,qb:60202-60245,variation,Hard reversal visible but the initial coverage mistake is implied.,44,0,518,109
+CV13,Open-field breakdown,Coverage,1,8,50,rb:9192-9250,variation,Low stance follows short braking steps instead of starting the drill.,58,0,681,205
+CV14,Fight through screen,Coverage,1,7,49,629070:4984-5023,variation,Shoulder drive adapted to a solo dip and rip through an implied blocker.,25,0,266,97
+CV15,Collision in crossing lanes,Coverage,1,8,57,629070:4984-5023,staged,Recoil and pursuit staged without the crossing player.,25,0,266,101
+PD01,Reach to break up,Play the ball,1,6,42,rb:47317-47440,variation,Two reaching gloves become a single right hand breakup.,123,0,1434,448
+PD02,Two-hand knockdown,Play the ball,1,6,44,qb:60255-60292,variation,Hands rise together as in the catch but strike the ball downward.,38,0,456,160
+PD03,Jump swat at line,Play the ball,1,9,66,629070:4984-5023,variation,Jumping pick partly obscured in film. One arm redirects the pass.,25,0,266,118
+PD04,Pick facing passer,Play the ball,1,6,53,qb:14179-14347,variation,Chest gather adapted to a planted interception. Glove closure unclear in film.,169,0,2016,821
+PD05,Pick on the run,Play the ball,1,8,47,629070:4984-5023,variation,Foreground runner obscures part of the pick. Catch lowered to stride height.,25,0,266,67
+PD06,Overhead interception,Play the ball,1,67,67,qb:60255-60292,reference,High two-hand catch above the head followed by a turning pull-down.,38,8,456,415
+PD07,Diving interception,Play the ball,1,8,65,629070:4788-4800,variation,Defender dives and lands prone in film. Holding the ball through the slide is new.,13,0,135,33
+PD08,One-arm tip,Play the ball,1,6,46,rb:47317-47440,staged,Upward one-hand redirection replaces a running miss.,123,0,1434,461
+PD09,Dropped interception,Play the ball,1,6,56,rb:47317-47440,variation,Missed reach becomes a stationary bobble down to the feet.,123,0,1434,452
+PD10,Rake at tuck,Play the ball,2,12,52,629070:4788-4800,staged,Side-by-side strip at the tuck replaces a diving breakup.,13,0,135,50
+PD11,Play through hands,Play the ball,2,12,52,629070:4788-4800,variation,Defender reaches across two gloves but remains upright through contact.,13,0,135,55
+PD12,Missed swat,Play the ball,1,7,57,rb:47317-47440,variation,Ball clears a single high glove instead of two outstretched hands.,123,0,1434,466
+PD13,Return direction reversal,Play the ball,1,8,57,qb:60202-60245,variation,Wide reversal performed with the ball tucked instead of free arm swing.,44,0,518,108
+PD14,Call for convoy,Play the ball,1,7,41,629070:4984-5023,staged,Returner points for help after securing the ball. No signal visible in film.,25,0,266,106
+MV01,Athletic idle,Movement,1,5,115,rb:9214-9234,staged,The drill starts in motion. The crouched breathing cycle is invented.,20,0,230,71
+MV02,Walk,Movement,1,9,63,dash:540-556,staged,Heel roll and double support are absent from the filmed sprint.,17,0,204,68
+MV03,Jog,Movement,1,9,36,dash:540-556,variation,"Profile leg exchange slowed to a short, upright jog.",17,0,204,84
+MV04,Fast run,Movement,1,9,29,dash:540-556,variation,Dash flight retained with a lower front knee and longer support.,17,0,204,92
+MV05,Full sprint,Movement,1,13,25,dash:542-554,reference,"Strikes at 542, 548 and 554 alternate with folded heel recovery. Hand depth is estimated.",13,13,156,156
+MV06,Explosive start,Movement,1,7,39,dash:505-529,variation,Forward lean comes from an ongoing dash. The loaded start is added.,25,0,296,99
+MV07,Lateral start,Movement,1,5,34,rb:9214-9234,variation,The initial diagonal drive becomes a side step from rest.,20,0,230,57
+MV08,Reverse start,Movement,1,6,41,qb:60218-60238,variation,The cone brake becomes a retreat with a full hip reversal.,21,0,247,54
+MV09,Strafe,Movement,1,5,29,rb:9214-9234,staged,Square shuffle and closing step replace the filmed diagonal run.,20,0,230,63
+MV10,Crossover run,Movement,1,5,27,combine:32852-32876,variation,The cone exit suggests a crossover. Repeated open shoulders are authored.,25,0,287,81
+MV11,Short stop,Movement,1,5,38,qb:60218-60238,variation,Long reach at 60223 leads into a planted stop instead of the turn.,21,0,247,84
+MV12,Sprint brake,Movement,1,8,57,qb:60218-60238,variation,The extended braking leg repeats over shorter steps to stand upright.,21,0,247,79
+MV13,Shallow cut,Movement,1,6,35,rb:47085-47105,variation,The rear view curves right toward the pass. The rig mirrors the break.,21,0,251,84
+MV14,Hard cut,Movement,1,7,44,qb:60218-60238,variation,The wide foot at 60228 motivates a sharper square exit.,21,0,247,60
+MV15,Reverse pivot,Movement,1,6,45,combine:32852-32876,variation,Low hips at 32864 carry through an extended half turn.,25,0,287,44
+MV16,Curved sprint,Movement,1,5,27,rb:47085-47105,variation,The receiver banks toward the ball. The rig exaggerates and mirrors the arc.,21,0,251,74
+MV17,Backpedal to sprint,Movement,1,7,42,combine:32852-32876,variation,Added backpedal feeds into the filmed cone pivot.,25,0,287,59
+MV18,Stop and restart,Movement,1,7,54,qb:60218-60238,variation,The low brake becomes a pause and a straight restart.,21,0,247,83
+MV19,Slip on plant,Movement,1,5,49,rb:9214-9234,staged,The drill runner stays upright. Sliding foot and arm recovery are staged.,20,0,230,80
+MV20,Hop over traffic,Movement,2,11,47,629070:2120-2148,variation,The defender goes down during the escape. Here the hop clears a prone player.,21,0,210,76
+MV21,Bump teammate,Movement,2,10,38,629070:4984-5020,staged,A chase with contact from behind becomes a side brush between runners.,23,0,246,108
+MV22,Squeeze through gap,Movement,1,6,37,629070:3942-3958,staged,The blocker crosses the view. The isolated shoulder squeeze is inferred.,17,0,201,69
+MV23,Running jump,Movement,1,8,57,629070:2120-2148,staged,The evasive stride becomes a sustained single-leg jump.,21,0,210,73
+MV24,Standing jump,Movement,1,9,89,dash:505-529,staged,"The dash supplies no standing squat, overhead reach or vertical flight.",25,0,296,98
+MV25,Heavy landing,Movement,1,6,59,qb:60218-60238,staged,The cone bend supplies only the low posture after an invented drop.,21,0,247,80
+MV26,Look behind,Movement,1,6,41,629070:2215-2263,variation,Sideline stride retained with an added backward head and chest turn.,44,0,523,184
+MV27,Signal direction,Movement,1,6,37,dash:540-556,staged,The sprinter pumps both arms. A lateral point replaces one swing.,17,0,204,71
+MV28,Foot placement correction,Movement,1,25,25,dash:540-556,reference,The profile shows support under the hip at 544 and toe departure at 545. Timing is stretched.,17,6,204,189
+MV29,Balance on sharp turn,Movement,1,6,36,rb:9214-9234,variation,The diagonal drive gains a deeper bank and extended balancing arm.,20,0,230,58
+PS01,Break huddle,Before the snap,3,18,63,rb:9192-9250,staged,Three-way clap and spin invented around a solo drill launch.,58,0,681,119
+PS02,Approach line,Before the snap,1,6,67,qb:122362-122477,variation,Sideline deceleration ends in a line crouch instead of a turn.,115,0,1328,215
+PS03,Shotgun stance,Before the snap,1,5,80,qb:57980-58235,reference,QB at 57980 presents both hands with knees flexed. Hold extended.,247,0,2898,1432
+PS04,Under-center stance,Before the snap,1,5,80,629070:5295-5314,staged,Backfield traffic hides the low paired hands and foot placement.,0,0,0,0
+PS05,Center set,Before the snap,1,5,80,629070:5295-5314,staged,No isolated snapper in view. Ball grip and flat back constructed.,0,0,0,0
+PS06,Two-point line stance,Before the snap,1,5,80,629070:4984-5023,staged,Pursuing defender runs through contact. Static guard base invented.,25,0,266,74
+PS07,Three-point stance,Before the snap,1,5,80,629070:5295-5314,staged,Low line visible in traffic. Supporting hand and three-point hold inferred.,0,0,0,0
+PS08,Receiver stagger,Before the snap,1,5,80,qb:122362-122477,variation,Receiver brakes with staggered feet. Release stance holds that split.,115,0,1328,219
+PS09,Backfield stance,Before the snap,1,5,80,rb:9192-9250,reference,Rear view at 9192 shows a wide base and both arms hanging low.,58,0,681,260
+PS10,Defensive crouch,Before the snap,1,5,80,629070:4984-5023,staged,Pursuer reaches while moving. Staggered defensive set is constructed.,25,0,266,73
+PS11,Defensive back off stance,Before the snap,1,5,80,629070:3942-3960,staged,Defender closes from the side. Held cushion and shoulder check invented.,19,0,224,96
+PS12,Cadence clap,Before the snap,1,6,59,qb:57980-58235,staged,Hands receive a ball in film. Separate clap beat added.,247,0,2898,1279
+PS13,Change protection,Before the snap,1,6,59,qb:57115-57195,staged,Quarterback sets to pass. Left-arm protection point invented.,79,0,880,253
+PS14,Audible,Before the snap,1,6,59,qb:57980-58235,staged,Chest-level reception supplies the stance only. High signals staged.,247,0,2898,965
+PS15,Motion across formation,Before the snap,1,6,66,rb:9192-9250,variation,Wide cone-drill push extended into a sustained crossing run.,58,0,681,155
+PS16,Defensive shift,Before the snap,1,5,48,rb:9192-9250,variation,Outside leg drive adapted into a square defensive shuffle.,58,0,681,237
+PS17,Bluff blitz,Before the snap,1,6,69,qb:57115-57195,staged,Passer retreats in film. Defender bluff and abrupt check invented.,79,0,880,284
+PS18,Flinch on hard count,Before the snap,1,5,48,rb:9192-9250,staged,Drill starts decisively. Short lunge and recoil added.,58,0,681,234
+PS19,Check sideline,Before the snap,1,5,61,qb:122362-122477,staged,Receiver crouch precedes a sideline turn in film. Raised hand staged.,115,0,1328,201
+EX01,Shotgun snap,Snap and exchange,1,7,61,629070:5295-5314,staged,Line rises in traffic. Between-leg release and deep flight inferred.,0,0,0,0
+EX02,Direct snap,Snap and exchange,2,14,61,629070:5295-5314,staged,Ball reaches the waiting hands at frame 23. Film hides direct transfer.,0,0,0,0
+EX03,Direct snap to back,Snap and exchange,1,7,68,qb:57980-58235,variation,Two-hand reception at 57980 adapted to a back accelerating forward.,247,0,2898,1333
+EX04,Inside handoff,Snap and exchange,2,16,75,629070:5295-5314,variation,Belly exchange visible around 5305. Inside track and feet obscured.,0,0,0,0
+EX05,Outside handoff,Snap and exchange,2,16,79,629070:5295-5314,variation,Hands meet at the runner's belly. Wide exit angle extrapolated.,0,0,0,0
+EX06,Draw handoff,Snap and exchange,2,16,95,629070:5295-5314,variation,Delayed approach added before the visible exchange posture.,0,0,0,0
+EX07,Read option give,Snap and exchange,2,16,84,629070:5295-5314,variation,Fold across the body visible. Give followed by invented empty boot.,0,0,0,0
+EX08,Read option keep,Snap and exchange,2,16,83,629070:5295-5314,variation,Exchange shown through traffic. Keeper pulls away on a staged exit.,0,0,0,0
+EX09,Play-action fake,Snap and exchange,2,16,78,629070:5295-5314,variation,Initial presentation follows the exchange. Pass reset invented.,0,0,0,0
+EX10,Botched handoff,Snap and exchange,2,16,77,629070:5295-5314,staged,Secure fold in film becomes a spill between two reaching players.,0,0,0,0
+EX11,Short pitch,Snap and exchange,1,6,57,qb:57115-57195,staged,Plant and turn precede an overhand throw in film. Low pitch staged.,79,0,880,264
+EX12,Backward lateral in stride,Snap and exchange,1,6,55,629070:3942-3960,staged,Carrier cuts with ball secured. Backward fling while running invented.,19,0,224,72
+EX13,Desperation lateral,Snap and exchange,2,12,50,629070:4984-5023,variation,Rear pressure echoes 5004. Under-pressure release is speculative.,25,0,266,81
+EX14,Fake pitch,Snap and exchange,1,6,56,629070:3942-3960,staged,Banked carry in film supplies the approach. Pitch feint added.,19,0,224,75
+EX15,Reverse exchange,Snap and exchange,3,21,73,629070:5295-5314,staged,Single visible handoff expanded into a second crossing exchange.,0,0,0,0
+EX16,Bad snap pursuit,Snap and exchange,1,6,63,629070:4788-4813,staged,Ball bounces by the boundary in film. Missed snap and chase invented.,13,0,135,49
+EX17,Snap to block recovery,Snap and exchange,2,14,61,629070:5295-5314,variation,Line engagement visible. Initial snap and hand recovery hidden.,0,0,0,0
+RU01,Tuck to outside arm,Ball carrying,1,5,32,629070:2215-2263,variation,The pylon runner already carries right. The central gather is added.,44,0,523,165
+RU02,Carry at speed,Ball carrying,1,9,29,629070:2215-2263,reference,The ball stays against the right ribs through alternating steps past the pylon.,44,0,523,175
+RU03,Two-hand cover,Ball carrying,1,36,36,629070:3942-3958,reference,Both hands visibly close around the ball at 3946–3954. The loop straightens the path.,17,1,201,158
+RU04,Switch carrying arm,Ball carrying,1,7,40,629070:3942-3958,staged,The centered cover is visible but the change of carrying side is invented.,17,0,201,70
+RU05,Press line,Ball carrying,2,11,50,629070:3942-3958,variation,Blocker enters late in the film. The rig adds a measured approach behind him.,17,0,201,83
+RU06,Cutback,Ball carrying,2,11,47,629070:3942-3958,variation,Two-hand cut visible before overlap. The opposite exit and spacing are inferred.,17,0,201,53
+RU07,Follow lead block,Ball carrying,2,11,48,629070:3942-3958,staged,The filmed overlap does not establish a sustained wait behind the lead hip.,17,0,201,86
+RU08,Bounce outside,Ball carrying,2,12,51,629070:3942-3958,variation,The bank around traffic extends into a longer outside sprint.,17,0,201,64
+RU09,Lower pads,Ball carrying,1,6,40,629070:4984-5020,variation,Forward shoulder drive belongs to a chasing player. The rig adds a covered ball.,23,0,246,87
+RU10,Shoulder charge,Ball carrying,2,11,44,629070:4984-5020,variation,Rear pursuit contact becomes a face-to-face shoulder charge.,23,0,246,82
+RU11,One-step juke,Ball carrying,1,6,41,rb:9214-9234,variation,An angled push near the cone gains a preceding right fake.,20,0,230,54
+RU12,Double juke,Ball carrying,1,6,48,rb:9214-9234,staged,The drill shows one change of line. A second mirrored fake is added.,20,0,230,44
+RU13,Dead-leg hesitation,Ball carrying,1,6,45,qb:60218-60238,staged,The filmed braking reach becomes a suspended knee and delayed burst.,21,0,247,79
+RU14,Spin with ball,Ball carrying,1,7,53,629070:3942-3958,staged,The covered cut develops into an invented full rotation.,17,0,201,48
+RU15,Spin interrupted,Ball carrying,2,11,44,629070:4984-5020,staged,The oncoming opponent interrupts an invented partial turn.,23,0,246,34
+RU16,Stiff-arm attempt,Ball carrying,2,11,44,629070:4984-5020,staged,Outstretched hands in pursuit inspire a ball carrier posting against a defender.,23,0,246,98
+RU17,Hurdle low approach,Ball carrying,2,12,47,629070:2120-2148,staged,The runner escapes a low reach. The high hurdle and flight are exaggerated.,21,0,210,72
+RU18,High step,Ball carrying,2,12,42,629070:2120-2148,variation,The low defender reaches at 2141. The rig lifts the trailing knee earlier and higher.,21,0,210,84
+RU19,Duck high contact,Ball carrying,2,11,41,629070:4984-5020,staged,The filmed chase supplies no overhead sweep or duck beneath it.,23,0,246,86
+RU20,Side hop,Ball carrying,1,6,45,rb:9214-9234,staged,Both feet leave the ground together in a staged lateral hop.,20,0,230,81
+RU21,Hand on teammate’s back,Ball carrying,2,11,51,629070:3942-3958,staged,The overlap hides hand placement. Contact on the blocker’s back is inferred.,17,0,201,68
+RU22,Stay inbounds,Ball carrying,1,6,36,629070:2215-2263,reference,Narrow steps beside the pylon and a bank back inside are visible at 2227–2251.,44,0,523,216
+RU23,Dive for yardage,Ball carrying,1,6,53,629070:4788-4800,variation,Defender pitches toward turf at 4794–4800. Carrying the ball through the dive is added.,13,0,135,27
+RU24,Reach for marker,Ball carrying,1,6,46,629070:2215-2263,staged,The filmed right tuck becomes a one-handed forward extension.,44,0,523,173
+RU25,Goal-line leap,Ball carrying,1,7,61,629070:2120-2148,staged,"An evasive step becomes a high leap, paired reach and prone finish.",21,0,210,64
+RU26,Pylon stretch,Ball carrying,1,6,57,629070:2215-2263,staged,The pylon runner stays upright. Outward dive and rolling reach are staged.,44,0,523,19
+RU27,QB feet-first slide,Ball carrying,1,6,65,qb:60218-60238,staged,Cone braking supplies the extended leg only. The seated slide is invented.,21,0,247,70
+RU28,Voluntary surrender,Ball carrying,1,5,50,629070:3942-3958,staged,The runner keeps moving in the film. The covered kneel is added.,17,0,201,74
+BK01,Pass protection set,Blocking,1,5,39,rb:9192-9250,variation,Wide base from the cone drill adapted to a backward kick with raised hands.,58,0,681,195
+BK02,Mirror pass rush,Blocking,2,10,44,rb:9192-9250,staged,Two square players mirror a slide. The drill shows a solo cut.,58,0,681,193
+BK03,First punch,Blocking,2,10,38,629070:2384-2434,variation,Extended arms in traffic at 2396 inform the punch. The recoil is added.,8,0,79,40
+BK04,Locked pass block,Blocking,2,10,39,629070:2384-2434,variation,Pocket contact persists through 2409. Hand changes are obscured.,8,0,79,37
+BK05,Anchor bull rush,Blocking,2,10,40,629070:4984-5023,variation,Borrowed forward pressure at 5004. The opposing deep squat is invented.,25,0,266,118
+BK06,Give ground,Blocking,2,10,44,629070:2384-2434,variation,White gives ground in traffic. Three separate retreat steps are inferred.,8,0,79,36
+BK07,Rusher turns edge,Blocking,2,10,54,629070:2384-2434,variation,Pursuit around the passer suggests the path. The hip opening is staged.,8,0,79,41
+BK08,Hand replacement,Blocking,2,10,36,629070:2384-2434,staged,The wrist swat and inside reset cannot be seen in the pile.,8,0,79,37
+BK09,Run block drive,Blocking,2,12,51,629070:4984-5023,variation,Shoulder pressure from 4994 follows a newly posed three-point start.,25,0,266,41
+BK10,Sustain run block,Blocking,2,10,43,629070:4984-5023,variation,The film shows running contact from behind. This pair churns face to face.,25,0,266,99
+BK11,Seal inside,Blocking,2,10,43,629070:4984-5023,variation,Driving lean retained while the pair turns through a new seal angle.,25,0,266,84
+BK12,Reach outside,Blocking,2,10,44,rb:9192-9250,staged,The cone runner has no defender to hook. Added crossing and fit.,58,0,681,146
+BK13,Down block,Blocking,2,10,45,629070:4984-5023,variation,The running shove is redirected diagonally into a facing defender.,25,0,266,46
+BK14,Pull behind line,Blocking,1,6,53,rb:9192-9250,variation,A lateral launch like 9206 becomes a pull behind an implied line.,58,0,681,162
+BK15,Lead block,Blocking,2,12,47,629070:4984-5023,variation,Shoulder drive follows an invented slowing approach to the hole.,25,0,266,106
+BK16,Chip and release,Blocking,2,12,54,629070:4984-5023,variation,Brief shoulder contact borrows the chase angle. Route release is added.,25,0,266,66
+BK17,Screen release,Blocking,1,6,53,629070:2384-2434,staged,Solo retreat and slip depict a screen absent from the pocket footage.,8,0,79,38
+BK18,Downfield stalk block,Blocking,2,10,47,rb:9192-9250,staged,The drill supplies no matched defender or extended stalk contact.,58,0,681,182
+BK19,Back picks up blitz,Blocking,2,12,49,629070:2384-2434,variation,Converging pressure suggests the pickup. Crossing and bracing are inferred.,8,0,79,35
+BK20,Double team,Blocking,3,15,48,629070:4984-5023,staged,Film shows one player pushing from behind. Two shoulder fits are staged.,25,0,266,46
+BK21,Pass off stunt,Blocking,4,24,56,629070:2384-2434,staged,Four-player crossing and reassignment cannot be tracked in the pocket.,8,0,79,36
+BK22,Climb to second level,Blocking,4,24,60,629070:4984-5023,staged,Separate second-level punch and sustained partner block are choreographed.,25,0,266,92
+BK23,Knockdown block,Blocking,2,12,56,629070:4984-5023,variation,Initial push resembles 4994. The upright opponent is made to fall backward.,25,0,266,56
+BK24,Missed block,Blocking,2,12,56,629070:2384-2434,variation,Rusher passes the blocker as in traffic. Added a full pivot into pursuit.,8,0,79,34
+BK25,Blocker falls backward,Blocking,2,12,53,629070:2384-2434,variation,Bodies are already down at 2384. The backward tip into that pose is inferred.,8,0,79,40
+BK26,Release at whistle,Blocking,2,10,48,629070:2384-2434,staged,The pocket stays active. Paired withdrawal to standing is invented.,8,0,79,31
+RS01,Rush first step,Rush and shed,1,5,33,629070:4984-5023,variation,Forward running lean follows 4994. Hand-down start precedes anything visible.,25,0,266,39
+RS02,Edge bend,Rush and shed,1,5,43,rb:9192-9250,variation,The drill's directional change becomes a sustained inward arc.,58,0,681,147
+RS03,Bull rush,Rush and shed,2,12,53,629070:4984-5023,variation,Driving legs echo 5004. Chest extension and frontal collapse are added.,25,0,266,75
+RS04,Rip under arm,Rush and shed,2,10,42,629070:2384-2434,staged,The rising forearm under a blocker's elbow is obscured in the pocket.,8,0,79,38
+RS05,Swim over shoulder,Rush and shed,2,10,45,629070:2384-2434,staged,Overhead right-arm clearance has no clear counterpart in the rush.,8,0,79,34
+RS06,Club and clear,Rush and shed,2,10,42,629070:2384-2434,staged,Wrist strike and lateral escape are choreographed around an obscured exchange.,8,0,79,37
+RS07,Spin counter,Rush and shed,2,12,56,629070:2384-2434,staged,Full spinning counter is absent from the pocket rush.,8,0,79,26
+RS08,Long-arm rush,Rush and shed,2,10,48,629070:2384-2434,staged,Isolated long-arm hold is invented amid two-handed pressure.,8,0,79,33
+RS09,Push then pull,Rush and shed,2,10,50,629070:2384-2434,staged,Blocker pulled past the hip is a new reversal of the filmed push.,8,0,79,32
+RS10,Stack and shed,Rush and shed,2,10,47,629070:2384-2434,variation,Extended pressure at 2396 leads into an invented shoulder shed.,8,0,79,33
+RS11,Split double team,Rush and shed,3,15,48,629070:2384-2434,staged,Staggered bodies in traffic do not establish a deliberate split of two blockers.,8,0,79,36
+RS12,Delay blitz,Rush and shed,1,6,58,629070:2384-2434,staged,Delayed launch from a stationary guard is added to the active rush.,8,0,79,31
+RS13,Loop behind rush,Rush and shed,1,6,55,rb:9192-9250,variation,Lateral cut from 9206 grows into a looping run around an implied teammate.,58,0,681,162
+RS14,Edge contain,Rush and shed,1,5,39,rb:9192-9250,variation,Wide stance retained from the drill for a square out-and-back shuffle.,58,0,681,193
+RS15,Bat while blocked,Rush and shed,2,12,45,629070:2384-2434,staged,Raised right hand above a sustained block is staged. No bat is visible.,8,0,79,37
+RS16,Missed sack,Rush and shed,1,7,87,629070:4788-4813,variation,Forearm landing follows 4800. The sack attempt and return to guard are inferred.,13,0,135,31
+RS17,Chase after losing block,Rush and shed,1,5,44,629070:2384-2434,variation,Turning pursuit borrows the pocket chase. Initial loss and reset are added.,8,0,79,44
+PU01,Track near hip,Pursuit and misses,1,5,42,629070:2384-2434,variation,Angled pursuit uses the pocket chase with the hip target omitted.,8,0,79,33
+PU02,Square before tackle,Pursuit and misses,1,5,41,rb:9192-9250,variation,Wide bent-knee base echoes the cone drill before an added tackle launch.,58,0,681,218
+PU03,Chase from behind,Pursuit and misses,1,6,49,629070:2384-2434,variation,Rear pressure at 2396 suggests the reach. The long solo run is extrapolated.,8,0,79,29
+PU04,Lunge tackle,Pursuit and misses,1,5,38,629070:2119-2159,variation,"Reaching low like 2139, the solo player stays on his feet.",26,0,267,84
+PU05,Dive low,Pursuit and misses,1,6,48,629070:2119-2159,variation,Forearms reach toward turf as at 2139. Added a longer airborne phase.,26,0,267,76
+PU06,Miss in space,Pursuit and misses,1,5,46,629070:2119-2159,variation,Missed grab follows the low attempt but ends upright instead of prone.,26,0,267,106
+PU07,Overrun cutback,Pursuit and misses,1,6,54,rb:9192-9250,variation,Plant from the cone drill expanded into a full reversal.,58,0,681,145
+PU08,Dive past runner,Pursuit and misses,1,6,59,629070:4788-4813,reference,The defender stretches forward at 4794 and braces on turf at 4800. Added push-up.,13,0,135,27
+PU09,Wrong-footed by juke,Pursuit and misses,1,5,47,rb:9192-9250,variation,Lateral plant exaggerated into an off-balance recoil.,58,0,681,174
+PU10,Blocked pursuit lane,Pursuit and misses,1,7,60,rb:9192-9250,variation,Cone change of direction preceded by extra shortening steps around an implied pile.,58,0,681,209
+PU11,Forced outside by stiff-arm,Pursuit and misses,2,12,54,629070:4984-5023,staged,Film shows rear pressure. The carrier's right-hand stiff-arm and deflection are staged.,25,0,266,70
+PU12,Duck under airborne runner,Pursuit and misses,1,5,45,629070:2119-2159,staged,Low defender in the film falls. Duck and backward sweep under a jumper are invented.,26,0,267,70
+PU13,Pull up at sideline,Pursuit and misses,1,6,47,rb:9192-9250,staged,Added raised palms and sideline stop to drill footwork.,58,0,681,182
+PU14,Avoid late contact,Pursuit and misses,1,5,45,629070:4788-4813,variation,Sideline runner clears a fallen player at 4807. The solo shoulder turn is inferred.,13,0,135,52
+PU15,Get up and chase again,Pursuit and misses,1,6,74,629070:2119-2159,variation,Prone pose follows 2149. Recovery to a sprint extends beyond the footage.,26,0,267,53
+FB01,Ball dislodged,Loose football,1,6,62,629070:4788-4813,variation,Ball separates near sideline contact. Solo loss and follow-up reach added.,13,0,135,53
+FB02,Punch-out attempt,Loose football,2,12,62,629070:4984-5023,staged,Defender reaches from behind in film. Side punch at frame 24 staged.,25,0,266,84
+FB03,Pull at exposed ball,Loose football,2,12,62,629070:3018-3069,variation,Wrap around the runner adapted to pulling at an exposed ball.,22,0,228,76
+FB04,Search for loose ball,Loose football,1,6,62,629070:4788-4813,variation,Loose ball skips near cleats. Deliberate tracking steps added.,13,0,135,46
+FB05,Scoop in stride,Loose football,1,6,62,629070:4788-4813,staged,Bounce visible but no successful running scoop in the source.,13,0,135,32
+FB06,Fall on ball,Loose football,1,6,62,629070:2119-2152,variation,Knees drop before chest at 2135–2152. Smothering grip added.,26,0,267,75
+FB07,Stationary pickup,Loose football,1,6,62,rb:9192-9250,staged,Drill set deepened to bring both hands to a stationary ball.,58,0,681,245
+FB08,Scoop fails,Loose football,1,6,62,629070:4788-4813,staged,Uncontrolled sideline bounce recast as a failed fingertip scoop.,13,0,135,31
+FB09,Catch airborne fumble,Loose football,1,6,62,qb:14179-14347,variation,Receiver draws in a thrown ball. Upward rebound before catch invented.,169,0,2016,872
+FB10,Redirect off shin,Loose football,1,6,62,629070:4788-4813,staged,Ball passes close to the feet. Shin ricochet is speculative.,13,0,135,56
+FB11,Simultaneous recovery,Loose football,2,12,62,629070:2119-2152,staged,Solo knee-first fall expanded to opposing reaches and a roll away.,26,0,267,75
+FB12,Scramble into pile,Loose football,3,18,62,629070:3018-3069,variation,Multiple players collapse in the tackle. Three-way pile over ball staged.,22,0,228,63
+FB13,Strip on the way down,Loose football,2,12,62,629070:3018-3069,variation,Tackle brings the runner down. Late arm strip and spill added.,22,0,228,77
+FB14,Ball rolls out of bounds,Loose football,1,6,62,629070:4788-4813,staged,Sideline bounce visible. Hands pull clear and spread in staged signal.,13,0,135,39
+FB15,Change of possession,Loose football,2,12,62,qb:122362-122477,staged,Receiver brakes by the stripe. Pickup and reversal with pursuer invented.,115,0,1328,163
+WL01,Approach boards,Wall play,1,5,38,qb:122362-122477,variation,The runner shortens the approach and drops the hips like the stripe brake. The board and ball carry are added.,115,0,1328,213
+WL02,Plant on wall,Wall play,1,4,29,rb:9192-9250,staged,The cone plant is horizontal. Here the right sole turns upright and the knee compresses against a vertical plane.,58,0,681,177
+WL03,Push off wall,Wall play,1,6,42,rb:9192-9250,staged,The bent right leg straightens at frame 10 into a rotating leap. The cone drill supplies only the push concept.,58,0,681,155
+WL04,Land from rebound,Wall play,1,5,35,qb:122362-122477,variation,The low outside landing recalls the sideline brake. The lateral flight into it is added.,115,0,1328,226
+WL05,Bank pass,Wall play,1,5,55,qb:57115-57195,staged,The film shows a planted pass. The tilted release at frame 27 and bank at frame 39 redirect the ball.,79,0,880,245
+WL06,Read rebound,Wall play,1,5,44,qb:60255-60292,variation,The source turns to receive overhead. The authored head turn precedes a lower two-hand catch at frame 33.,38,0,456,146
+WL07,Wall jump into catch,Wall play,1,6,42,qb:60255-60292,staged,The overhead gather recalls the receiver. A wall push launches the turn before both hands close at frame 24.,38,0,456,153
+WL08,Kick off wall into throw,Wall play,1,7,42,qb:57115-57195,staged,The quarterback steps into the throw on turf. This delivery rotates away from the board while airborne.,79,0,880,313
+WL09,Failed wall plant,Wall play,1,5,46,rb:9192-9250,staged,The cone drill has a firm plant. The raised shoe drops below the hips as the torso leans back here.,58,0,681,148
+WL10,Brace against boards,Wall play,1,5,36,qb:122362-122477,staged,The braking step leads to an extended left arm and sideways push. The stripe drill has no hand support.,115,0,1328,211
+WL11,Wall pin while upright,Wall play,2,10,44,629070:4984-5009,variation,The filmed blocker drives from behind. The authored runner braces on the board and stays pinned upright.,23,0,246,98
+WL12,Bounce into tackle,Wall play,2,10,41,629070:4984-5009,staged,A rebound brings the runner around into a facing waist wrap. The original drive follows from behind.,23,0,246,69
+WL13,Miss into wall,Wall play,2,8,38,629070:2119-2152,variation,The runner slips outside a missed attempt. The defender reaches for the wall instead of falling prone as filmed.,26,0,267,91
+WL14,Contested rebound,Wall play,2,10,47,qb:60255-60292,staged,The drill shows a single overhead catch. A second airborne reach contests the ball at frame 26.,38,0,456,153
+WL15,Defender jumps bank pass,Wall play,1,5,45,qb:60255-60292,variation,The high two-hand catch turns into a return. The defensive read and bank angle are invented.,38,0,456,141
+WL16,Wall run,Wall play,1,7,52,rb:9192-9250,staged,The runner changes from right to left support along the vertical plane. The drill gives only a ground plant.,58,0,681,143
+WL17,Reverse off boards,Wall play,1,6,53,rb:9192-9250,staged,The shoulders turn before the hips over a raised right foot. The cone drill stays on turf throughout.,58,0,681,108
+WL18,Wall-assisted lateral,Wall play,1,6,43,qb:57115-57195,staged,The arm extends sideways after a wall push. The film shows an overhand pass from a planted stance.,79,0,880,273
+ST01,Style activation,Style and power,1,5,49,629070:2212-2294,staged,The pylon runner keeps a right tuck. The opposite fist and high knee rise together at frame 24 for the added signal.,76,0,905,302
+ST02,Powered sprint,Style and power,1,5,30,629070:2212-2294,variation,Right carry and alternating drive come from the pylon run. The airborne strides are longer and higher.,76,0,905,315
+ST03,Powered cut,Style and power,1,5,40,rb:9192-9250,variation,The cone drill shows an outside plant. Frame 14 sinks deeper and the exit adds a protected ball.,58,0,681,155
+ST04,Powered truck,Style and power,2,10,43,629070:2119-2152,staged,The filmed defender falls forward on a low miss. The defender here hits upright and tumbles backward.,26,0,267,111
+ST05,Powered defensive stop,Style and power,2,10,44,629070:4984-5009,variation,The block shows a forward shoulder drive. The defender here widens the stance and reverses a facing runner.,23,0,246,42
+ST06,Power collision,Style and power,2,10,44,629070:4984-5009,staged,The film follows a block from behind. Both players here meet head-on at frame 18 and spring apart.,23,0,246,70
+ST07,Powered throw,Style and power,1,6,53,qb:57115-57195,variation,The passer sets and rotates through the throw. The deeper windup and high release at frame 30 exaggerate that motion.,79,0,880,218
+ST08,Powered catch,Style and power,1,6,50,qb:60255-60292,variation,The receiver reaches overhead and draws the ball down. The authored jump adds more height and a longer airborne tuck.,38,0,456,152
+ST09,Powered interception,Style and power,1,6,54,qb:60255-60292,variation,The airborne turn and secure carry follow the catch drill. The break across the lane and interception are added.,38,0,456,166
+ST10,Power expires,Style and power,1,4,38,629070:2212-2294,variation,The pylon runner straightens late. The shorter arm swing at frame 25 gives the power change a visible cue.,76,0,905,309
+ST11,Showboat run,Style and power,1,5,35,629070:2212-2294,staged,The raised hand stays up across successive knee lifts. The pylon footage supplies only the carry.,76,0,905,251
+ST12,Ball presentation,Style and power,1,5,48,629070:2212-2294,staged,The source keeps the ball close. Frame 22 deliberately exposes it at full arm extension.,76,0,905,289
+ST13,Trick spin,Style and power,1,5,47,rb:9192-9250,staged,The drill cuts around a cone. The authored sweep turns through a full circle with the ball tucked.,58,0,681,142
+ST14,Taunt interrupted,Style and power,2,10,47,629070:4984-5009,variation,The rear drive resembles the blocker closing in the film. The upright runner drops an invented raised-hand taunt.,23,0,246,93
+ST15,End-zone flip,Style and power,1,8,75,629070:2212-2294,staged,The runner crosses by the pylon on foot. The inverted tuck at frame 36 and crouched landing are acrobatics added here.,76,0,905,209
+GR01,Brace with hands,Ground recovery,1,7,58,629070:4788-4813,variation,A hand braces the diving defender at 4800. Two palms share the load here.,13,0,135,30
+GR02,Forward slide,Ground recovery,1,6,63,629070:4788-4813,variation,The defender skids chest down at 4800 then rolls. The slide ends prone here.,13,0,135,26
+GR03,Backward skid,Ground recovery,1,7,69,629070:3018-3069,variation,Feet swing up at 3069. A separate heel rebound and flat rest extend the fall.,22,0,228,56
+GR04,Side tumble,Ground recovery,1,8,76,629070:3018-3069,variation,The sideways drop at 3056 leads into an added roll across the back.,22,0,228,8
+GR05,Roll off opponent,Ground recovery,2,12,60,629070:3018-3069,staged,The film ends before separation. The upper player posts and kneels beside the other.,22,0,228,43
+GR06,Down with ball,Ground recovery,1,5,90,629070:3018-3069,staged,The pile conceals the ball. The curled hold and breathing cycle are invented.,22,0,228,2
+GR07,Down without ball,Ground recovery,1,6,98,629070:4788-4813,variation,The low forearm brace resembles 4800. The head lift and breathing pause replace the roll.,13,0,135,26
+GR08,Face-down get-up,Ground recovery,1,8,88,629070:4788-4813,staged,The defender rolls at 4807. The push from both hands through kneeling to standing is added.,13,0,135,27
+GR09,Face-up get-up,Ground recovery,1,7,92,629070:3018-3069,staged,The filmed fall ends before the elbow prop and turn onto one knee.,22,0,228,30
+GR10,Side get-up,Ground recovery,1,7,74,629070:4788-4813,variation,The side landing follows 4807. The pivot to face play during the rise is inferred.,13,0,135,11
+GR11,Rise while carrying,Ground recovery,1,8,96,629070:3018-3069,staged,The one-handed rise and continued ball tuck extend beyond the visible tackle.,22,0,228,6
+GR12,Rapid ground recovery,Ground recovery,1,8,66,629070:2119-2159,staged,The prone defender at 2149 turns on the ground. The rapid return to sprint is invented.,26,0,267,62
+GR13,Slow exhausted rise,Ground recovery,1,9,159,629070:3018-3069,staged,The long pause over a bent knee and tired rise occur beyond the filmed pile.,22,0,228,54
+GR14,Teammate help-up,Ground recovery,2,16,92,629070:3018-3069,staged,"The seated reach, joined hands and release near standing are staged after the tackle.",22,0,228,56
+GR15,Trip over grounded player,Ground recovery,2,14,57,629070:2119-2159,variation,The runner clears a prone defender at 2149. The trailing foot catches here.,26,0,267,79
+GR16,Roll to avoid pile,Ground recovery,2,18,99,629070:3018-3069,staged,The pile motivates the tucked roll. The player clears the fall and rises outside it.,22,0,228,18
+WH01,Ease out of sprint,After the whistle,1,5,68,qb:122362-122477,variation,The stride lengthens before braking as in the stripe drill. The curved walk replaces the filmed acceleration.,115,0,1328,211
+WH02,Stand over spot,After the whistle,1,4,59,qb:122362-122477,staged,"The stripe drill supplies a forward bend. The stationary ball, downward pause and backward step are added.",115,0,1328,194
+WH03,Return football,After the whistle,1,5,59,629070:2212-2294,staged,The right carry opens into an underhand toss at frame 26. The film ends with possession.,76,0,905,257
+WH04,First-down signal,After the whistle,1,5,69,qb:122362-122477,staged,The extended right arm holds through a head turn. The sideline drill has no first-down signal.,115,0,1328,197
+WH05,Short of marker,After the whistle,1,4,50,qb:122362-122477,staged,The head turns and shoulders sink at frame 27. The drill shows an athletic cut without this reaction.,115,0,1328,252
+WH06,Turnover on downs,After the whistle,3,12,54,629070:4984-5009,staged,Two players point as the third turns away. The cited play shows contact during pursuit.,23,0,246,80
+WH07,Incomplete reaction,After the whistle,1,4,51,rb:47317-47440,variation,The opening reach echoes the missed pass. The receiver stops to check the hands instead of running through.,123,0,1434,441
+WH08,Defender signals no catch,After the whistle,1,5,46,rb:47317-47440,staged,The filmed reach goes forward. The two broad sideways sweeps signal an incomplete pass here.,123,0,1434,451
+WH09,Sack celebration,After the whistle,1,5,60,629070:2119-2152,staged,The missed tackler ends prone in the source. This player rises from one knee and flexes both elbows.,26,0,267,110
+WH10,Teammate congratulations,After the whistle,2,10,50,629070:4984-5009,staged,The facing players meet palms at frame 23 and separate. The original contact is a rear block.,23,0,246,83
+WH11,Touchdown reaction,After the whistle,1,5,59,629070:2212-2294,variation,The right tuck and slowing stride follow the pylon run. The high ball salute is added.,76,0,905,225
+WH12,Ball spike,After the whistle,1,5,58,qb:57115-57195,staged,The spike reverses the direction of the pass. The ball follows the glove through frame 28 and bounces six frames later.,79,0,880,274
+WH13,Group celebration,After the whistle,3,12,60,629070:2212-2294,staged,The pylon runner inspires the arrival. Two teammates close from the sides as the scorer raises the ball.,76,0,905,236
+WH14,Conceded touchdown,After the whistle,1,4,54,629070:2212-2294,staged,The defender settles into a helmet dip and bent elbows. The cited run focuses on the scorer.,76,0,905,310
+WH15,Out of bounds run-off,After the whistle,1,5,60,qb:122362-122477,variation,The runner brakes near the boundary as in the drill. A slow turn back replaces the sharp return.,115,0,1328,159
+WH16,Match victory,After the whistle,3,15,68,629070:2212-2294,staged,The carrier stops between two arriving players. The held victory pose extends beyond the pylon footage.,76,0,905,213
+WH17,Match defeat,After the whistle,1,5,82,qb:122362-122477,staged,The bowed walk sustains a low head position through several steps. The stripe runner stays active.,115,0,1328,210
+WH18,Crowd gesture,After the whistle,1,6,75,qb:60255-60292,staged,The catch supplies the upward reach. A second arm lift and glance to the stands turn it into a gesture.,38,0,456,154
+FT01,Challenge after whistle,Post-play scuffle,2,10,60,rb:9192-9250,staged,"Closing step and turn end face to face, unlike the solo cone drill.",58,0,681,209
+FT02,Shove and recoil,Post-play scuffle,2,12,62,629070:4984-5023,variation,Rear pad drive becomes a frontal shove with a backward slide.,25,0,266,109
+FT03,Grapple at shoulders,Post-play scuffle,2,12,69,629070:4984-5023,variation,"Two extended arms borrow the pad reach, adding an opposing low grip.",25,0,266,110
+FT04,Short strike and flinch,Post-play scuffle,2,10,48,629070:4984-5023,staged,Right crosses the guard and draws a flinch. Film shows a two-arm drive.,25,0,266,97
+FT05,Miss and recover,Post-play scuffle,2,10,59,rb:9192-9250,staged,Defender slips sideways under a swing. Cone cut supplies only the lean.,58,0,681,189
+FT06,Guard or counter,Post-play scuffle,2,12,62,629070:4984-5023,staged,Forearm intercept and return shove replace the running tackle.,25,0,266,107
+FT07,Helmet removal,Post-play scuffle,2,10,60,629070:4984-5023,staged,Hands lift above the shell. Detachment requires a separate prop.,25,0,266,111
+FT08,Helmet swing,Post-play scuffle,2,10,54,629070:4984-5023,staged,Raised arm sweeps past a ducking target with no helmet prop visible.,25,0,266,74
+FT09,Tackle to kneeling setup,Post-play scuffle,2,10,65,629070:3018-3069,variation,Starts after the film wrap. One rises while the other posts both hands.,22,0,228,60
+FT10,Prompt struggle,Post-play scuffle,2,10,62,629070:2212-2294,variation,Low brace resembles the beaten defender. Repeated rocking is added.,76,0,905,326
+FT11,Prompt fails,Post-play scuffle,2,10,68,629070:2212-2294,variation,Defender gets to a knee as in the background. Partner turns away on cue.,76,0,905,250
+FT12,Punt kick windup,Post-play scuffle,2,8,39,rb:9192-9250,staged,Bent trailing leg winds up above the plant instead of driving off.,58,0,681,214
+FT13,Kick contact pose,Post-play scuffle,2,8,34,rb:9192-9250,staged,Extended cleat reaches the helmet and holds for the cutaway.,58,0,681,142
+FT14,Return from cutaway,Post-play scuffle,2,8,29,629070:3018-3069,staged,Opens on the previous contact pose before the kneeling player tips.,22,0,228,62
+FT15,Kick recovery,Post-play scuffle,2,8,48,rb:9192-9250,staged,High leg lowers to a replant while the second player rolls away.,58,0,681,191
+FT16,Downed response,Post-play scuffle,2,10,71,629070:2384-2434,variation,Side settle borrows the downed player's roll. Initial recoil is invented.,8,0,79,19
+FT17,Teammates intervene,Post-play scuffle,3,15,64,629070:4984-5023,staged,"Third player spreads both arms to separate the pair, absent from the chase.",25,0,266,107
+IN01,Reduced stamina,Injury and boost,1,5,89,rb:9192-9250,staged,Arm drop and slumping replace the drill acceleration.,58,0,681,197
+IN02,Winded stance,Injury and boost,1,5,84,rb:9192-9250,staged,"Repeated shallow bows simulate breathing, absent from the plant.",58,0,681,223
+IN03,Knocked breathless,Injury and boost,1,5,83,629070:3018-3069,staged,Backward jolt gives way to a deep fold without a tackler.,22,0,228,66
+IN04,Dazed sit-up,Injury and boost,1,5,89,629070:2384-2434,variation,Starts grounded like the player in white but pushes up to sitting.,8,0,79,19
+IN05,Protect shoulder,Injury and boost,1,5,63,629070:4984-5023,staged,Left arm tucks across chest after recoil instead of driving forward.,25,0,266,97
+IN06,Protect hand,Injury and boost,1,5,62,629070:4984-5023,staged,Right wrist stays clear as the head dips to inspect it.,25,0,266,91
+IN07,Favor ribs,Injury and boost,1,5,60,629070:3018-3069,staged,Protective arm stays across ribs during the turn. Film shows a wrap.,22,0,228,98
+IN08,Favor knee,Injury and boost,1,5,65,rb:9192-9250,variation,"Outside leg takes a brief load, shortened to suggest a limp.",58,0,681,185
+IN09,Favor ankle,Injury and boost,1,5,56,rb:9192-9250,variation,Plant becomes a tentative toe touch with little push-off.,58,0,681,205
+IN10,Failed return to feet,Injury and boost,1,5,76,629070:2212-2294,variation,Starts at the defender's kneel and adds a failed stand and hand post.,76,0,905,219
+IN11,Unable to continue,Injury and boost,1,5,111,629070:2384-2434,variation,Holds the side position from the pile with breathing added.,8,0,79,1
+IN12,Assisted walk-off,Injury and boost,2,10,62,rb:9192-9250,staged,Limping player drapes an arm behind a helper's shoulders.,58,0,681,170
+IN13,Carry off,Injury and boost,3,15,62,rb:9192-9250,staged,Two walkers flank a bent-knee player. No carry in the drill.,58,0,681,157
+IN14,Substitution,Injury and boost,2,10,69,rb:9192-9250,staged,Two players cross in opposite directions to suggest substitution.,58,0,681,213
+IN15,Sideline boost prompt,Injury and boost,1,5,75,rb:9192-9250,staged,Hunched stance rises into a held prompt pose.,58,0,681,229
+IN16,Boost success,Injury and boost,1,5,62,rb:9192-9250,staged,Torso snaps upright before an exaggerated knee test.,58,0,681,204
+IN17,Boost mistimed,Injury and boost,1,5,63,rb:9192-9250,staged,Abrupt recoil and protective fold signal a failed boost.,58,0,681,207
+IN18,Boost wears off,Injury and boost,1,5,87,rb:9192-9250,variation,Alternating steps slow to a slouch while the drill runner accelerates.,58,0,681,207
+IN19,Ruled out,Injury and boost,2,10,84,629070:2384-2434,staged,Seated player turns to follow a passing reserve. Film shows a pile.,8,0,79,18
+XR01,Match to impact,Impact inserts,1,6,68,629070:3018-3069,variation,Tackle descent becomes an isolated backward recoil with a held insert.,22,0,228,69
+XR02,Skull impact,Impact inserts,1,6,68,629070:3018-3069,staged,Head tips back and holds. The wrap obscures individual head motion.,22,0,228,65
+XR03,Shoulder impact,Impact inserts,1,6,68,629070:4984-5023,staged,Left arm lifts then folds protectively as the drive breaks off.,25,0,266,94
+XR04,Upper arm impact,Impact inserts,1,6,68,629070:2384-2434,variation,Rolls onto the right side. Upper arm impact is obscured in film.,8,0,79,20
+XR05,Elbow impact,Impact inserts,1,6,68,629070:2384-2434,variation,Lateral drop adds an elbow brace to the grounded player's roll.,8,0,79,19
+XR06,Hand or wrist impact,Impact inserts,1,6,68,629070:2212-2294,variation,Both hands meet turf before a kneeling recovery like the background defender.,76,0,905,274
+XR07,Rib impact,Impact inserts,1,6,68,629070:3018-3069,staged,Chest twists and folds around guarded ribs without the filmed tackler.,22,0,228,65
+XR08,Back impact,Impact inserts,1,6,87,629070:3018-3069,variation,"Back landing echoes the wrap finish, adding a pause and small curl.",22,0,228,44
+XR09,Hip impact,Impact inserts,1,6,87,629070:2384-2434,variation,Lateral seated landing leads into a side roll. Hip contact is obscured.,8,0,79,38
+XR10,Knee impact,Impact inserts,1,6,68,rb:9192-9250,variation,Left shoe stays planted through the hold before an invented collapse.,58,0,681,197
+XR11,Lower leg impact,Impact inserts,1,6,68,629070:3018-3069,variation,Kneeling descent borrows the low wrap but omits the opposing player.,22,0,228,70
+XR12,Ankle impact,Impact inserts,1,6,68,rb:9192-9250,variation,Toe stays down during the pause before an exaggerated knee lift.,58,0,681,225
+XR13,Exit from impact,Impact inserts,1,5,56,629070:3018-3069,variation,Resumes the backward recoil from XR01 and completes a solo fall.,22,0,228,76
+ID01,Speed player gait,Player identity,1,9,24,dash:540-556,variation,High heel recovery follows the dash at a faster cadence.,17,0,204,95
+ID02,Power player gait,Player identity,1,9,32,dash:540-556,variation,The profile sprint gains a wider stance and a longer loaded phase.,17,0,204,99
+ID03,Lineman gait,Player identity,1,9,33,629070:4984-5020,variation,"The pursuer’s forward drive becomes short, repeated blocking steps.",23,0,246,82
+ID04,Left-handed grip,Player identity,1,4,49,629070:3942-3958,variation,Two hands meet at the chest. The left-only carry and stationary shift are added.,17,0,201,72
+ID05,Helmet tracking,Player identity,1,5,56,629070:2215-2263,staged,The pylon sequence gives no clear stationary helmet scan.,44,0,523,176
+ID06,Ball grip,Player identity,1,4,39,629070:3942-3958,variation,The two-hand cradle is visible. Finger closure and release are inferred.,17,0,201,78
+ID07,Free hand brace,Player identity,2,9,47,629070:4984-5020,variation,The reaching pursuer inspires a stationary single-hand brace from the front.,23,0,246,89
+ID08,Equipment reaction,Player identity,1,6,46,629070:4984-5020,staged,Shoulder recoil suggests a pad shift. No independent equipment motion is visible.,23,0,246,55
+ID09,Loose helmet,Player identity,1,6,70,629070:4984-5020,staged,Head recoil and hand lift are staged. The helmet remains attached.,23,0,246,95
+ID10,Team selection pose,Player identity,1,5,129,rb:9214-9234,staged,An upright weight shift replaces the cone approach for team selection.,20,0,230,62
+ID11,Selection reaction,Player identity,1,6,61,dash:505-529,staged,The selection step and stop have no counterpart in the moving dash.,25,0,296,94
+ID12,Team entrance,Player identity,3,36,77,dash:540-556,staged,The solo profile becomes three runners spreading and braking together.,17,0,204,69
+ID13,Bench reaction,Player identity,1,6,87,629070:2215-2263,staged,Spectators appear behind the pylon. The full-body cheer is invented.,44,0,523,151
+ID14,Sideline avoidance,Player identity,2,11,59,629070:2215-2263,staged,The pylon run motivates a staged sideline retreat as the runner passes.,44,0,523,133

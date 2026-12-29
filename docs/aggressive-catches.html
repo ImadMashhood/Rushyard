@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aggressive catches · Rushyard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#08101b;color:#f3f7ff;font:16px system-ui;max-width:1024px}
+header,main{padding:14px clamp(12px,3vw,25px)}
+header{background:#08101b;position:sticky;top:0;z-index:2;border-bottom:1px solid #263749}
+h1{margin:0 0 12px;font-size:clamp(16px,3vw,26px);letter-spacing:-.03em}
+span{color:#ffd140}
+video{display:block;background:black;width:100%;max-height:50vh;aspect-ratio:16/9}
+nav{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+button{cursor:pointer;color:inherit;background:#192939;font:600 14px system-ui;border:1px solid transparent;border-radius:5px;padding:9px 11px}
+button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#ffd140;color:#ffd140}
+section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,47%),1fr));gap:12px}
+section button{padding:0;text-align:left;overflow:hidden}
+b{display:block;padding:8px;font-size:clamp(12px,2vw,14px)}
+i{display:block;aspect-ratio:16/9;background-image:url(screenshots/Pro/Catches/Aggressive30.jpg);background-size:300% 1000%}
+h2{font-size:14px;letter-spacing:.12em;color:#a1b9cb}
+@media(max-height:490px){header{position:static}video{max-height:68vh}}
+</style>
+<header>
+<h1><span>RUSHYARD</span> &nbsp; Aggressive catches</h1>
+<video controls playsinline preload="metadata" src="screenshots/Pro/Catches/Aggressive30.mp4"></video>
+<nav>
+<button id="all">Play all</button>
+<button id="loop" aria-pressed="false">Loop catch</button>
+<button id="contact">Glove contact</button>
+<button id="speed">Speed 0.5×</button>
+</nav>
+</header>
+<main></main>
+<script src="screenshots/Pro/Catches/grabs.js"></script>
+<script>
+const video=document.querySelector("video"), grid=document.querySelector('main');
+const btn=id=>document.getElementById(id);
+let selected=0, repeat=false, section;
+const cards=[];
+function select(i) {
+  cards[selected].setAttribute('aria-pressed',false);
+  selected=i;
+  cards[i].setAttribute('aria-pressed',true);
+}
+function loop(on) {
+  repeat=on;
+  btn('loop').setAttribute('aria-pressed',String(on));
+}
+function watch(i,on) {
+  select(i);
+  loop(on);
+  video.currentTime=grabs[i].frame/30;
+  video.play();
+  if(innerHeight<491) window.scrollTo(0,0);
+}
+grabs.forEach((clip,i)=>{
+  if(i%10===0) {
+    const heading=document.createElement('h2');
+    heading.textContent=clip.path+'   /   '+String(i+1).padStart(2,'0')+' – '+(i+10);
+    section=document.createElement('section');
+    grid.append(heading,section);
+  }
+  const card=document.createElement('button');
+  const image=document.createElement('i'), label=document.createElement('b');
+  image.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100/9+'%';
+  label.textContent=String(i+1).padStart(2,'0')+'   '+clip.name;
+  card.title=clip.path+' · '+clip.route;
+  card.append(image,label);
+  card.onclick=()=>watch(i,true);
+  cards.push(card);
+  section.append(card);
+});
+select(0);
+btn('all').onclick=()=>watch(0,false);
+btn('loop').onclick=()=>loop(!repeat);
+btn('contact').onclick=()=>{video.pause(); video.currentTime=(grabs[selected].touch+.25)/30};
+btn('speed').onclick=()=>{
+  video.playbackRate = video.playbackRate === 1 ? 2 : video.playbackRate === 2 ? 0.5 : 1;
+  btn('speed').textContent='Speed '+video.playbackRate/2+'×';
+};
+function track(){
+  if(!video.paused&&!video.seeking){
+    const frame=video.currentTime*30;
+    if(repeat && (frame>=grabs[selected].end-.2||frame<grabs[selected].frame-.5))
+      video.currentTime=grabs[selected].frame/30;
+    else if(!repeat){
+      const current=grabs.findIndex(c=>c.end>frame);
+      if(current>=0&&current!==selected)select(current);
+    }
+  }
+  requestAnimationFrame(track);
+}
+video.onended=()=>{if(repeat)watch(selected,true)};
+track();
+</script>
+</html>

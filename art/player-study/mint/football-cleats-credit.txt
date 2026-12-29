@@ -1,0 +1,4 @@
+Source: Mint, https://mint.gg/free-3d-models/football-cleats
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+GLB: https://cdn.mint.gg/owned-artifacts/5d8e32749f98fc7ee3ef619b0cf59ec8741dae6411f2a063e5c654252bdc2e7a
+SHA-256: d27bbd6898a3607a5b6718206802d7e9974af776a9fec8ff963dee22bccd91d1

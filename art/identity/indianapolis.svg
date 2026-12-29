@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-9 -3 629 496" width="620" height="490">
+<title>Indianapolis — Racing cell</title>
+<!-- palette 3430ae b4d7ff 121942 f3f6ff -->
+<defs>
+ <path id="frame" d="M58 149 L239 99 C319 42 456 -7 544 41 Q638 97 572 242 Q480 420 290 462 Q154 488 114 387 L29 387 L126 316 L12 317 L177 205 L70 214 L156 164Z"/>
+</defs>
+<use xlink:href="#frame" fill="#121942" stroke="#121942" stroke-width="18" stroke-linejoin="round"/>
+<use xlink:href="#frame" fill="#121942" stroke="#b4d7ff" stroke-width="8" stroke-linejoin="round"/>
+<!-- racing wake -->
+<path fill="#f3f6ff" d="M107 143 L270 104 L216 132Z M106 199 L204 141 L271 145 L202 187Z M46 305 L146 238 L234 235 L143 302Z M63 375 L146 322 L159 370Z"/>
+<path fill="#3430ae" d="M118 304 L177 257 L204 254 L161 303Z M93 372 L139 352 L150 371Z"/>
+<!-- bevel on the oval and disc -->
+<path fill="#3430ae" d="M165 419 C107 375 138 242 266 143 Q464 -14 554 75 Q634 181 455 346 Q267 491 165 419"/>
+<path fill="#6668e4" d="M164 392 Q124 229 375 94 Q533 15 562 105 Q521 66 442 102 Q196 191 164 392"/>
+<path fill="#b4d7ff" d="M160 372 Q156 247 342 124 Q248 195 202 285 L230 269 Q179 322 160 372 M388 103 Q493 33 549 91 Q491 61 388 103"/>
+<path fill="#121942" d="M185 401 Q287 418 448 286 Q540 201 548 131 Q567 231 447 332 Q276 475 185 401"/>
+<path fill="#b4d7ff" d="M218 408 Q368 385 440 297 L444 315 Q505 260 543 170 Q526 257 445 329 L457 307 Q374 405 218 408"/>
+<!-- biconcave center -->
+<path fill="#121942" d="M212 339 C187 235 407 78 493 115 C557 189 281 409 212 339"/>
+<path fill="#a42c54" d="M223 311 C200 245 426 80 491 126 C533 170 345 328 223 311"/>
+<path fill="#dd3651" d="M226 296 Q246 225 407 144 L387 158 Q363 160 226 296"/>
+<path fill="#621953" d="M242 326 Q329 224 493 153 Q423 263 242 326"/>
+<!-- slanted speed I -->
+<path d="M330 148 H491 L462 194 H417 L348 304 H390 L361 349 H200 L229 304 H274 L343 194 H301Z" fill="#f3f6ff" stroke="#121942" stroke-width="18" stroke-linejoin="round"/>
+<path fill="#b4d7ff" d="M313 187 L427 177 L471 158 L461 187 H412 L334 311 H378 L354 342 H214 L236 329 H320 L400 187Z"/>
+<path fill="#3430ae" d="M329 162 H362 L352 177 H319Z"/>
+</svg>

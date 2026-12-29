@@ -1,0 +1,164 @@
+[
+  {
+    "gen": 6,
+    "name": "Cut",
+    "clips": "16_52",
+    "desc": "Running turn \u00b7 90\u00b0 left",
+    "focus": "lower",
+    "first": 1,
+    "count": 44
+  },
+  {
+    "gen": 6,
+    "name": "Juke",
+    "clips": "78_20",
+    "desc": "Feint left and drive right",
+    "focus": "lower",
+    "first": 1,
+    "count": 58
+  },
+  {
+    "gen": 6,
+    "name": "Shuffle",
+    "clips": "78_29",
+    "desc": "Defensive side steps",
+    "focus": "lower",
+    "first": 1,
+    "count": 43
+  },
+  {
+    "gen": 6,
+    "name": "Backpedal",
+    "clips": "111_01",
+    "desc": "Backward walking \u00b7 foot sequence only",
+    "focus": "lower",
+    "first": 261,
+    "count": 90
+  },
+  {
+    "gen": 6,
+    "name": "Pivot",
+    "clips": "78_31",
+    "desc": "Pivot and reset",
+    "focus": "lower",
+    "first": 186,
+    "count": 74
+  },
+  {
+    "gen": 6,
+    "name": "Spin",
+    "clips": "102_11",
+    "desc": "Offensive spin left",
+    "focus": "lower",
+    "first": 1,
+    "count": 44
+  },
+  {
+    "gen": 7,
+    "name": "Carry",
+    "clips": "143_22",
+    "desc": "Football catch and tuck \u00b7 arm position",
+    "focus": "arms",
+    "first": 106,
+    "count": 29
+  },
+  {
+    "gen": 7,
+    "name": "Protect",
+    "clips": "33_01",
+    "desc": "Football reception \u00b7 gather toward chest",
+    "focus": "arms",
+    "first": 683,
+    "count": 33
+  },
+  {
+    "gen": 7,
+    "name": "Switch hands",
+    "clips": "79_91",
+    "desc": "Football handling \u00b7 two-hand transition proxy",
+    "focus": "arms",
+    "first": 47,
+    "count": 40
+  },
+  {
+    "gen": 7,
+    "name": "Handoff",
+    "clips": "34_01",
+    "desc": "Football reception \u00b7 hand alignment proxy",
+    "focus": "arms",
+    "first": 526,
+    "count": 35
+  },
+  {
+    "gen": 8,
+    "name": "Absorb",
+    "clips": "19_03+18_03",
+    "desc": "Resisting a pull \u00b7 balance under load",
+    "focus": "balance",
+    "first": 66,
+    "count": 67
+  },
+  {
+    "gen": 8,
+    "name": "Push",
+    "clips": "81_05",
+    "desc": "Pushing a weighted object \u00b7 stance proxy",
+    "focus": "brace",
+    "first": 322,
+    "count": 88
+  },
+  {
+    "gen": 8,
+    "name": "Resist",
+    "clips": "19_05+18_05",
+    "desc": "Resisting an elbow pull",
+    "focus": "balance",
+    "first": 51,
+    "count": 72
+  },
+  {
+    "gen": 8,
+    "name": "Grip",
+    "clips": "18_05+19_05",
+    "desc": "Contact at the elbow \u00b7 arm reach",
+    "focus": "brace",
+    "first": 1,
+    "count": 46
+  },
+  {
+    "gen": 8,
+    "name": "Pull",
+    "clips": "18_03+19_03",
+    "desc": "Pull against a resisting partner",
+    "focus": "brace",
+    "first": 75,
+    "count": 67
+  },
+  {
+    "gen": 8,
+    "name": "Escape",
+    "clips": "19_05+18_05",
+    "desc": "Moving against a hold \u00b7 recovery proxy",
+    "focus": "balance",
+    "first": 176,
+    "count": 64
+  },
+  {
+    "gen": 8,
+    "name": "Run through contact",
+    "clips": "127_13",
+    "desc": "Running side step \u00b7 leg recovery only",
+    "focus": "lower",
+    "first": 1,
+    "count": 47
+  },
+  {
+    "gen": 8,
+    "name": "Contest",
+    "clips": "19_03+18_03",
+    "desc": "Paired resistance \u00b7 contest for leverage",
+    "focus": "balance",
+    "first": 156,
+    "count": 87
+  }
+]

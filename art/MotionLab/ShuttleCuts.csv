@@ -1,0 +1,8 @@
+window,last_usable,plant_frame,release_frame,seconds,sign,approach_height,plant_height,exit_height,approach_deg,plant_deg,exit_deg,note
+rb-032830,32950,32862,32866,0.13347,-1,1.36507,1.09101,1.12146,-8.16599,3.92918,23.44287,"Front view, cross-step out of the plant"
+rb-033064,33150,33094,33101,0.23357,1,1.3761,1.03482,1.28946,-23.12911,10.04926,43.96467,"Rear view, low reach near the cone"
+rb-033318,33440,33330,33334,0.13347,1,1.53323,1.34926,1.29055,-12.17596,-9.07361,32.17128,Short first outside plant before a second push
+rb-033550,33657,33559,33566,0.23357,1,1.4323,1.04412,1.47304,-12.88198,-2.07839,34.31859,"Rear view, red shoes, visible push-off"
+rb-033810,33929,33847,33850,0.1001,-1,1.50991,1.52058,1.63341,-38.81565,-19.8608,0.87684,Oblique turn upfield. Track switches at frame 33930
+rb-034009,34127,34048,34056,0.26693,-1,1.41995,1.05602,1.46458,-9.22395,-0.80033,31.00524,"Front view, deep plant and crossover"
+rb-034254,34364,34270,34277,0.23357,1,1.33155,1.42093,1.62285,-34.70705,-7.76495,29.26776,"Rear view, shoes overlap approaching the plant"
