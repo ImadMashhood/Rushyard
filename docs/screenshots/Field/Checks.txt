@@ -1,0 +1,29 @@
+Breakaway | Unreal Engine 5.9 | 7 vs 7
+Simulation export
+INFO    OK  joint_pos_targets: max_diff = 1.07e-06
+Physics tests | +1 right, -1 left | 480 Hz
+Player indices 0 QB, 1/2 WR, 3 RB, 4/5/6 LG/C/RG, 7/8 CB, 9 S, 10 LB, 11/12/13 DL
+ACTOR CUDAExecutionProvider
+LANE 1 147 ms/decision 18.49 contacts {(5, 12): 20, (4, 11): 43, (6, 13): 50, (8, 13): 80, (3, 10): 104, (3, 9): 113, (9, 10): 116} end [ 3.77 -5.04  0.08]
+Nearest corner distances (m) [1.23 1.58]
+LANE -1 183 ms/decision 18.35 contacts {(5, 12): 20, (4, 11): 43, (6, 13): 50, (7, 10): 75, (10, 11): 76, (7, 11): 81, (4, 10): 86, (4, 7): 86, (3, 9): 119, (3, 8): 133, (8, 9): 145, (7, 9): 179} end [8.82 3.85 0.94]
+Nearest corner distances (m) [1.47 0.36]
+LANE 1 147 ms/decision 17.8 contacts {(5, 12): 20, (4, 11): 43, (6, 13): 50, (8, 13): 80, (3, 10): 104, (3, 9): 113, (9, 10): 116} end [ 3.77 -5.04  0.08]
+Nearest corner distances (m) [1.23 1.58]
+Repeat max absolute delta 0.0
+Unpowered pelvis heights [0.13 0.18 0.26 0.18 0.26 0.21 0.25 0.07 0.08 0.09 0.17 0.27 0.25 0.22]
+Development build and Unreal input test | 1600 x 900 offscreen | left sweep with D held from step 39 to 72
+Result: Succeeded
+[2026.12.26-21.14.30:576][  1]LogTemp: Display: Breakaway LIVE step 0 phase 0 speed 0.13 hits 0 defender -1
+[2026.12.26-21.14.31:268][ 45]LogTemp: Display: Breakaway LIVE step 0 phase 0 speed 0.13 hits 0 defender -1
+[2026.12.26-21.14.32:381][216]LogTemp: Display: Breakaway LIVE step 30 phase 3 speed 1.78 hits 1 defender -1
+[2026.12.26-21.14.32:616][253]LogTemp: Display: Breakaway LIVE step 37 phase 4 speed 2.05 hits 1 defender -1
+[2026.12.26-21.14.33:388][373]LogTemp: Display: Breakaway LIVE step 60 phase 4 speed 1.81 hits 3 defender -1
+[2026.12.26-21.14.33:792][438]LogTemp: Display: FieldInputs steering passed, 29.47 steps/s
+[2026.12.26-21.14.34:391][531]LogTemp: Display: Breakaway LIVE step 90 phase 5 speed 1.88 hits 9 defender 7
+[2026.12.26-21.14.35:393][680]LogTemp: Display: Breakaway LIVE step 120 phase 5 speed 1.05 hits 12 defender 7
+[2026.12.26-21.14.36:387][835]LogTemp: Display: Breakaway LIVE step 150 phase 6 speed 1.00 hits 12 defender 7
+[2026.12.26-21.14.36:822][907]LogTemp: Display: Breakaway LIVE step 163 phase 6 speed 0.21 hits 12 defender 7
+[2026.12.26-21.14.36:838][910]LogTemp: Display: Breakaway LIVE step 0 phase 0 speed 0.13 hits 0 defender -1
+[2026.12.26-21.14.37:875][ 70]LogTemp: Display: Breakaway LIVE step 30 phase 7 speed 0.09 hits 1 defender -1
+[2026.12.26-21.14.37:881][ 71]LogTemp: Display: FieldInputs PASS camera lane snap steer reset motors
