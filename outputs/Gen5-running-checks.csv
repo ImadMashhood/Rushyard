@@ -1,0 +1,385 @@
+Inference,Saved round,Grip multiplier,Target m/s,Time upright (20s max),Mean m/s after 2s,Peak lateral offset (m)
+CPU comparisons,331,1.0,4.5,20.0,4.59,
+CPU comparisons,331,1.0,5.0,20.0,4.9,
+CPU comparisons,331,1.0,5.15,20.0,4.98,
+CPU comparisons,331,1.0,5.25,20.0,5.07,
+CPU comparisons,331,1.0,5.3,20.0,5.1,
+CPU comparisons,331,1.0,5.32,20.0,5.12,
+CPU comparisons,331,1.0,5.33,20.0,5.16,
+CPU comparisons,331,1.0,5.6,4.7,5.51,
+CPU comparisons,331,0.965,4.5,20.0,4.61,
+CPU comparisons,331,0.965,5.0,20.0,4.91,
+CPU comparisons,331,0.965,5.15,20.0,4.97,
+CPU comparisons,331,0.965,5.25,20.0,5.04,
+CPU comparisons,331,0.965,5.3,20.0,5.13,
+CPU comparisons,331,0.965,5.32,20.0,5.12,
+CPU comparisons,331,0.965,5.33,20.0,5.12,
+CPU comparisons,331,0.965,5.6,5.1,5.47,
+CPU comparisons,331,1.035,4.5,20.0,4.62,
+CPU comparisons,331,1.035,5.0,20.0,4.91,
+CPU comparisons,331,1.035,5.15,20.0,4.97,
+CPU comparisons,331,1.035,5.25,20.0,5.06,
+CPU comparisons,331,1.035,5.3,20.0,5.14,
+CPU comparisons,331,1.035,5.32,20.0,5.12,
+CPU comparisons,331,1.035,5.33,20.0,5.16,
+CPU comparisons,331,1.035,5.6,3.6,5.66,
+CPU comparisons,267,1.0,4.5,20.0,4.54,
+CPU comparisons,267,1.0,5.0,20.0,4.83,
+CPU comparisons,267,1.0,5.15,20.0,4.91,
+CPU comparisons,267,1.0,5.25,20.0,4.99,
+CPU comparisons,267,1.0,5.3,20.0,5.04,
+CPU comparisons,267,1.0,5.32,20.0,5.04,
+CPU comparisons,267,1.0,5.33,20.0,5.1,
+CPU comparisons,267,1.0,5.6,2.9,5.53,
+CPU comparisons,267,0.965,4.5,20.0,4.54,
+CPU comparisons,267,0.965,5.0,20.0,4.84,
+CPU comparisons,267,0.965,5.15,20.0,4.92,
+CPU comparisons,267,0.965,5.25,20.0,5.0,
+CPU comparisons,267,0.965,5.3,20.0,5.08,
+CPU comparisons,267,0.965,5.32,20.0,5.05,
+CPU comparisons,267,0.965,5.33,20.0,5.06,
+CPU comparisons,267,0.965,5.6,3.7,5.56,
+CPU comparisons,267,1.035,4.5,20.0,4.53,
+CPU comparisons,267,1.035,5.0,20.0,4.84,
+CPU comparisons,267,1.035,5.15,20.0,4.94,
+CPU comparisons,267,1.035,5.25,20.0,5.0,
+CPU comparisons,267,1.035,5.3,20.0,5.05,
+CPU comparisons,267,1.035,5.32,7.0,5.43,
+CPU comparisons,267,1.035,5.33,6.1,5.41,
+CPU comparisons,267,1.035,5.6,3.2,5.58,
+CPU comparisons,395,1.0,4.5,20.0,4.64,
+CPU comparisons,395,1.0,5.0,20.0,4.94,
+CPU comparisons,395,1.0,5.15,20.0,5.02,
+CPU comparisons,395,1.0,5.25,20.0,5.11,
+CPU comparisons,395,1.0,5.3,20.0,5.15,
+CPU comparisons,395,1.0,5.32,20.0,5.16,
+CPU comparisons,395,1.0,5.33,20.0,5.18,
+CPU comparisons,395,1.0,5.6,5.4,5.47,
+CPU comparisons,395,0.965,4.5,20.0,4.64,
+CPU comparisons,395,0.965,5.0,20.0,4.93,
+CPU comparisons,395,0.965,5.15,20.0,5.03,
+CPU comparisons,395,0.965,5.25,20.0,5.12,
+CPU comparisons,395,0.965,5.3,20.0,5.14,
+CPU comparisons,395,0.965,5.32,20.0,5.14,
+CPU comparisons,395,0.965,5.33,20.0,5.15,
+CPU comparisons,395,0.965,5.6,4.5,5.52,
+CPU comparisons,395,1.035,4.5,20.0,4.63,
+CPU comparisons,395,1.035,5.0,20.0,4.94,
+CPU comparisons,395,1.035,5.15,20.0,5.04,
+CPU comparisons,395,1.035,5.25,20.0,5.11,
+CPU comparisons,395,1.035,5.3,20.0,5.17,
+CPU comparisons,395,1.035,5.32,20.0,5.19,
+CPU comparisons,395,1.035,5.33,20.0,5.17,
+CPU comparisons,395,1.035,5.6,5.2,5.5,
+CPU comparisons,259,1.0,4.5,20.0,4.54,
+CPU comparisons,259,1.0,5.0,20.0,4.82,
+CPU comparisons,259,1.0,5.15,20.0,4.93,
+CPU comparisons,259,1.0,5.25,20.0,4.98,
+CPU comparisons,259,1.0,5.3,20.0,5.02,
+CPU comparisons,259,1.0,5.32,7.7,5.38,
+CPU comparisons,259,1.0,5.33,20.0,5.07,
+CPU comparisons,259,1.0,5.6,3.2,5.61,
+CPU comparisons,259,0.965,4.5,20.0,4.53,
+CPU comparisons,259,0.965,5.0,20.0,4.82,
+CPU comparisons,259,0.965,5.15,20.0,4.91,
+CPU comparisons,259,0.965,5.25,20.0,4.98,
+CPU comparisons,259,0.965,5.3,20.0,5.02,
+CPU comparisons,259,0.965,5.32,20.0,5.01,
+CPU comparisons,259,0.965,5.33,6.9,5.42,
+CPU comparisons,259,0.965,5.6,3.3,5.63,
+CPU comparisons,259,1.035,4.5,20.0,4.54,
+CPU comparisons,259,1.035,5.0,20.0,4.83,
+CPU comparisons,259,1.035,5.15,20.0,4.92,
+CPU comparisons,259,1.035,5.25,20.0,4.99,
+CPU comparisons,259,1.035,5.3,20.0,5.09,
+CPU comparisons,259,1.035,5.32,20.0,5.09,
+CPU comparisons,259,1.035,5.33,20.0,5.07,
+CPU comparisons,259,1.035,5.6,3.1,5.57,
+CPU comparisons,100,1.0,4.5,20.0,4.44,
+CPU comparisons,100,1.0,5.0,20.0,4.73,
+CPU comparisons,100,1.0,5.15,20.0,4.83,
+CPU comparisons,100,1.0,5.25,20.0,4.88,
+CPU comparisons,100,1.0,5.3,20.0,4.97,
+CPU comparisons,100,1.0,5.32,20.0,4.95,
+CPU comparisons,100,1.0,5.33,20.0,4.94,
+CPU comparisons,100,1.0,5.6,3.5,5.56,
+CPU comparisons,100,0.965,4.5,20.0,4.43,
+CPU comparisons,100,0.965,5.0,20.0,4.72,
+CPU comparisons,100,0.965,5.15,20.0,4.79,
+CPU comparisons,100,0.965,5.25,20.0,4.91,
+CPU comparisons,100,0.965,5.3,20.0,4.91,
+CPU comparisons,100,0.965,5.32,20.0,4.93,
+CPU comparisons,100,0.965,5.33,7.1,5.28,
+CPU comparisons,100,0.965,5.6,4.5,5.46,
+CPU comparisons,100,1.035,4.5,20.0,4.43,
+CPU comparisons,100,1.035,5.0,20.0,4.73,
+CPU comparisons,100,1.035,5.15,20.0,4.82,
+CPU comparisons,100,1.035,5.25,20.0,4.89,
+CPU comparisons,100,1.035,5.3,20.0,4.96,
+CPU comparisons,100,1.035,5.32,8.3,5.33,
+CPU comparisons,100,1.035,5.33,7.1,5.3,
+CPU comparisons,100,1.035,5.6,3.2,5.54,
+CPU comparisons,94,1.0,4.5,20.0,4.39,
+CPU comparisons,94,1.0,5.0,20.0,4.68,
+CPU comparisons,94,1.0,5.15,20.0,4.78,
+CPU comparisons,94,1.0,5.25,20.0,4.82,
+CPU comparisons,94,1.0,5.3,20.0,4.86,
+CPU comparisons,94,1.0,5.32,20.0,4.89,
+CPU comparisons,94,1.0,5.33,7.8,5.28,
+CPU comparisons,94,1.0,5.6,4.9,5.39,
+CPU comparisons,94,0.965,4.5,20.0,4.39,
+CPU comparisons,94,0.965,5.0,20.0,4.68,
+CPU comparisons,94,0.965,5.15,20.0,4.78,
+CPU comparisons,94,0.965,5.25,20.0,4.82,
+CPU comparisons,94,0.965,5.3,20.0,4.87,
+CPU comparisons,94,0.965,5.32,20.0,4.88,
+CPU comparisons,94,0.965,5.33,20.0,4.92,
+CPU comparisons,94,0.965,5.6,4.9,5.44,
+CPU comparisons,94,1.035,4.5,20.0,4.4,
+CPU comparisons,94,1.035,5.0,20.0,4.69,
+CPU comparisons,94,1.035,5.15,20.0,4.77,
+CPU comparisons,94,1.035,5.25,20.0,4.83,
+CPU comparisons,94,1.035,5.3,20.0,4.87,
+CPU comparisons,94,1.035,5.32,20.0,4.91,
+CPU comparisons,94,1.035,5.33,20.0,4.89,
+CPU comparisons,94,1.035,5.6,4.4,5.47,
+CPU comparisons,582,1.0,4.5,20.0,4.53,
+CPU comparisons,582,1.0,5.0,20.0,4.81,
+CPU comparisons,582,1.0,5.15,20.0,4.98,
+CPU comparisons,582,1.0,5.25,6.1,5.29,
+CPU comparisons,582,1.0,5.3,5.5,5.33,
+CPU comparisons,582,1.0,5.32,5.6,5.32,
+CPU comparisons,582,1.0,5.33,5.4,5.35,
+CPU comparisons,582,1.0,5.6,2.6,5.48,
+CPU comparisons,582,0.965,4.5,20.0,4.53,
+CPU comparisons,582,0.965,5.0,20.0,4.8,
+CPU comparisons,582,0.965,5.15,20.0,4.93,
+CPU comparisons,582,0.965,5.25,5.9,5.26,
+CPU comparisons,582,0.965,5.3,5.5,5.32,
+CPU comparisons,582,0.965,5.32,5.6,5.37,
+CPU comparisons,582,0.965,5.33,4.9,5.31,
+CPU comparisons,582,0.965,5.6,2.6,5.49,
+CPU comparisons,582,1.035,4.5,20.0,4.55,
+CPU comparisons,582,1.035,5.0,20.0,4.82,
+CPU comparisons,582,1.035,5.15,20.0,4.93,
+CPU comparisons,582,1.035,5.25,6.1,5.31,
+CPU comparisons,582,1.035,5.3,5.5,5.33,
+CPU comparisons,582,1.035,5.32,5.4,5.27,
+CPU comparisons,582,1.035,5.33,5.3,5.3,
+CPU comparisons,582,1.035,5.6,2.5,5.41,
+CPU comparisons,871,1.0,4.5,20.0,4.66,
+CPU comparisons,871,1.0,5.0,20.0,5.01,
+CPU comparisons,871,1.0,5.15,5.7,5.3,
+CPU comparisons,871,1.0,5.25,5.0,5.36,
+CPU comparisons,871,1.0,5.3,5.0,5.43,
+CPU comparisons,871,1.0,5.32,4.9,5.36,
+CPU comparisons,871,1.0,5.33,4.8,5.36,
+CPU comparisons,871,1.0,5.6,2.8,5.5,
+CPU comparisons,871,0.965,4.5,20.0,4.66,
+CPU comparisons,871,0.965,5.0,20.0,5.01,
+CPU comparisons,871,0.965,5.15,5.8,5.36,
+CPU comparisons,871,0.965,5.25,5.2,5.4,
+CPU comparisons,871,0.965,5.3,4.9,5.38,
+CPU comparisons,871,0.965,5.32,4.9,5.38,
+CPU comparisons,871,0.965,5.33,4.9,5.37,
+CPU comparisons,871,0.965,5.6,2.7,5.49,
+CPU comparisons,871,1.035,4.5,20.0,4.67,
+CPU comparisons,871,1.035,5.0,6.3,5.25,
+CPU comparisons,871,1.035,5.15,6.2,5.34,
+CPU comparisons,871,1.035,5.25,5.1,5.34,
+CPU comparisons,871,1.035,5.3,4.8,5.37,
+CPU comparisons,871,1.035,5.32,4.8,5.34,
+CPU comparisons,871,1.035,5.33,4.8,5.39,
+CPU comparisons,871,1.035,5.6,2.8,5.49,
+CPU comparisons,174,1.0,4.5,20.0,3.96,
+CPU comparisons,174,1.0,5.0,20.0,4.22,
+CPU comparisons,174,1.0,5.15,20.0,4.31,
+CPU comparisons,174,1.0,5.25,20.0,4.43,
+CPU comparisons,174,1.0,5.3,3.6,5.34,
+CPU comparisons,174,1.0,5.32,2.8,5.34,
+CPU comparisons,174,1.0,5.33,3.7,5.4,
+CPU comparisons,174,1.0,5.6,2.4,5.28,
+CPU comparisons,174,0.965,4.5,20.0,3.96,
+CPU comparisons,174,0.965,5.0,20.0,4.22,
+CPU comparisons,174,0.965,5.15,4.9,5.32,
+CPU comparisons,174,0.965,5.25,3.3,5.36,
+CPU comparisons,174,0.965,5.3,3.8,5.31,
+CPU comparisons,174,0.965,5.32,2.9,5.36,
+CPU comparisons,174,0.965,5.33,2.8,5.33,
+CPU comparisons,174,0.965,5.6,2.3,5.33,
+CPU comparisons,174,1.035,4.5,20.0,3.95,
+CPU comparisons,174,1.035,5.0,20.0,4.22,
+CPU comparisons,174,1.035,5.15,20.0,4.29,
+CPU comparisons,174,1.035,5.25,3.2,5.34,
+CPU comparisons,174,1.035,5.3,3.2,5.38,
+CPU comparisons,174,1.035,5.32,4.6,5.39,
+CPU comparisons,174,1.035,5.33,3.1,5.3,
+CPU comparisons,174,1.035,5.6,2.3,5.28,
+Game CPU runtime,331,1.0,4.5,20.0,4.59,1.77
+Game CPU runtime,331,1.0,5.0,20.0,4.9,0.84
+Game CPU runtime,331,1.0,5.15,20.0,4.98,0.46
+Game CPU runtime,331,1.0,5.25,20.0,5.07,0.35
+Game CPU runtime,331,1.0,5.3,20.0,5.1,0.35
+Game CPU runtime,331,1.0,5.32,20.0,5.12,0.36
+Game CPU runtime,331,1.0,5.33,20.0,5.16,0.31
+Game CPU runtime,331,1.0,5.6,4.73,5.51,
+Game CPU runtime,331,0.965,4.5,20.0,4.61,1.53
+Game CPU runtime,331,0.965,5.0,20.0,4.91,0.65
+Game CPU runtime,331,0.965,5.15,20.0,4.97,0.6
+Game CPU runtime,331,0.965,5.25,20.0,5.04,0.4
+Game CPU runtime,331,0.965,5.3,20.0,5.13,0.33
+Game CPU runtime,331,0.965,5.32,20.0,5.12,0.35
+Game CPU runtime,331,0.965,5.33,20.0,5.12,0.36
+Game CPU runtime,331,0.965,5.6,5.1,5.47,
+Game CPU runtime,331,1.035,4.5,20.0,4.62,1.77
+Game CPU runtime,331,1.035,5.0,20.0,4.91,0.67
+Game CPU runtime,331,1.035,5.15,20.0,4.97,0.53
+Game CPU runtime,331,1.035,5.25,20.0,5.06,0.34
+Game CPU runtime,331,1.035,5.3,20.0,5.14,0.37
+Game CPU runtime,331,1.035,5.32,20.0,5.12,0.37
+Game CPU runtime,331,1.035,5.33,20.0,5.16,0.32
+Game CPU runtime,331,1.035,5.6,3.57,5.66,
+Game CPU runtime,395,1.0,4.5,20.0,4.64,1.91
+Game CPU runtime,395,1.0,5.0,20.0,4.94,0.98
+Game CPU runtime,395,1.0,5.15,20.0,5.02,0.61
+Game CPU runtime,395,1.0,5.25,20.0,5.11,0.42
+Game CPU runtime,395,1.0,5.3,20.0,5.15,0.43
+Game CPU runtime,395,1.0,5.32,20.0,5.16,0.37
+Game CPU runtime,395,1.0,5.33,20.0,5.18,0.34
+Game CPU runtime,395,1.0,5.6,5.37,5.47,
+Game CPU runtime,395,0.965,4.5,20.0,4.64,1.8
+Game CPU runtime,395,0.965,5.0,20.0,4.93,0.89
+Game CPU runtime,395,0.965,5.15,20.0,5.03,0.79
+Game CPU runtime,395,0.965,5.25,20.0,5.12,0.44
+Game CPU runtime,395,0.965,5.3,20.0,5.14,0.41
+Game CPU runtime,395,0.965,5.32,20.0,5.14,0.36
+Game CPU runtime,395,0.965,5.33,20.0,5.15,0.36
+Game CPU runtime,395,0.965,5.6,4.53,5.52,
+Game CPU runtime,395,1.035,4.5,20.0,4.63,1.83
+Game CPU runtime,395,1.035,5.0,20.0,4.94,1.0
+Game CPU runtime,395,1.035,5.15,20.0,5.04,0.81
+Game CPU runtime,395,1.035,5.25,20.0,5.11,0.33
+Game CPU runtime,395,1.035,5.3,20.0,5.17,0.42
+Game CPU runtime,395,1.035,5.32,20.0,5.19,0.37
+Game CPU runtime,395,1.035,5.33,20.0,5.17,0.42
+Game CPU runtime,395,1.035,5.6,5.23,5.5,
+Game CPU runtime,100,1.0,4.5,20.0,4.44,0.4
+Game CPU runtime,100,1.0,5.0,20.0,4.73,1.25
+Game CPU runtime,100,1.0,5.15,20.0,4.83,1.47
+Game CPU runtime,100,1.0,5.25,20.0,4.88,1.97
+Game CPU runtime,100,1.0,5.3,20.0,4.97,1.88
+Game CPU runtime,100,1.0,5.32,20.0,4.95,1.98
+Game CPU runtime,100,1.0,5.33,20.0,4.94,2.1
+Game CPU runtime,100,1.0,5.6,3.53,5.56,
+Game CPU runtime,100,0.965,4.5,20.0,4.43,0.43
+Game CPU runtime,100,0.965,5.0,20.0,4.72,1.38
+Game CPU runtime,100,0.965,5.15,20.0,4.79,1.72
+Game CPU runtime,100,0.965,5.25,20.0,4.91,1.97
+Game CPU runtime,100,0.965,5.3,20.0,4.91,2.13
+Game CPU runtime,100,0.965,5.32,20.0,4.93,2.31
+Game CPU runtime,100,0.965,5.33,7.1,5.28,
+Game CPU runtime,100,0.965,5.6,4.47,5.46,
+Game CPU runtime,100,1.035,4.5,20.0,4.43,0.39
+Game CPU runtime,100,1.035,5.0,20.0,4.73,1.15
+Game CPU runtime,100,1.035,5.15,20.0,4.82,1.61
+Game CPU runtime,100,1.035,5.25,20.0,4.89,1.99
+Game CPU runtime,100,1.035,5.3,20.0,4.96,1.91
+Game CPU runtime,100,1.035,5.32,8.27,5.33,
+Game CPU runtime,100,1.035,5.33,7.07,5.3,
+Game CPU runtime,100,1.035,5.6,3.2,5.54,
+Game CPU runtime,267,1.0,4.5,20.0,4.54,0.83
+Game CPU runtime,267,1.0,5.0,20.0,4.83,0.42
+Game CPU runtime,267,1.0,5.15,20.0,4.91,0.51
+Game CPU runtime,267,1.0,5.25,20.0,4.99,0.52
+Game CPU runtime,267,1.0,5.3,20.0,5.04,0.55
+Game CPU runtime,267,1.0,5.32,20.0,5.04,0.72
+Game CPU runtime,267,1.0,5.33,20.0,5.1,0.58
+Game CPU runtime,267,1.0,5.6,2.93,5.53,
+Game CPU runtime,267,0.965,4.5,20.0,4.54,0.88
+Game CPU runtime,267,0.965,5.0,20.0,4.84,0.45
+Game CPU runtime,267,0.965,5.15,20.0,4.92,0.54
+Game CPU runtime,267,0.965,5.25,20.0,5.0,0.47
+Game CPU runtime,267,0.965,5.3,20.0,5.08,0.43
+Game CPU runtime,267,0.965,5.32,20.0,5.05,0.53
+Game CPU runtime,267,0.965,5.33,20.0,5.06,0.48
+Game CPU runtime,267,0.965,5.6,3.73,5.56,
+Game CPU runtime,267,1.035,4.5,20.0,4.53,0.82
+Game CPU runtime,267,1.035,5.0,20.0,4.84,0.4
+Game CPU runtime,267,1.035,5.15,20.0,4.94,0.38
+Game CPU runtime,267,1.035,5.25,20.0,5.0,0.39
+Game CPU runtime,267,1.035,5.3,20.0,5.05,0.5
+Game CPU runtime,267,1.035,5.32,6.97,5.43,
+Game CPU runtime,267,1.035,5.33,6.13,5.41,
+Game CPU runtime,267,1.035,5.6,3.2,5.58,
+Training GPU,331,1,4.50,20.00,4.60,1.69
+Training GPU,331,1,5.00,20.00,4.90,1.01
+Training GPU,331,1,5.15,20.00,4.99,0.38
+Training GPU,331,1,5.25,20.00,5.07,0.37
+Training GPU,331,1,5.30,5.57,5.36,0.32
+Training GPU,331,1,5.32,20.00,5.13,0.36
+Training GPU,331,1,5.33,20.00,5.13,0.34
+Training GPU,331,1,5.60,5.37,5.50,0.53
+Training GPU,267,1,4.50,20.00,4.53,0.72
+Training GPU,267,1,5.00,20.00,4.82,0.44
+Training GPU,267,1,5.15,20.00,4.92,0.44
+Training GPU,267,1,5.25,20.00,4.99,0.51
+Training GPU,267,1,5.30,20.00,5.01,0.60
+Training GPU,267,1,5.32,20.00,5.03,0.72
+Training GPU,267,1,5.33,7.03,5.40,0.34
+Training GPU,267,1,5.60,2.97,5.51,0.64
+Training GPU,395,1,4.50,20.00,4.65,1.90
+Training GPU,395,1,5.00,20.00,4.94,0.98
+Training GPU,395,1,5.15,20.00,5.02,0.59
+Training GPU,395,1,5.25,20.00,5.11,0.39
+Training GPU,395,1,5.30,20.00,5.14,0.32
+Training GPU,395,1,5.32,20.00,5.16,0.30
+Training GPU,395,1,5.33,8.57,5.41,0.31
+Training GPU,395,1,5.60,4.93,5.51,0.40
+Training GPU,259,1,4.50,20.00,4.53,0.90
+Training GPU,259,1,5.00,20.00,4.83,0.39
+Training GPU,259,1,5.15,20.00,4.92,0.47
+Training GPU,259,1,5.25,20.00,4.99,0.53
+Training GPU,259,1,5.30,8.63,5.43,0.32
+Training GPU,259,1,5.32,20.00,5.09,0.56
+Training GPU,259,1,5.33,6.80,5.41,0.44
+Training GPU,259,1,5.60,2.77,5.49,0.63
+Training GPU,100,1,4.50,20.00,4.44,0.40
+Training GPU,100,1,5.00,20.00,4.74,1.27
+Training GPU,100,1,5.15,20.00,4.83,1.41
+Training GPU,100,1,5.25,20.00,4.89,1.99
+Training GPU,100,1,5.30,20.00,4.91,2.08
+Training GPU,100,1,5.32,20.00,4.94,2.06
+Training GPU,100,1,5.33,8.10,5.31,0.90
+Training GPU,100,1,5.60,5.37,5.40,1.14
+Training GPU,94,1,4.50,20.00,4.40,0.55
+Training GPU,94,1,5.00,20.00,4.70,1.46
+Training GPU,94,1,5.15,20.00,4.75,1.65
+Training GPU,94,1,5.25,20.00,4.84,2.15
+Training GPU,94,1,5.30,20.00,4.87,2.13
+Training GPU,94,1,5.32,7.77,5.27,0.98
+Training GPU,94,1,5.33,20.00,4.91,2.16
+Training GPU,94,1,5.60,4.57,5.41,1.10
+Training GPU,582,1,4.50,20.00,4.54,1.97
+Training GPU,582,1,5.00,20.00,4.83,0.44
+Training GPU,582,1,5.15,7.00,5.30,0.42
+Training GPU,582,1,5.25,6.00,5.28,0.54
+Training GPU,582,1,5.30,6.30,5.30,0.64
+Training GPU,582,1,5.32,5.60,5.33,0.66
+Training GPU,582,1,5.33,5.27,5.31,0.64
+Training GPU,582,1,5.60,2.67,5.52,0.66
+Training GPU,871,1,4.50,20.00,4.67,2.10
+Training GPU,871,1,5.00,20.00,5.07,1.13
+Training GPU,871,1,5.15,5.80,5.36,0.39
+Training GPU,871,1,5.25,5.10,5.35,0.43
+Training GPU,871,1,5.30,4.73,5.36,0.50
+Training GPU,871,1,5.32,4.77,5.33,0.51
+Training GPU,871,1,5.33,4.67,5.38,0.58
+Training GPU,871,1,5.60,2.87,5.52,0.65
+Training GPU,174,1,4.50,20.00,3.96,1.21
+Training GPU,174,1,5.00,20.00,4.21,2.73
+Training GPU,174,1,5.15,20.00,4.32,2.99
+Training GPU,174,1,5.25,4.77,5.35,0.56
+Training GPU,174,1,5.30,3.27,5.39,0.62
+Training GPU,174,1,5.32,3.07,5.31,0.67
+Training GPU,174,1,5.33,2.83,5.37,0.65
+Training GPU,174,1,5.60,2.37,5.29,0.71
