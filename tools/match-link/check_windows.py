@@ -1,11 +1,37 @@
 """Test private matchmaking, a 7v7 draft and an 8v8 kickoff against real relays."""
 import argparse
+import socket
 import re
 import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import time
+
+
+def check_bridge(game):
+    """Distinguish blocked local game sockets from a failed online invitation."""
+    helper = game.with_name("rushyard-link.exe")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(8)
+        proc = subprocess.Popen([str(helper), str(listener.getsockname()[1])],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            try:
+                connection, _ = listener.accept()
+            except TimeoutError as exc:
+                if proc.poll() is not None and b"10013" in proc.stderr.read():
+                    raise RuntimeError("Windows denied the helper's loopback connection (10013) before matchmaking") from exc
+                raise RuntimeError("The helper could not reach the game's local socket") from exc
+            connection.close()
+            print("Local helper connection passed", flush=True)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+            proc.wait()
+            proc.stderr.close()
 
 
 def check(game, options):
@@ -75,5 +101,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("windows", type=Path)
     game = parser.parse_args().windows.resolve() / "Rushyard/Binaries/Win64/Rushyard.exe"
+    check_bridge(game)
     check(game, ["-RoomDraftTest"])
     check(game, ["-NarrowEight"])

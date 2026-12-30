@@ -3,9 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [verify/kickoff-multiplayer]
-    paths:
-      - '.github/workflows/kickoff-multiplayer.yml'
-      - 'tools/match-link/check_windows.py'
 permissions:
   contents: read
 jobs:
