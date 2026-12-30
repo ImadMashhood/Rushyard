@@ -1,0 +1,32 @@
+name: Windows multiplayer check
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/kickoff-multiplayer]
+    paths:
+      - '.github/workflows/kickoff-multiplayer.yml'
+      - 'tools/match-link/check_windows.py'
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Verify and extract published Windows game
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe --retry 2 -fsSL 'https://github.com/ImadMashhood/Rushyard/releases/download/windows-kickoff-1/Rushyard-Kickoff.zip' -o game.zip
+          if ($LASTEXITCODE -or (Get-FileHash game.zip).Hash -ne '3d9185f7ad74069d24b5f5c03bb35f3ee6d2a15616fd45dcaa44d088afccc269') { throw 'Unexpected release file' }
+          New-Item -ItemType Directory -Path game | Out-Null
+          tar.exe -xf game.zip -C game
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+      - name: Run two clients through public relays
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe --retry 2 -fsSL "https://raw.githubusercontent.com/ImadMashhood/Rushyard/$env:GITHUB_SHA/tools/match-link/check_windows.py" -o check_windows.py
+          if ($LASTEXITCODE) { throw 'Test download failed' }
+          python -u check_windows.py game
+          if ($LASTEXITCODE) { throw 'Multiplayer check failed' }

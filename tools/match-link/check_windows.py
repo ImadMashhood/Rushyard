@@ -45,6 +45,25 @@ def check(game, options):
                     any(e in log for e in ("RoomTest failed", "invalid solver response", "SOMA transfer failed", "Fatal error"))):
                     raise RuntimeError(f"{seat} did not complete a remote play")
             print("Both players passed", *options, flush=True)
+        except Exception:
+            # Never print invitations, command lines, or the user's local paths.
+            for seat in ("host", "guest"):
+                path = Path(tmp) / seat / "game.log"
+                if not path.is_file():
+                    print(seat, "no game log")
+                    continue
+                text = path.read_text(encoding="utf-8", errors="replace")
+                events = re.findall(r"RoomTest seat=\d+ phase=\d+ role=\d+ slot=\d+", text)
+                print(seat, "warmup", "SOMA CPU warmup confirmed" in text,
+                      "invite ready", (path.parent / "Saved/RoomTest.txt").exists(),
+                      "phases", events[-12:])
+                for marker in ("Could not register", "Code unavailable", "Connection failed",
+                               "Opponent disconnected", "Cannot launch", "Missing rushyard-link",
+                               "Fatal error", "SOMA transfer failed", "RoomTest complete",
+                               "SOMA CPU warmup failed", "Could not resolve host"):
+                    if marker in text:
+                        print(seat, marker)
+            raise
         finally:
             for client in clients:
                 if client.poll() is None:
