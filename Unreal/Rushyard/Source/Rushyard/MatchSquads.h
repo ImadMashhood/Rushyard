@@ -1,6 +1,7 @@
 #pragma once
 #include "Rosters.h"
 #include "Ratings.h"
+#include "PortraitUV.h"
 
 namespace Yard
 {
@@ -23,18 +24,42 @@ struct MatchSquads
         for(int candidate:board)if(candidate==id)return true;
         return false;
     }
-    // Partial Fisher-Yates with fixed-width arithmetic on both peers.
+    // Each tab has enough depth for both teams. Shuffle without replacement
+    // inside each group using the host seed, independent of platform RNG.
+    static constexpr int Groups=8;
+    static constexpr int Offset[Groups+1]={0,4,8,14,17,24,30,34,BoardSize};
+    static constexpr const char* GroupNames[Groups]={"QB","RB","WR","TE","OL","DL","LB","DB"};
+    static constexpr int depth(int group){return Offset[group+1]-Offset[group];}
+    static constexpr int groupOf(int id)
+    {
+        const char* p=NativePosition[id];
+        if(p[0]=='Q')return 0;
+        if(p[0]=='R' && p[1]=='B')return 1;
+        if(p[0]=='W')return 2;
+        if(p[0]=='T')return 3;
+        if(p[0]=='D' || p[0]=='E')return 5;
+        if(p[0]=='M' || p[0]=='O')return 6;
+        if(p[0]=='F' || p[0]=='S' || (p[0]=='C' && p[1]=='B'))return 7;
+        return 4;
+    }
     void deal(unsigned seed)
     {
         static_assert(sizeof(unsigned)==4 && PoolCount>=BoardSize);
-        int ids[PoolCount];
-        for(int i=0;i<PoolCount;++i)ids[i]=i;
-        for(int i=0;i<BoardSize;++i)
+        int ids[Groups][PoolCount],count[Groups]{};
+        for(int i=0;i<PoolCount;++i)
         {
-            seed=seed*1664525u+1013904223u;
-            int j=i+int((static_cast<unsigned long long>(seed)*(PoolCount-i))>>32);
-            board[i]=ids[j];
-            ids[j]=ids[i];
+            const int g=groupOf(i);
+            ids[g][count[g]++]=i;
+        }
+        for(int g=0;g<Groups;++g)
+        {
+            for(int i=0;i<depth(g);++i)
+            {
+                seed=seed*1664525u+1013904223u;
+                const int j=int((static_cast<unsigned long long>(seed)*count[g])>>32);
+                board[Offset[g]+i]=ids[g][j];
+                ids[g][j]=ids[g][--count[g]];
+            }
         }
     }
     int brand(int club) const {return club==MirrorClub?clubs[0]:club;}

@@ -54,9 +54,8 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     Tap(A,91);
     Tap(Down,94);
     if(F==97 && Overlay==EOverlay::Home)MenuRow=1;
-    Tap(A,97);Tap(EKeys::Up,100);
-    if(F==103 && Overlay==EOverlay::Teams)MenuRow=2;
-    Tap(A,103);
+    Tap(A,97);
+    if(F==103)Test(Overlay==EOverlay::Draft && PendingTeams[0]!=PendingTeams[1],TEXT("draft skips team selection"));
     if(F==106)
     {
         const bool DraftOpened=Overlay==EOverlay::Draft && PendingSquads.round==0;
@@ -76,6 +75,8 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     if(F==116)LocalDraft.Age=.65f;
     if(F==118){Test(LocalDraft.Phase==Yard::DraftFlow::Reveal && PendingSquads.picks[1]==1,TEXT("CPU selects a player"));Shot(TEXT("Menu-Draft-Reveal"));}
     if(F==120)LocalDraft.Age=1.2f;
+    Tap(Right,120);
+    if(F==122){Test(PoolPage==1,TEXT("position tab"));Shot(TEXT("Menu-Draft-Position"));PoolPage=0;}
     if(F==122)
     {
         for(int I=0;I<40;++I)for(int J=0;J<I;++J)
@@ -247,8 +248,100 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
         SpotPlay();
         Test(Recap.Player<0 && Downs.result!=Yard::PracticeSeries::Pending,TEXT("kickoff skips return card"));
     }
+    // Exercise both local HUD seats against a real, host-generated frame.
+    // The relay test separately starts two independent packaged games.
     if(F==483)
     {
+        MatchNet.Close();MatchNet.Host=true;MatchNet.State=FMatchLink::Waiting;
+        MatchNet.Entry=TEXT("TESTROOM22");MatchNet.Local.Club=3;MatchNet.View.Club[1]=4;
+        OnlineLineupUnit=-1;SetMenu(true);
+    }
+    if(F==486)Shot(TEXT("Online-Lobby"));
+    Tap(EKeys::R,488);
+    if(F==491)
+    {
+        Test(MatchNet.Local.Club!=3,TEXT("host changes club before guest joins"));
+        MatchNet.State=FMatchLink::Lobby;MatchNet.View.DraftMode=1;
+        MatchNet.View.Draft.begin(1,613);MatchNet.View.Draft.enter(Yard::DraftFlow::Picking);
+        OnlineDraftSquads.reset(MatchNet.Local.Club,4,true,613);
+        MatchNet.Remote.Highlight=OnlineDraftSquads.board[18];
+        PoolPage=MenuRow=0;
+    }
+    if(F==493)
+    {
+        Test(MatchNet.View.Highlight==OnlineDraftSquads.board[18],TEXT("remote cursor follows opponent across groups"));
+        Shot(TEXT("Online-Draft"));
+    }
+    if(F==497)
+    {
+        MatchNet.Close();MatchNet.Host=true;MatchNet.State=FMatchLink::Playing;
+        MatchNet.View.Club[0]=3;MatchNet.View.Club[1]=4;
+        PendingSquads.reset(3,4,false);StartOnDefense=false;StartSelectedGame();
+    }
+    if(F==501)Shot(TEXT("Online-Receive"));
+    if(F==503)
+    {
+        MatchNet.Host=false;RoomApply();
+        Test(KickActive && MatchNet.View.Role==1 && MatchNet.View.Slot[1]==Kicks.kicker,TEXT("guest sees kick meter for its own kicker"));
+    }
+    if(F==505)Shot(TEXT("Online-Kick"));
+    if(F==507){MatchNet.Host=true;PutUnit(3,35*Yard::YardMetres,true);OpenBook();}
+    Tap(EKeys::Gamepad_RightShoulder,510);Tap(Down,513);Tap(Right,516);
+    if(F==519)
+    {
+        Test(Folder==1 && CallPage==1 && Card==1,TEXT("online playbook folder page card"));
+        Shot(TEXT("Online-Offense"));
+    }
+    Tap(A,521);
+    if(F==524)
+    {
+        Test(MatchNet.Local.Pick==13,TEXT("offense commits the illustrated card"));
+        MatchNet.Host=false;RoomApply();MatchNet.Local.Pick=-1;Folder=CallPage=Card=0;
+    }
+    if(F==527)Shot(TEXT("Online-Defense"));
+    Tap(Right,529);Tap(A,532);
+    if(F==535)
+    {
+        Test(MatchNet.Local.Pick==1,TEXT("defense selects its own card"));
+        MatchNet.Host=true;MatchNet.Remote.Pick=1;MatchNet.Local.Pick=13;
+    }
+    if(F==538)
+    {
+        Test(Practice.script==13 && DefenseCall==1 && !CallingPlay,TEXT("host applies both human selections"));
+        BreakTime=.001f;
+    }
+    if(F==548)
+    {
+        Test(MatchNet.View.PhaseId==FMatchLink::Ready && MatchNet.View.Slot[1]==UserCorner,TEXT("pre-snap defensive ownership"));
+        Shot(TEXT("Online-Ready"));
+    }
+    if(F==550){MatchNet.Host=false;RoomApply();}
+    if(F==553)Shot(TEXT("Online-Cover"));
+    if(F==555)
+    {
+        MatchNet.Host=true;
+        const int Old=UserCorner;
+        MatchNet.Remote.Keys.Edge=1ull<<10;
+        RoomDefense();MatchNet.Remote.Keys.Edge=0;
+        Test(UserCorner!=Old && Yard::defense(UserCorner),TEXT("remote switch stays on defense"));
+        PutUnit(4,46*Yard::YardMetres,true);OpenBook();
+    }
+    if(F==558)
+    {
+        Test(MatchNet.View.Role==1 && MatchNet.View.Possession==1,TEXT("playbook switches seats after possession"));
+        Shot(TEXT("Online-Changed"));
+    }
+    if(F>=560 && F<576)
+    {
+        const int Scheme=F-560;
+        if(F>560)Test(DefenseCall==Scheme-1 && Practice.script==13,TEXT("defensive call survived reset"));
+        PutUnit(4,46*Yard::YardMetres,true);OpenBook();RoomPublish();
+        MatchNet.Local.Pick=Scheme;MatchNet.Remote.Pick=13;
+        MatchNet.Local.Flip=Scheme%2;MatchNet.Remote.Flip=1-Scheme%2;
+    }
+    if(F==576)
+    {
+        Test(DefenseCall==15 && Practice.script==13 && RoomFlipDefense && !Flipped,TEXT("all 16 defensive calls and independent flips"));
         UE_LOG(LogTemp,Display,TEXT("FrontCheck complete failures=%d"),Failures);
         FPlatformMisc::RequestExit(false);
     }

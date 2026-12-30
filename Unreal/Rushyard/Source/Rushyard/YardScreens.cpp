@@ -93,6 +93,13 @@ void AYardHUD::DrawHUD()
         DrawNowPlaying();
         return;
     }
+    DrawMatch();
+    if(PlayerRing)PlayerRing->SetVisibility(RingRequested);
+    DrawNowPlaying();
+}
+
+void AYardHUD::DrawMatch()
+{
     // When the near frame would cut across the lens, keep a faint field
     // reference in the overlay without drawing the solid uprights.
     if(Overlay==EOverlay::Off && !Gathering())for(int K=0;K<2;++K)
@@ -128,11 +135,9 @@ void AYardHUD::DrawHUD()
     else if(Overlay==EOverlay::Off && Gathering())DrawCalls();
     else if(Overlay==EOverlay::Off)PassHUD();
     else DrawOverlay();
-    if(PlayerRing)PlayerRing->SetVisibility(RingRequested);
     if(Field && ShowNames && !PassFilm && !PassCheck)DrawPlayerNames();
     if(Training.active() && Overlay==EOverlay::Off)DrawTraining();
     if(Field && Practice.ended && !KickActive && Recap.Player>=0)DrawRecap();
-    DrawNowPlaying();
 }
 
 #include "GameOverlay.inl"

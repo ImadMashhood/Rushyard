@@ -5,7 +5,7 @@ void AYardHUD::SetScheme(int Index)
 {
     DefenseCall=Index;
     const auto& D=Scheme::Def[Index];
-    const float Side=PlayCorner?(Flipped?-1.f:1.f):Practice.side;
+    const float Side=MatchNet.Active()?(RoomFlipDefense?-1.f:1.f):PlayCorner?(Flipped?-1.f:1.f):Practice.side;
     for(int J:Yard::Scrimmage::Defense)if(PracticeActive(J))
     {
         auto& Cover=CoverFor(J);
@@ -39,9 +39,9 @@ void AYardHUD::SetScheme(int Index)
         {
             const float X=Index==14?2.95f:J==8?5.6f:J==13?3.8f:J==9?-.77f:.56f;
             A.p={Side*X,Game.spot+(D.delay>.4f?4.2f:2.1f)};
-            if(PlayCorner && UserCorner==J){UserCorner=7;Linebacker=false;}
+            if((PlayCorner || MatchNet.Active()) && UserCorner==J){UserCorner=7;Linebacker=false;}
         }
-        if(PlayCorner && Index!=4 && Index!=7 && J==10 && D.rush!=10 && Index!=15)A.p.x=-2.25f*Side;
+        if((PlayCorner || MatchNet.Active()) && Index!=4 && Index!=7 && J==10 && D.rush!=10 && Index!=15)A.p.x=-2.25f*Side;
         A.p.y=Yard::limit(A.p.y,Game.spot+.55f,Yard::FieldLength+Yard::EndZone-1.f);
         Cover.face=(Game.m[0].p-A.p).unit();
     }
@@ -58,7 +58,7 @@ bool AYardHUD::SchemeStep(int Slot,float Dt)
     const auto& QB=Game.m[0];
     auto& CoverageState=CoverFor(Slot);
     Yard::V Goal;
-    const float Side=Flipped?-1.f:1.f;
+    const float Side=(MatchNet.Active()?RoomFlipDefense:Flipped)?-1.f:1.f;
     if(D.rush==Slot || Slot==ExtraBlitz || (Plan==15 && Slot==10))
     {
         Goal=QB.p+QB.v*.15f;

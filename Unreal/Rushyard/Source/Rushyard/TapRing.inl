@@ -1,4 +1,4 @@
-        // Outside is always the user, inside is the other side, including returns.
+// Outside is always the user, inside is the other side, including returns.
         const int Mine=ControlSeat==1?1:0;
         const auto Blue=Ink(TEXT("48BFFF")),Red=Ink(TEXT("FF7159")),Track=Ink(TEXT("384655"));
         constexpr float X=1280,Y=676;
@@ -39,6 +39,6 @@
         {
             const float Left=X+(K?128:-257);
             Slab(Left,Y-21,122,42,7,Coal);
-            Caption(FString::Printf(TEXT("%s  %d%%"),K?TEXT("CPU"):TEXT("YOU"),
+            Caption(FString::Printf(TEXT("%s  %d%%"),K?(MatchNet.Active()?TEXT("RIVAL"):TEXT("CPU")):TEXT("YOU"),
                 FMath::RoundToInt(Contest.Progress[K?1-Mine:Mine]*100)),Left+64,Y,19,K?Red:Volt,true);
         }

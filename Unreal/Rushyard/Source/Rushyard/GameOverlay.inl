@@ -35,7 +35,8 @@ void AYardHUD::DrawStrip()
     using S=Yard::PracticeSeries;
     if(Training.active() || !ShowScore || !DrivePractice() || Downs.home<0)return;
     const int Left=Downs.home,Right=Choice[0]==Left?Choice[1]:Choice[0];
-    const int Possession=Choice[Downs.change || (!Practice.ended && HasPick()) ? 1 : 0];
+    const bool Picked=MatchNet.Active()?(MatchNet.View.Flags&FMatchLink::Picked)!=0:HasPick();
+    const int Possession=Choice[Downs.change || (!Practice.ended && Picked) ? 1 : 0];
     const int Need=FMath::Max(1,FMath::CeilToInt(Yard::yards(Downs.target-Downs.spot)-.0001f));
     static const TCHAR* Ord[]={TEXT(""),TEXT("1ST"),TEXT("2ND"),TEXT("3RD"),TEXT("4TH")};
     const FString Distance=Downs.target>=Yard::FieldLength?TEXT("GOAL"):FString::FromInt(Need);
@@ -54,7 +55,7 @@ void AYardHUD::DrawStrip()
     else if(Practice.ended && Practice.phase==Yard::PassPractice::Miss)Detail=TEXT("INCOMPLETE");
     else if(Practice.ended && RepCall==Yard::Sack)Detail=TEXT("SACK");
     else if(Backfield.fumbled)State=TEXT("FUMBLE");
-    else if(HasPick() && !Practice.ended)State=Backfield.recovered>=0?TEXT("RETURN"):TEXT("PICK");
+    else if(Picked && !Practice.ended)State=(MatchNet.Active()?MatchClock.kickRun:Backfield.recovered>=0)?TEXT("RETURN"):TEXT("PICK");
     if(MatchClock.enabled)
     {
         if(KickActive)
@@ -100,12 +101,14 @@ void AYardHUD::PassHUD()
         return;
     }
     if(PassFilm || (PassCheck && FParse::Param(FCommandLine::Get(),TEXT("AllGrabs"))))return;
-    const bool Open=D.phase<=P::Reading && !Game.committed && !D.ended && !Backfield.exchange;
+    const bool Online=MatchNet.Active();
+    const bool Picked=Online?(MatchNet.View.Flags&FMatchLink::Picked)!=0:HasPick();
+    const bool Open=Online?(MatchNet.View.Flags&FMatchLink::Open)!=0:D.phase<=P::Reading && !Game.committed && !D.ended && !Backfield.exchange;
     if(FieldGuide)
     {
         FieldGuide->SetMeshSectionVisible(1,ShowRoutes && !PlayCorner && D.phase==P::Ready);
         FieldGuide->SetMeshSectionVisible(0,Open);
-        FieldGuide->SetMeshSectionVisible(2,!Training.active() && DrivePractice() && !D.ended && !HasPick() && Game.goal<Yard::FieldLength);
+        FieldGuide->SetMeshSectionVisible(2,!Training.active() && DrivePractice() && !D.ended && !Picked && Game.goal<Yard::FieldLength);
     }
     auto Screen=[&](int J,float Z){
         const auto P=Game.m[J].p;
@@ -118,8 +121,12 @@ void AYardHUD::PassHUD()
 #include "TapRing.inl"
         return;
     }
-    if(Contest.Special() || BigHit.Active() || Practice.ended)return;
-    if(Game.passing && Practice.airborne && !Practice.ended && !Practice.hops && !Practice.loose && !Practice.tipped && !Backfield.fumbled)
+    if(Practice.ended || (Online?(MatchNet.View.Flags&FMatchLink::HideRing)!=0:Contest.Special() || BigHit.Active()))return;
+    if(Online)
+    {
+        if(MatchNet.View.Flags&FMatchLink::Landing)DrawLandingRing({MatchNet.View.LandX,MatchNet.View.LandY});
+    }
+    else if(Game.passing && Practice.airborne && !Practice.ended && !Practice.hops && !Practice.loose && !Practice.tipped && !Backfield.fumbled)
         DrawLandingRing(Practice.landingPoint(Game));
     DrawSelection();
     if(D.phase==P::Ready && ViewNotice>0)
@@ -128,12 +135,12 @@ void AYardHUD::PassHUD()
         Caption(FString::Printf(TEXT("%s    /    %s"),UsingPad?TEXT("D-PAD UP / DOWN"):TEXT("PGUP / PGDN"),
             FieldViews::Views[FieldView()].Name),260,830,19,Volt,true);
     }
-    if(MatchClock.kickRun && Kicks.insideGoal && PlayCorner && HasPick() && !Backfield.fumbled)
+    if(MatchClock.kickRun && Kicks.insideGoal && (Online?!PlayCorner:PlayCorner) && Picked && !Backfield.fumbled)
     {
         Slab(657,120,286,34,7,Coal);
         Caption(UsingPad?TEXT("Y   TAKE TOUCHBACK"):TEXT("F   TAKE TOUCHBACK"),800,137,18,Paper,true);
     }
-    if(!Open || PlayCorner || DuelMoves[0].Kind || RunCall>=0 || (Yard::Calls::relay(D.script) && RelayStep>=0))return;
+    if(PlayCorner || (Online?!MatchNet.View.Passing:!Open || DuelMoves[0].Kind || RunCall>=0 || (Yard::Calls::relay(D.script) && RelayStep>=0)))return;
 
     static const TCHAR* Pad[]={TEXT("X"),TEXT("LT X"),TEXT("LT Y"),TEXT("LT B")};
     const FLinearColor Tint[]={Volt,Ink(TEXT("77E6FF")),Ink(TEXT("FFCA55")),Paper};
@@ -451,12 +458,12 @@ void AYardHUD::DrawOverlay()
             Binding(5,TEXT("DIVE FOR PASS / SWITCH"),TEXT("Click / Tab"),TEXT("RB / B"));
             Binding(6,TEXT("DIVE / SPIN / HURDLE"),JumpLayout?TEXT("LMB / RMB / Space"):TEXT("LMB / Space / RMB"),TEXT("X / B / Y"));
             Binding(7,TEXT("JUKE / STEP BACK"),TEXT("Q / E / X"),TEXT("RS sides / down"));
-            Binding(8,TEXT("TRUCK / STIFF ARM"),TEXT("—"),TEXT("RS up / A"));
+            Binding(8,TEXT("TRUCK / STIFF ARM"),TEXT("-"),TEXT("RS up / A"));
             Binding(9,TEXT("PROTECT / FLOURISH"),TEXT("Guard / L"),TEXT("RB / LB"));
             Binding(10,TEXT("SWAT / INTERCEPT"),TEXT("Action / Pick"),TEXT("X / Y"));
             Binding(11,TEXT("WRAP / HIT STICK"),TEXT("Contact / Click"),TEXT("Hold A / X"));
-            Binding(12,TEXT("HIT / LOW DIVE"),TEXT("—"),TEXT("RS up / down"));
-            Binding(13,TEXT("SHED BLOCK / STRIP"),TEXT("Action / —"),TEXT("LB / RB"));
+            Binding(12,TEXT("HIT / LOW DIVE"),TEXT("-"),TEXT("RS up / down"));
+            Binding(13,TEXT("SHED BLOCK / STRIP"),TEXT("Action / -"),TEXT("LB / RB"));
             Binding(14,TEXT("LOOK DURING RUN"),TEXT("Mouse"),TEXT("LT + RS"));
             Binding(15,TEXT("PUNT / FIELD GOAL"),TEXT("P / K"),TEXT("LT / RS click"));
             Binding(16,TEXT("KICK / FAIR CATCH"),TEXT("Space / F"),TEXT("A / Y"));

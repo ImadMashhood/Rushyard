@@ -1321,8 +1321,17 @@ void AYardHUD::DriveRep(float H)
     {
         Second=RoomStick(true);
         const auto Distance=RB.p-Game.m[UserCorner].p;
-        if(RoomPad(true).Down(EKeys::Gamepad_FaceButton_Bottom) && Distance.length()<2.15f)
-            Second=(Distance+RB.v*.085f).unit();
+        const auto& DefensePad=RoomPad(true);
+        const bool CloseWrap=DefensePad.Down(EKeys::Gamepad_FaceButton_Bottom) && Distance.length()<2.15f;
+        const bool Pursue=DefensePad.Down(EKeys::Gamepad_LeftShoulder) && Game.block[UserCorner].other<0;
+        const bool HardHit=Game.powerSlot==UserCorner && Game.powerUntil>Game.clock;
+        if((HardHit || Pursue || CloseWrap) && !Backfield.fumbled && Physical.Tick<0)
+        {
+            const auto Aim=(Distance+RB.v*.085f).unit();
+            const bool Trailing=CloseWrap && Yard::Drive::dot(RB.v,Distance.unit())>2.5f;
+            const float Pace=Trailing?1.f:CloseWrap?.78f:DefensePad.Down(EKeys::Gamepad_RightTrigger)?1.f:.83f;
+            Second=HardHit?Aim:(Second*.28f+Aim*.72f).unit()*Pace;
+        }
     }
     const bool OffBall=PassLab && (ControlSeat==1 || MatchNet.Active()) && CoverSlot()!=StopperSlot;
     if(PassLab && (ControlSeat==1 || MatchNet.Active()) && !OffBall && CoverMove.Kind)

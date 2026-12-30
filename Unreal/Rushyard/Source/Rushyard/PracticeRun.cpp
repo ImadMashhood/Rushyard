@@ -531,8 +531,8 @@ void AYardHUD::ChaseSpill(float Dt)
     }
     const uint8 Keys=MoveHeld|MovePending;
     Yard::V Direction{float(!!(Keys&8))-float(!!(Keys&2)),float(!!(Keys&1))-float(!!(Keys&4))};
-    if(!Keys)Direction={PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
-                        PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftY)};
+    if(!Keys)Direction={AxisValue(EKeys::Gamepad_LeftX),
+                        AxisValue(EKeys::Gamepad_LeftY)};
     Direction=ViewToField(Direction);
 
     // A loose ball can outlast the original tackle. Once separated, both
@@ -558,8 +558,8 @@ void AYardHUD::ChaseSpill(float Dt)
         B.reachZ[J]=B.height;
         const auto Gap=M.p-B.spill;
         B.seek[J]=FMath::Clamp((1.72f-Gap.length())/1.05f,0.f,1.f);
-        const auto Goal=J==LooseSelection && Direction.length()>.19f ?
-            M.p+Direction.unit()*3.f : Lead+Gap.unit()*.34f;
+        const auto Steer=J==LooseSelection?Direction:MatchNet.Active() && J==UserCorner?RoomStick(true):Yard::V{};
+        const auto Goal=Steer.length()>.19f?M.p+Steer.unit()*3.f:Lead+Gap.unit()*.34f;
         B.approach(M,Goal,J==0?6.7f:8.3f,32.f,Dt);
     }
 }
@@ -647,7 +647,7 @@ void AYardHUD::RoutePaint()
     // Independent ground sections keep the endpoints in field coordinates.
     for(int Layer=0;Layer<3;++Layer)
     {
-        if(Layer==1 && (PlayCorner || MatchNet.Active())){FieldGuide->ClearMeshSection(1);continue;}
+        if(Layer==1 && (MatchNet.Active()?Squads.team(Choice[0])!=MatchNet.Seat():PlayCorner)){FieldGuide->ClearMeshSection(1);continue;}
         TArray<FVector> Vertices,Normals;
         TArray<int32> Indices;
         auto Strip=[&](Yard::V A,Yard::V B,float Width)

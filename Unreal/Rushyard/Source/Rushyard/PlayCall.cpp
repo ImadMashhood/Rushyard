@@ -64,7 +64,9 @@ void AYardHUD::ChooseCard()
         if(Attack==LastCpuPlay)Attack=Attack==Last?First:Attack+1;
         LastCpuPlay=Attack;
     }
-    CoverageMode=MatchNet.Active()?Sheet::Def[DefenseCall].shade:PlayCorner?Sheet::Def[Pick].shade:FMath::RandRange(1,3);
+    // PassReset clears the prior scheme. Preserve this snap's committed call.
+    const int SelectedDefense=DefenseCall;
+    CoverageMode=MatchNet.Active()?Sheet::Def[SelectedDefense].shade:PlayCorner?Sheet::Def[Pick].shade:FMath::RandRange(1,3);
     Practice.pattern=Sheet::token(Attack,1);
     Practice.side=PlayCorner?(FMath::RandBool()?1.f:-1.f):(Flipped?-1.f:1.f);
     PassReset(true);
@@ -72,7 +74,7 @@ void AYardHUD::ChooseCard()
     Practice.splitBack=Sheet::canFlex(Attack) && (PlayCorner?FMath::FRand()<.31f:bool(PackageIndex&1));
     for(int J:{1,2,3})Game.m[J].p=Practice.routeFor(J,0);
     if(Sheet::ground(Attack))RunCall=Attack>=48?Attack-48:8;
-    SetScheme(MatchNet.Active()?DefenseCall:PlayCorner?Pick:CoverageMode-1);
+    SetScheme(MatchNet.Active()?SelectedDefense:PlayCorner?Pick:CoverageMode-1);
     RoutePaint();
     for(int I=0;I<Yard::lineupSize();++I)
     {
@@ -244,29 +246,50 @@ bool AYardHUD::CallTick(float Dt)
         if(Attack>=0 && Attack<Sheet::size(false) && Stop>=0 && Stop<Sheet::size(true))
         {
             Folder=Attack/8;CallPage=Attack/4%2;Card=Attack%4;DefenseCall=Stop;
+            const auto& Off=RoomAttack()?MatchNet.Remote:MatchNet.Local;
+            const auto& Def=RoomAttack()?MatchNet.Local:MatchNet.Remote;
+            Flipped=Off.Flip!=0;PackageIndex=Off.Package;RoomFlipDefense=Def.Flip!=0;
             UserCorner=10;
             ChooseCard();
         }
         else StageTeam(Dt);
         return true;
     }
-    auto RotatePersonnel=[&](){PackageIndex=(PackageIndex+1)%(Squads.active?2:4);CueField(TEXT("Tick"),.4f);};
-    if(!PlayCorner && (Key(EKeys::H)||Key(EKeys::Gamepad_RightStick_Up)))
-    {
-        UsingPad=Key(EKeys::Gamepad_RightStick_Up);
-        RotatePersonnel();
-    }
     if(ChangeSide)
     {
         PlayCorner=!PlayCorner;UserCorner=9;Linebacker=false;
         PassReset(false);OpenBook();StageTeam(Dt);return true;
+    }
+    BrowseCalls(PlayCorner);
+    if(!KickActive)StageTeam(Dt);
+    return true;
+}
+
+// Each machine navigates the standard book locally. Only committed calls
+// and personnel choices reach the simulation, never an opponent's cursor.
+void AYardHUD::BrowseCalls(bool Defense)
+{
+    const bool Online=MatchNet.Active();
+    auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    auto& Local=MatchNet.Local;
+    if(Online && Local.Pick>=0)
+    {
+        if(Key(EKeys::BackSpace)||Key(EKeys::Gamepad_FaceButton_Right))Local.Pick=-1;
+        return;
+    }
+    const bool Accept=Key(EKeys::Enter)||Key(EKeys::SpaceBar)||Key(EKeys::Gamepad_FaceButton_Bottom);
+    auto RotatePersonnel=[&](){PackageIndex=(PackageIndex+1)%(Squads.active?2:4);CueField(TEXT("Tick"),.4f);};
+    if(!Defense && (Key(EKeys::H)||Key(EKeys::Gamepad_RightStick_Up)))
+    {
+        UsingPad=Key(EKeys::Gamepad_RightStick_Up);
+        RotatePersonnel();
     }
     if(Key(EKeys::Gamepad_LeftShoulder) || Key(EKeys::Gamepad_RightShoulder) ||
        Key(EKeys::Gamepad_DPad_Left) || Key(EKeys::Gamepad_DPad_Right) ||
        Key(EKeys::Gamepad_FaceButton_Top) || Key(EKeys::Gamepad_Special_Left))UsingPad=true;
     else if(Key(EKeys::Q)||Key(EKeys::E)||Key(EKeys::Left)||Key(EKeys::Right)||
             Key(EKeys::A)||Key(EKeys::D)||Key(EKeys::F))UsingPad=false;
-    const int Groups=Training.active()?4:Sheet::size(PlayCorner)/8;
+    const int Groups=Training.active()?4:Sheet::size(Defense)/8;
     auto OpenFolder=[&](int Next)
     {
         Next=(Next+Groups)%Groups;
@@ -277,16 +300,16 @@ bool AYardHUD::CallTick(float Dt)
     if(Key(EKeys::E)||Key(EKeys::Gamepad_RightShoulder))OpenFolder(Folder+1);
     if(Key(EKeys::Q)||Key(EKeys::Gamepad_LeftShoulder))OpenFolder(Folder-1);
     if(Key(EKeys::BackSpace)||Key(EKeys::Gamepad_FaceButton_Right))OpenFolder(LastFolder);
-    if(Key(EKeys::Up)||Key(EKeys::Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Down))
+    if(Key(EKeys::Up)||Key(EKeys::Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_LeftStick_Down))
     {
         CallPage^=1;
         UsingPad=Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Down);
     }
-    const int Dir=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right))-
-                  int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left));
+    const int Dir=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right))-
+                  int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left));
     Card=(Card+Dir+4)%4;
     if(Key(EKeys::F)||Key(EKeys::Gamepad_FaceButton_Top))Flipped=!Flipped;
-    const int Team=int(PlayCorner);
+    const int Team=int(Defense);
     if(Key(EKeys::G)||Key(EKeys::Gamepad_FaceButton_Left))
     {
         Favorite[Team]=Folder*8+CallPage*4+Card;
@@ -308,12 +331,13 @@ bool AYardHUD::CallTick(float Dt)
     {
         MX=(MX-LeftEdge)/HudScale;MY=(MY-TopEdge)/HudScale;
         const bool Click=Key(EKeys::LeftMouseButton);
-        if(Click && !PlayCorner && MY>=318 && MY<368 && MX>=958 && MX<1526)RotatePersonnel();
-        if(Click && MatchClock.enabled && !MatchClock.tryPlay && !PlayCorner &&
+        if(Click && !Defense && MY>=318 && MY<368 && MX>=958 && MX<1526)RotatePersonnel();
+        if(Click && MatchClock.enabled && !MatchClock.tryPlay && !Defense &&
             MX>=878 && MX<1526 && MY>=375 && MY<425)
         {
-            StartKick(MX>=1068?Yard::SpecialTeams::FieldGoal:Yard::SpecialTeams::Punt);
-            return true;
+            if(Online)MatchNet.Local.Special=MX>=1068?1:2;
+            else StartKick(MX>=1068?Yard::SpecialTeams::FieldGoal:Yard::SpecialTeams::Punt);
+            return;
         }
         if(!Confirm && MY>=528 && MY<785 && MX>=67 && MX<1535)
         {
@@ -324,9 +348,12 @@ bool AYardHUD::CallTick(float Dt)
         if(Click && MY>464 && MY<524 && MX>=1350 && MX<1530)CallPage^=1;
         PointerX=MX;PointerY=MY;
     }
-    if(Confirm)ChooseCard();
-    StageTeam(Dt);
-    return true;
+    if(!Confirm)return;
+    if(!Online){ChooseCard();return;}
+    Local.Pick=Folder*8+CallPage*4+Card;
+    Local.Flip=int(Flipped);
+    if(!Defense)Local.Package=PackageIndex&1;
+    CueField(TEXT("Lock"),.4f);
 }
 
 void AYardHUD::AlignDefender(Yard::V Stick,float Dt)
@@ -488,7 +515,7 @@ void AYardHUD::DrawCalls()
         }
         else
         {
-            for(int J:Yard::Scrimmage::Defense)if(PracticeActive(J))
+            for(int J:Yard::Scrimmage::Defense)if(MatchNet.Active()?(J!=15 || Backfield.eight):PracticeActive(J))
             {
                 const bool Rush=Sheet::Def[Pick].rush==J || (Pick==15 && J==10) || J==11 || J==12;
                 const bool Zone=J==9 || J==13 || J==10 || J==15 || (Pick>=3 && Pick<=5) || Pick==11;
@@ -514,7 +541,8 @@ void AYardHUD::DrawCalls()
     Crest(Club,103,846,56);
     Caption(PlayCorner?TEXT("DEFENSE"):TEXT("OFFENSE"),151,846,19,White,true,false);
     const int Slot=PlayCorner?UserCorner:0;
-    const auto& Skill=Game.ability(Slot);
+    const int PlayerId=Squads.player(Club,Game.m[Slot].id);
+    const auto& Skill=MatchNet.Active()?Yard::Scouting[PlayerId/10][PlayerId%10]:Game.ability(Slot);
     const auto& Line=Stats.Player[Club][Game.m[Slot].id];
     FString Athlete=RosterName(Squads.player(Club,Game.m[Slot].id));
     if(Training.active())

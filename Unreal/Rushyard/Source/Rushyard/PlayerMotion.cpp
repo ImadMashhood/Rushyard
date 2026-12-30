@@ -676,7 +676,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
         // On defense and returns, the stick owns facing. Neutral keeps the
         // last heading instead of turning the defender toward the camera.
         if(PassLab && GameFlow && !Whistled && !Ready && !WalkingSet && !Huddling &&
-           (PlayCorner || HasPick()) && I==UserSlot() && !Skill.Kind && !DivingForBall &&
+           (ManualDB || ((PlayCorner || HasPick()) && I==UserSlot())) && !Skill.Kind && !DivingForBall &&
            !StrikePose && !Slamming && !CornerActor && Game.block[I].other<0 && !LoosePlay)
             Heading=Speed>.18f?Bearing(P.v):M.Yaw;
         if(Special.Weight>0) Heading=Bearing(Special.Face);
@@ -2408,7 +2408,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
             {
                 const Yard::V DBHands[2]={Points[2],Points[3]};
                 const float DBHeight[2]={Heights[2],Heights[3]};
-                Opponent.contact(Game,Practice,DBHands,DBHeight,DrawRoll(),PlayCorner && Slot==UserCorner && CoverMove.AirTick()>0 && !CoverMove.Landed());
+                Opponent.contact(Game,Practice,DBHands,DBHeight,DrawRoll(),(PlayCorner || MatchNet.Active()) && Slot==UserCorner && CoverMove.AirTick()>0 && !CoverMove.Landed());
                 if(Opponent.result==Yard::Cornerback::Breakup) Gloves.blocked|=2;
             }
             for(int Index:Yard::Scrimmage::Defense)
@@ -2418,7 +2418,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
                 const int J=Extra.slot;
                 const Yard::V Both[2]={{float(Other[J].Y*.01),float(Other[J].X*.01)},{float(Palm[J].Y*.01),float(Palm[J].X*.01)}};
                 const float H[2]={float(Other[J].Z*.01),float(Palm[J].Z*.01)};
-                Extra.contact(Game,Practice,Both,H,DrawRoll(),PlayCorner && J==UserCorner && CoverMove.AirTick()>0 && !CoverMove.Landed());
+                Extra.contact(Game,Practice,Both,H,DrawRoll(),(PlayCorner || MatchNet.Active()) && J==UserCorner && CoverMove.AirTick()>0 && !CoverMove.Landed());
             }
             if(Game.passing && Practice.loose && Practice.lastImpact<Game.travel && DiveGrip && !(Falling&1))
             {

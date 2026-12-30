@@ -94,7 +94,7 @@ void AYardHUD::DrawFixture()
         }
         const int Y=Top+(Final?660:214);
         Slab(294,Y,994,66,16,Coal);
-        const FString Tip=Final?(UsingPad?TEXT("A    NEW GAME               MENU    OPTIONS"):TEXT("ENTER    NEW GAME              ESC    OPTIONS")):
+        const FString Tip=Final && MatchNet.Active()?TEXT("ENTER / A    EXIT MATCH"):Final?(UsingPad?TEXT("A    NEW GAME               MENU    OPTIONS"):TEXT("ENTER    NEW GAME              ESC    OPTIONS")):
             Try?(LocalClub!=M.scoring?TEXT("OPPONENT CHOOSING TRY"):UsingPad?TEXT("A   EXTRA POINT             Y   GO FOR TWO"):TEXT("ENTER   EXTRA POINT             2   GO FOR TWO")):
             UsingPad?TEXT("A    CONTINUE"):TEXT("ENTER    CONTINUE");
         Caption(Tip,800,Y+33,23,Paper,true);
@@ -108,7 +108,7 @@ void AYardHUD::DrawFixture()
         Caption(K.outcome==ST::Good?(K.kind==ST::ExtraPoint?TEXT("GOOD    +1"):TEXT("GOOD    +3")):K.blocked?TEXT("BLOCKED"):Texts[K.outcome],800,142,32,Volt,true);
         return;
     }
-    if(K.stage==ST::Flight && K.fieldable() && !K.blocked && !K.hops)DrawLandingRing(K.landing);
+    if(MatchNet.Active()?(MatchNet.View.Flags&FMatchLink::Landing)!=0:K.stage==ST::Flight && K.fieldable() && !K.blocked && !K.hops)DrawLandingRing(K.landing);
     DrawSelection();
     if(K.blocked && K.stage==ST::Loose)
     {

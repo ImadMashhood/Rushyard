@@ -20,6 +20,14 @@ int main()
             else assert(!host.draftPlayer(0,id));
         }
         assert(count==40);
+        for(int group=0;group<MatchSquads::Groups;++group)
+        {
+            int available=0;
+            for(int id=0;id<PoolCount;++id)available+=MatchSquads::groupOf(id)==group;
+            assert(available>MatchSquads::depth(group));
+            for(int i=MatchSquads::Offset[group];i<MatchSquads::Offset[group+1];++i)
+                assert(MatchSquads::groupOf(host.board[i])==group);
+        }
         DraftFlow flow;
         flow.begin(first,seed);
         assert(flow.Phase==DraftFlow::Coin);

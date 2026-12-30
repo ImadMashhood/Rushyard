@@ -129,8 +129,10 @@ bool AYardHUD::FixtureTick(float Dt)
         return true;
     }
     LocalClub=Choice[int(PlayCorner)];
+    const bool OtherTimeout=MatchNet.Active() && (RoomPad(true).Press(EKeys::T)||RoomPad(true).Press(EKeys::Gamepad_LeftThumbstick));
     if((Practice.ended || CallingPlay || Practice.phase==Yard::PassPractice::Ready) &&
-       (Key(EKeys::T)||Key(EKeys::Gamepad_LeftThumbstick)) && M.timeout(LocalClub))
+       ((OtherTimeout && M.timeout(Squads.clubs[1-RoomAttack()])) ||
+        ((Key(EKeys::T)||Key(EKeys::Gamepad_LeftThumbstick)) && M.timeout(MatchNet.Active()?Squads.clubs[RoomAttack()]:LocalClub))))
     {
         if(!Practice.ended){PassReset(false);OpenBook();}
         BreakNotice=1.6f;CueField(TEXT("Whistle1"),.4f);return true;
@@ -145,10 +147,11 @@ bool AYardHUD::FixtureTick(float Dt)
     {
         const bool Cpu=PlayCorner && Downs.down==4 && CallTime>.55f;
         const float Range=Yard::yards(Yard::FieldLength-Downs.spot)+17;
-        const bool Goal=Cpu?Range<=57:!PlayCorner && (Key(EKeys::K)||Key(EKeys::Gamepad_RightThumbstick));
+        const int Special=MatchNet.Active()?(RoomAttack()?MatchNet.Remote:MatchNet.Local).Special:0;
+        const bool Goal=Cpu?Range<=57:!PlayCorner && (Special==1||Key(EKeys::K)||Key(EKeys::Gamepad_RightThumbstick));
         const bool PuntIt=Cpu?!M.overtime() && !Goal && Downs.target-Downs.spot>1.1f &&
             !(M.period==4 && M.seconds<55 && Downs.points[Choice[0]]<Downs.points[Choice[1]]):
-            !PlayCorner && (Key(EKeys::P)||Key(EKeys::Gamepad_LeftTrigger));
+            !PlayCorner && (Special==2||Key(EKeys::P)||Key(EKeys::Gamepad_LeftTrigger));
         if(Goal || PuntIt){StartKick(Goal?ST::FieldGoal:ST::Punt);return true;}
     }
     // The clock runs during play, never during a slow-motion replay or a menu.

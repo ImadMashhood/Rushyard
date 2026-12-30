@@ -123,6 +123,11 @@ class AYardHUD : public AHUD
  void DrawDraftCoin(int Winner,bool Tails,float Age,bool Draft);
     void RoomApply();
     void RoomDraw();
+    void DrawMatch();
+    void DrawClubCards(const int* Clubs,bool Online);
+    void BrowseCalls(bool Defense);
+    bool RoomFlipDefense=false,RoomUsingPad=false;
+    FieldPad::Stick DefenseStick{};
     void RoomExit();
     void RoomDefense();
     int RoomAttack() const;
@@ -339,7 +344,7 @@ class AYardHUD : public AHUD
     float BallCover=0.f, StyleBeat=0.f, NextShed=0.f;
     float SlotMotion=0.f;
     int ExtraBlitz=-1;
-    void ReadContextControls();
+    void ReadContextControls(bool Second=false);
     void AdjustControl(int Delta);
 
     Yard::PracticeSeries Downs;

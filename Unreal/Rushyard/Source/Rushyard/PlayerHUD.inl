@@ -18,8 +18,8 @@ bool AYardHUD::DrawPortrait(int Id,float CenterX,float Bottom,float Size)
 // All coordinates use the same virtual frame as the selection ring and score strip.
 void AYardHUD::DrawPlayerNames()
 {
-    const int J=UserSlot();
-    if(J<0 || J>=Yard::lineupSize() || !Bodies[J] || !Bodies[J]->IsVisible() || (!KickActive && !PracticeActive(J)))return;
+    const int J=MatchNet.Active()?MatchNet.View.Slot[MatchNet.Seat()]:UserSlot();
+    if(J<0 || J>=Yard::lineupSize() || !Bodies[J] || !Bodies[J]->IsVisible() || (!MatchNet.Active() && !KickActive && !PracticeActive(J)))return;
     const auto& Man=Game.m[J];
     const FVector Feet(Man.p.y*100,Man.p.x*100,0);
     if(((Feet-Follow->GetActorLocation())|Follow->GetActorForwardVector())<=0 || Man.id<0 || Man.id>=10)return;
@@ -30,7 +30,7 @@ void AYardHUD::DrawPlayerNames()
     FString Label=RosterName(Squads.player(Club,Man.id)).ToUpper();
     int32 Space;
     if(Label.FindChar(' ',Space))Label=Label.Mid(Space+1).TrimStart();
-    if(Label.Len()>18)Label=Label.Left(17)+TEXT("…");
+    if(Label.Len()>18)Label=Label.Left(17)+TEXT(".");
     const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
     FSlateFontInfo Info(Faces[0].Get(),FMath::Max(6.f,13.5f*HudScale));
     const float Half=Measure->Measure(Label,Info).X*.5f/HudScale+9;

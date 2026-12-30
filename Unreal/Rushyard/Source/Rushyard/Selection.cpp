@@ -64,7 +64,7 @@ void AYardHUD::SelectNearest()
 
 void AYardHUD::DrawSelection()
 {
-    const int Slot=UserSlot();
+    const int Slot=MatchNet.Active()?MatchNet.View.Slot[MatchNet.Seat()]:UserSlot();
     if(!PlayerRing || Slot<0 || Slot>=Yard::lineupSize())return;
     const auto At=Game.m[Slot].p;
     const FVector Ground(At.y*100,At.x*100,2);

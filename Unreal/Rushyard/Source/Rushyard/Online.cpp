@@ -28,9 +28,11 @@ Yard::V AYardHUD::RoomStick(bool Stop)const
 {
     const auto& K=RoomPad(Stop);
     Yard::V V{float(K.Down(EKeys::D)-K.Down(EKeys::A)),float(K.Down(EKeys::W)-K.Down(EKeys::S))};
-    if(!V.length())V={K.X/32767.f,K.Y/32767.f};
+    const bool Analog=!V.length();
+    if(Analog)V={K.X/32767.f,K.Y/32767.f};
     if(V.length()<.19f)return {};
     if(V.length()>1)V=V.unit();
+    if(Stop && Analog && !KickActive)V=V*FieldPad::pace(K.Down(EKeys::Gamepad_RightTrigger),K.Down(EKeys::Gamepad_LeftTrigger),false);
     return ViewToField(V);
 }
 void AYardHUD::RoomExit()
@@ -75,7 +77,13 @@ bool AYardHUD::RoomTick()
     if(L.Host)L.Remote.Keys.Edge=0;
     const bool Received=L.Poll();
     if(WasPlaying && !L.Active()){RoomExit();return true;}
+    if(L.State==Room::Menu)OnlineLineupUnit=-1;
     auto Key=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    if(Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::Gamepad_FaceButton_Left)||Key(EKeys::Gamepad_DPad_Right)||
+       Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_LeftStick_Right)||
+       Key(EKeys::Gamepad_RightShoulder)||Key(EKeys::Gamepad_LeftShoulder))RoomUsingPad=true;
+    if(Key(EKeys::Enter)||Key(EKeys::LeftMouseButton)||Key(EKeys::SpaceBar)||Key(EKeys::Right))RoomUsingPad=false;
+    UsingPad=RoomUsingPad;
     const bool Back=Key(EKeys::Escape)||Key(EKeys::Gamepad_Special_Right)||(!L.Active() && Key(EKeys::Gamepad_FaceButton_Right));
     const bool OK=Key(EKeys::Enter)||Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::SpaceBar);
     int H=int(Key(EKeys::Right)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right)||Key(EKeys::Gamepad_RightStick_Right))-int(Key(EKeys::Left)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_RightStick_Left));
@@ -83,7 +91,7 @@ bool AYardHUD::RoomTick()
     if(Back)
     {
         if(L.Active()){L.Leaving=!L.Leaving;return true;}
-        if(L.State==Room::Lobby && OnlineLineupUnit>=0)
+        if((L.State==Room::Lobby || L.State==Room::Waiting) && OnlineLineupUnit>=0)
         {
             if(EditingRole>=0){LineupInput(OnlineLineupUnit);return true;}
             
@@ -113,13 +121,11 @@ bool AYardHUD::RoomTick()
         }
         return true;
     }
-    if(L.State==Room::Waiting)
+    if(L.State==Room::Waiting && L.Entry.Len()==Room::CodeLength &&
+       (Key(EKeys::C)||Key(EKeys::Gamepad_RightShoulder)||(Click && Y>=100 && Y<172 && X>=930 && X<=1220)))
     {
-        if(L.Entry.Len()==Room::CodeLength && (Key(EKeys::C)||OK||Click))
-        {
-            FPlatformApplicationMisc::ClipboardCopy(*L.Entry);
-            L.Notice=TEXT("Copied. Send this code privately to your friend.");
-        }
+        FPlatformApplicationMisc::ClipboardCopy(*L.Entry);
+        L.Notice=TEXT("Copied. Send this code privately to your friend.");
         return true;
     }
     if(L.State==Room::Enter)
@@ -155,6 +161,7 @@ bool AYardHUD::RoomTick()
     {
         if(!L.Active())
         {
+            Training={};Contest={};Backfield.fumbled=false;CallingPlay=false;KickActive=false;
             L.State=Room::Playing;FromHome=false;EnterOverlay(EOverlay::Off);
             if(S.DraftMode)Squads.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool,S.Draft.Seed);
             else Squads.reset(S.Club[0],S.Club[1],false);
@@ -164,13 +171,20 @@ bool AYardHUD::RoomTick()
             MatchClock.start(Squads.clubs[Receiver],Squads.clubs[1-Receiver]);
             if(FieldGuide)FieldGuide->SetVisibility(false);
         }
+        if(CallingPlay!=(S.PhaseId==Room::Book))
+        {
+            ClearMenuInput();SetMenu(S.PhaseId==Room::Book);
+            LastFolder=Folder=CallPage=Card=0;Flipped=false;
+            PackageIndex=L.Local.Package;
+        }
         RoomApply();
     }
-    if(L.State==Room::Lobby)
+    if(L.State==Room::Lobby || L.State==Room::Waiting)
     {
         using D=Yard::DraftFlow;
         const int Me=L.Seat();
         auto& Draft=S.Draft;
+        if(S.DraftMode)L.Local.Club=S.Club[Me];
         if(!L.Host && Received && PreviousDraftPhase!=Draft.Phase)
         {
             if(Draft.Phase==D::Coin){PoolPage=0;MenuRow=0;}
@@ -180,8 +194,10 @@ bool AYardHUD::RoomTick()
         {
             if(Draft.turn()==Me && Draft.Phase==D::Picking)
             {
-                if(!L.Host)OnlineDraftSquads.deal(Draft.Seed);
+                if(!L.Host)OnlineDraftSquads.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool,Draft.Seed);
                 const int Id=DraftInput(OnlineDraftSquads);
+                L.Local.Highlight=OnlineDraftSquads.board[Yard::MatchSquads::Offset[PoolPage]+MenuRow];
+                S.Highlight=L.Local.Highlight;
                 if(Id>=0)L.Local.DraftPick=Id;
 #if !UE_BUILD_SHIPPING
                 if(Audit && L.Local.DraftPick<0)
@@ -199,6 +215,8 @@ bool AYardHUD::RoomTick()
                 if(Prev==D::Picking)
                 {
                     const int Seat=Draft.turn();
+                    const int Focus=Seat==0?L.Local.Highlight:L.Remote.Stage==S.Stage?L.Remote.Highlight:-1;
+                    S.Highlight=OnlineDraftSquads.offered(Focus)?Focus:-1;
                     const int Id=Seat==0?L.Local.DraftPick:L.Remote.Stage==S.Stage?L.Remote.DraftPick:-1;
                     if(OnlineDraftSquads.draftPlayer(Seat,Id))
                     {
@@ -207,7 +225,7 @@ bool AYardHUD::RoomTick()
                     }
                     L.Local.DraftPick=-1;
                 }
-                if(Prev!=Draft.Phase)++S.Stage;
+                if(Prev!=Draft.Phase){++S.Stage;S.Highlight=-1;}
                 if(Draft.Phase==D::Lineups)
                 {
                     L.Local.Ready=0;S.Locked[0]=S.Locked[1]=0;
@@ -230,18 +248,21 @@ bool AYardHUD::RoomTick()
             }
             else
             {
-                const bool OwnCard=Me?X>=830 && X<=1480:X>=120 && X<=770;
-                if(Click && OwnCard && Y>=263 && Y<637)H=(X<(Me?1155:445))?-1:1;
-                if(H && !L.Local.Ready && Draft.Phase==D::Off)
-                {
-                    L.Local.Club=(L.Local.Club+Yard::ClubCount+H)%Yard::ClubCount;
-                    FMemory::Memzero(L.Local.Lineup);
-                }
-                const bool Edit=Key(EKeys::X)||Key(EKeys::Gamepad_FaceButton_Left)||
-                    (Click && OwnCard && Y>=650 && Y<742 && X<(Me?1155:445));
+                const float Center=Me?432.f:1168.f;
+                const bool OwnCard=FMath::Abs(X-Center)<=343;
                 const bool ClubLock=S.DraftMode && Draft.Phase==D::Off;
-                const bool Ready=OK || (Click && OwnCard && Y>=650 && Y<742 &&
-                    (ClubLock || L.Local.Ready || X>=(Me?1155:445)));
+                const bool Random=Key(EKeys::R)||Key(EKeys::Gamepad_FaceButton_Top)||
+                    (Click && OwnCard && Y>=765 && Y<813);
+                if(Click && OwnCard && Y>=180 && Y<650)H=X<Center?-1:1;
+                if((Random || H) && !L.Local.Ready && !S.DraftMode)
+                {
+                    L.Local.Club=(L.Local.Club+Yard::ClubCount+(Random?FMath::RandRange(1,Yard::ClubCount-1):H))%Yard::ClubCount;
+                    FMemory::Memzero(L.Local.Lineup);
+                    CueField(TEXT("Tick"),.45f);
+                }
+                const bool Button=Click && OwnCard && Y>=656 && Y<749;
+                const bool Edit=Key(EKeys::X)||Key(EKeys::Gamepad_FaceButton_Left)||(Button && X<Center);
+                const bool Ready=OK || (Button && (ClubLock || L.Local.Ready || X>=Center));
                 if(Edit && !L.Local.Ready && (!S.DraftMode || Draft.Phase==D::Lineups))
                 {
                     if(S.DraftMode)
@@ -268,9 +289,9 @@ bool AYardHUD::RoomTick()
             S.Club[Me]=L.Local.Club;S.Locked[Me]=L.Local.Ready;
             if(L.Host)
             {
-                if(Draft.Phase==D::Off)S.Club[1]=L.Remote.Club;
+                if(!S.DraftMode && L.Authenticated)S.Club[1]=L.Remote.Club;
                 S.Locked[1]=L.Remote.Stage==S.Stage?L.Remote.Ready:0;
-                if(S.Locked[0] && S.Locked[1])
+                if(L.Authenticated && S.Locked[0] && S.Locked[1])
                 {
                     if(S.DraftMode && Draft.Phase==D::Off)
                     {
@@ -299,17 +320,7 @@ bool AYardHUD::RoomTick()
     if(L.Host)L.Local.Keys.Edge=0;
     if(!L.Leaving)L.Local.Keys.Read(PlayerOwner);
     else L.Local.Keys={};
-    if(S.PhaseId==Room::Book && !L.Leaving)
-    {
-        const bool D=S.Role!=L.Seat();
-        const int Count=Yard::Calls::size(D);
-        if(L.Local.Pick<0)
-        {
-            L.Row=(L.Row+Count+V+8*H)%Count;
-            if(OK)L.Local.Pick=L.Row;
-        }
-        if(Key(EKeys::BackSpace)||Key(EKeys::Gamepad_FaceButton_Right))L.Local.Pick=-1;
-    }
+    if(S.PhaseId==Room::Book && !L.Leaving)BrowseCalls(S.Role!=L.Seat());
 #if !UE_BUILD_SHIPPING
     if(Audit)
     {
@@ -376,14 +387,18 @@ void AYardHUD::RoomDefense()
         const int Next=NearestSelectable(Game.ball,UserCorner,!HasPick());
         if(Next>=0)UserCorner=Next;
     }
-    if(Practice.phase==Trial::Flight && Practice.airborne)
+    ReadContextControls(true);
+    const bool Live=PassDuel() && !Backfield.fumbled;
+    const auto Flick=DefenseStick.sample(K.Axis(EKeys::Gamepad_RightX),K.Axis(EKeys::Gamepad_RightY),
+        Live && !K.Down(EKeys::Gamepad_LeftTrigger) && !RepCall);
+    if(Practice.phase==Trial::Ready || (Practice.phase==Trial::Flight && Practice.airborne))return;
+    if(Live && Flick==FieldPad::Flick::Up && Game.clock>Game.powerUntil+.42f)
     {
-        auto& C=CoverFor(UserCorner);
-        if(K.Press(EKeys::G)||K.Press(EKeys::Gamepad_FaceButton_Top)){C.playIntent=1;C.two=true;}
-        if(K.Press(EKeys::F)||K.Press(EKeys::Gamepad_FaceButton_Left)){C.playIntent=-1;C.two=false;}
+        Game.powerSlot=UserCorner;Game.powerUntil=Game.clock+.32f;
     }
-    else if(K.Press(EKeys::LeftMouseButton)||K.Press(EKeys::Gamepad_FaceButton_Left))
+    if(K.Press(EKeys::LeftMouseButton)||K.Press(EKeys::Gamepad_FaceButton_Left))
         DuelRequests[1]=FDuelMove::HitStick;
+    else if(Flick==FieldPad::Flick::Down)DuelRequests[1]=FDuelMove::Dive;
 }
 
 void AYardHUD::RoomPublish()
@@ -397,7 +412,8 @@ void AYardHUD::RoomPublish()
     if(!S.PlayingNow || Phase!=S.PhaseId)
     {
         ++S.Stage;MatchNet.Local.Pick=MatchNet.Remote.Pick=-1;MatchNet.Row=0;
-        if(Phase==Room::Book)SetMenu(false);
+        MatchNet.Local.Special=MatchNet.Remote.Special=0;
+        if(Phase==Room::Book){SetMenu(true);PackageIndex=MatchNet.Local.Package;}
     }
     S.PhaseId=Phase;S.PlayingNow=1;
     S.Role=RoomAttack();S.Possession=Squads.team(Choice[0]);
@@ -419,7 +435,42 @@ void AYardHUD::RoomPublish()
     {
         S.Power=Recap.Player;S.Aim=Recap.Yards;S.Accuracy=int(Recap.Kind);
     }
-    S.Passing=Phase==Room::Live && Practice.phase==Trial::Reading && RunCall<0;
+    const bool Open=Practice.phase<=Trial::Reading && !Game.committed && !Practice.ended && !Backfield.exchange;
+    S.Passing=Open && !DuelMoves[0].Kind && RunCall<0 && !(Yard::Calls::relay(Practice.script) && RelayStep>=0);
+    S.Flags=0;
+    auto Flag=[&](bool Condition,Room::Display Bit){if(Condition)S.Flags|=int(Bit);};
+    Flag(MatchClock.tryPlay,Room::TryPlay);Flag(MatchClock.kickRun,Room::Return);
+    Flag(Backfield.flag,Room::Flag);Flag(Backfield.fumbled,Room::Loose);Flag(HasPick(),Room::Picked);
+    Flag(Practice.phase==Trial::Miss,Room::Incomplete);Flag(Kicks.fair,Room::Fair);Flag(Kicks.blocked,Room::Blocked);
+    Flag(Kicks.muffed,Room::Muff);Flag(Kicks.insideGoal,Room::InGoal);Flag(Practice.splitBack,Room::Split);
+    Flag(Open,Room::Open);Flag(Contest.DefenderWins,Room::DefenderWon);Flag(Backfield.spread,Room::Wide);
+    Flag(Contest.Special() || BigHit.Active(),Room::HideRing);
+    const bool Landing=KickActive?Kicks.stage==Yard::SpecialTeams::Flight && Kicks.fieldable() && !Kicks.blocked && !Kicks.hops:
+        Game.passing && Practice.airborne && !Practice.ended && !Practice.hops && !Practice.loose && !Practice.tipped && !Backfield.fumbled;
+    Flag(Landing,Room::Landing);
+    const auto Land=KickActive?Kicks.landing:Landing?Practice.landingPoint(Game):Yard::V{};
+    S.LandX=Land.x;S.LandY=Land.y;S.Line=Game.spot;S.Goal=Game.goal;
+    S.Spot=Downs.spot;S.Target=Downs.target;S.Result=int(Downs.result);S.Changed=int(Downs.change);
+    S.OvertimeLeg=MatchClock.otLeg;S.OTFirst=Squads.team(MatchClock.otFirst);S.Runoff=MatchClock.runoff;
+    S.BreakFlash=BreakNotice;S.Whistle=WhistleTime;S.Rep=RepCall;S.RecapSeat=Squads.team(Recap.Club);
+    S.KickType=int(Kicks.kind);S.KickStage=int(Kicks.stage);S.KickResult=int(Kicks.outcome);
+    S.PlaceX=Kicks.place.x;S.PlaceY=Kicks.place.y;S.KickSpot=Kicks.spot;
+    S.Script=Practice.script;S.Side=Practice.side;S.Motion=Practice.motionOffset;
+    S.Run=RunCall;S.Defender=UserCorner;S.Style=int(Contest.Style);S.TapTime=Contest.Time;S.TapResult=Contest.HoldResult;
+    S.DrivePlays=Stats.DrivePlays;S.DriveYards=Stats.DriveYards;S.Firsts=Stats.Firsts;
+    for(int T=0;T<2;++T)
+    {
+        const int Club=Squads.clubs[T];
+        S.Timeouts[T]=MatchClock.breaks[Club];S.Pulse[T]=Contest.Pulse[T];
+        if(Phase!=Room::Final && Phase!=Room::Book)continue;
+        for(int J=0;J<10;++J)
+        {
+            const auto& P=Stats.Player[Club][J];
+            auto& Line=S.Stats[T][J];
+            Line[0]=P.Attempts;Line[1]=P.Completions;Line[2]=P.Stops;Line[3]=P.Picks;
+            Line[4]=P.Sacks;Line[5]=P.TD;Line[6]=P.FG;Line[7]=FMath::RoundToInt(P.Yards);
+        }
+    }
     S.Camera.Store(Follow->GetActorTransform());S.Fov=int(Follow->GetCameraComponent()->FieldOfView);
     S.Ball.Store(BallMesh->GetComponentTransform());
     static_assert(JointCount+FImpactKit::Parts==UE_ARRAY_COUNT(S.Players[0].Bones));
@@ -448,6 +499,52 @@ void AYardHUD::RoomApply()
     }
     Choice[0]=Squads.clubs[S.Possession];Choice[1]=Squads.clubs[1-S.Possession];
     Game.side=0;
+    const bool Repaint=S.PhaseId==Room::Ready && (Practice.phase!=Trial::Ready || CallingPlay || KickActive ||
+        Practice.script!=S.Script || Practice.motionOffset!=S.Motion || Game.spot!=S.Line || BreakTime>0);
+    using Rules=Yard::MatchRules;
+    using ST=Yard::SpecialTeams;
+    auto Has=[&](Room::Display Bit){return (S.Flags&int(Bit))!=0;};
+    MatchClock.screen=S.PhaseId==Room::Try?Rules::Conversion:S.PhaseId==Room::Final?Rules::Final:
+        S.PhaseId==Room::Interval?Rules::Interval:Rules::Field;
+    MatchClock.period=S.Period;MatchClock.seconds=float(S.Clock);MatchClock.otLeg=S.OvertimeLeg;
+    MatchClock.otFirst=Squads.clubs[S.OTFirst];MatchClock.scoring=Squads.clubs[S.Role];
+    MatchClock.tryPlay=Has(Room::TryPlay);MatchClock.kickRun=Has(Room::Return);MatchClock.runoff=S.Runoff;
+    BreakNotice=S.BreakFlash;WhistleTime=S.Whistle;RepCall=S.Rep;
+    Downs.down=S.Down;Downs.spot=S.Spot;Downs.target=S.Target;
+    Downs.result=Yard::PracticeSeries::Outcome(S.Result);Downs.change=S.Changed!=0;
+    Stats.DrivePlays=S.DrivePlays;Stats.DriveYards=S.DriveYards;Stats.Firsts=S.Firsts;
+    for(int T=0;T<2;++T)
+    {
+        const int Club=Squads.clubs[T];
+        Downs.points[Club]=S.Score[T];MatchClock.breaks[Club]=S.Timeouts[T];
+        Contest.Shown[T]=Contest.Progress[T]=FMath::Max(0,S.Contest[T])*.01f;Contest.Pulse[T]=S.Pulse[T];
+        if(S.PhaseId!=Room::Book && S.PhaseId!=Room::Final)continue;
+        for(int J=0;J<10;++J)
+        {
+            auto& P=Stats.Player[Club][J];
+            const auto& Line=S.Stats[T][J];
+            P.Attempts=Line[0];P.Completions=Line[1];P.Stops=Line[2];P.Picks=Line[3];
+            P.Sacks=Line[4];P.TD=Line[5];P.FG=Line[6];P.Yards=float(Line[7]);
+        }
+    }
+    Contest.Racing=S.Contest[0]>=0;Contest.DefenderWins=Has(Room::DefenderWon);
+    Contest.Style=FDuelContest::EStyle(S.Style);Contest.Time=S.TapTime;Contest.HoldResult=S.TapResult;
+    CallingPlay=S.PhaseId==Room::Book;KickActive=S.PhaseId==Room::Kick;BreakTime=S.PhaseId==Room::Line?1.f:0.f;
+    UserCorner=S.Defender;RunCall=S.Run;Game.spot=Practice.scrimmage=S.Line;Game.goal=S.Goal;
+    Practice.phase=S.PhaseId==Room::Ready?Trial::Ready:Has(Room::Incomplete)?Trial::Miss:Has(Room::Open)?Trial::Reading:Trial::Complete;
+    Practice.ended=S.PhaseId==Room::Dead;Practice.side=S.Side;Practice.script=S.Script;
+    Practice.motionOffset=S.Motion;Practice.splitBack=Has(Room::Split);Practice.holderPass=false;
+    Backfield.spread=Has(Room::Wide);Backfield.fumbled=Has(Room::Loose);Backfield.flag=Has(Room::Flag);
+    Kicks.kind=ST::Kind(S.KickType);Kicks.stage=ST::Stage(S.KickStage);Kicks.outcome=ST::Outcome(S.KickResult);
+    Kicks.place={S.PlaceX,S.PlaceY};Kicks.spot=S.KickSpot;Kicks.landing={S.LandX,S.LandY};
+    Kicks.fair=Has(Room::Fair);Kicks.blocked=Has(Room::Blocked);Kicks.muffed=Has(Room::Muff);Kicks.insideGoal=Has(Room::InGoal);
+    KickPhase=S.KickStep;KickAim=S.Aim*.01f;KickPower=S.Power*.01f;KickAccuracy=S.Accuracy*.01f;
+    Recap={};
+    if(Practice.ended && S.Power>=0 && S.Power<Yard::PoolCount && S.Accuracy>=0 && S.Accuracy<=FPlayRecap::Takeaway)
+    {
+        Recap.Kind=FPlayRecap::EKind(S.Accuracy);Recap.Player=S.Power;Recap.Club=Squads.clubs[S.RecapSeat];Recap.Yards=S.Aim;
+    }
+    if(FieldGuide)FieldGuide->SetVisibility(S.PhaseId==Room::Ready || S.PhaseId==Room::Live);
     RefreshStadium();
     for(int I=0;I<Yard::lineupSize();++I)
     {
@@ -456,11 +553,14 @@ void AYardHUD::RoomApply()
         if(Body->IsVisible()!=bool(A.Visible))Body->SetVisibility(A.Visible!=0,true);
         auto T=A.Body.Load();const double Width=T.GetScale3D().X;
         T.SetScale3D(FVector(Width,Width,1));Body->SetWorldTransform(T);
+        const FVector At=T.GetLocation();
+        Game.m[I].p={float(At.Y*.01),float(At.X*.01)};
         auto& Bones=Body->BoneSpaceTransforms;
         for(int J=0;J<JointCount;++J)Bones[JointIndex[J]]=A.Bones[J].Load();
         if(Equipment.Active)for(int J=0;J<FImpactKit::Parts;++J)Bones[Equipment.Indices[J]]=A.Bones[JointCount+J].Load();
         HelmetMark[I]->SetRelativeTransform(A.Mark.Load());Body->RefreshBoneTransforms();
     }
+    if(Repaint)RoutePaint();
     BallMesh->SetVisibility(true);BallMesh->SetWorldTransform(S.Ball.Load());
     auto Camera=S.Camera.Load();
     Follow->SetActorLocationAndRotation(Camera.GetLocation(),Camera.GetRotation());

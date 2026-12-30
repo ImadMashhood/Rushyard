@@ -101,7 +101,8 @@ const FKey* Buttons(int& Count)
         EKeys::Gamepad_FaceButton_Top,EKeys::Gamepad_LeftShoulder,EKeys::Gamepad_RightShoulder,
         EKeys::Gamepad_DPad_Left,EKeys::Gamepad_DPad_Right,EKeys::Gamepad_DPad_Up,EKeys::Gamepad_DPad_Down,
         EKeys::Gamepad_LeftTrigger,EKeys::Gamepad_RightTrigger,EKeys::Gamepad_RightThumbstick,
-        EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,EKeys::R,EKeys::N,EKeys::T,EKeys::Gamepad_LeftThumbstick};
+        EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,EKeys::R,EKeys::N,EKeys::T,EKeys::Gamepad_LeftThumbstick,
+        EKeys::B,EKeys::PageUp,EKeys::PageDown,EKeys::Z,EKeys::U,EKeys::MiddleMouseButton};
     static_assert(UE_ARRAY_COUNT(List)<=64);
     Count=UE_ARRAY_COUNT(List);
     return List;
@@ -223,7 +224,13 @@ void FMatchLink::Close(const FString& Info)
     Notice=Info;
     if(!Info.IsEmpty())State=Menu;
 }
-void FMatchLink::Listen(bool Draft){Launch(true);View.DraftMode=int(Draft);}
+void FMatchLink::Listen(bool Draft)
+{
+    Launch(true);
+    View.DraftMode=int(Draft);
+    View.Club[0]=Local.Club=Draft?FMath::RandRange(0,Yard::ClubCount-1):0;
+    View.Club[1]=Draft?(Local.Club+FMath::RandRange(1,Yard::ClubCount-1))%Yard::ClubCount:1;
+}
 void FMatchLink::Join()
 {
     const FString CodeText=ParseCode(Entry);
@@ -342,7 +349,12 @@ bool FMatchLink::Poll()
         if(!Authenticated)
         {
             Hello H;FMemory::Memcpy(&H,In.GetData(),sizeof(H));
-            if(H.Magic!=Version || H.Width!=Width)return Lost();
+            if(H.Magic!=Version || H.Width!=Width)
+            {
+                Close(H.Magic!=Version?TEXT("Different game versions. Both players need the same release."):
+                    TEXT("Field size mismatch. Choose the same 7v7 or 8v8 mode."));
+                return false;
+            }
             if(Host)Queue(Out,H);
             State=Lobby;Authenticated=true;Notice.Reset();
         }
@@ -351,9 +363,10 @@ bool FMatchLink::Poll()
             const auto Edges=Remote.Keys.Edge;
             FMemory::Memcpy(&Remote,In.GetData(),Size);
             if(Remote.Ack>Published || Remote.Club<0 || Remote.Club>=16 || Remote.Pick< -1 || Remote.Pick>=56 ||
-               Remote.DraftPick< -1 || Remote.DraftPick>=160 ||
+               Remote.Highlight< -1 || Remote.Highlight>=160 || Remote.Flip<0 || Remote.Flip>1 ||
+               Remote.Special<0 || Remote.Special>2 || Remote.Package<0 || Remote.Package>1 || Remote.DraftPick< -1 || Remote.DraftPick>=160 ||
                Remote.Ready<0 || Remote.Ready>1)return Lost();
-            if(Remote.Stage!=View.Stage){Remote.Keys={};Remote.Pick=Remote.DraftPick=-1;}
+            if(Remote.Stage!=View.Stage){Remote.Keys={};Remote.Pick=Remote.DraftPick=-1;Remote.Special=0;}
             Remote.Keys.Edge|=Edges;
         }
         else
@@ -372,10 +385,19 @@ bool FMatchLink::Poll()
             if(View.Club[0]<0 || View.Club[0]>=16 || View.Club[1]<0 || View.Club[1]>=16 ||
                View.Role<0 || View.Role>1 || View.Possession<0 || View.Possession>1 ||
                View.TossReceiver< -1 || View.TossReceiver>1 ||
-               View.DraftMode<0 || View.DraftMode>1 || View.Draft.Phase<Yard::DraftFlow::Off || View.Draft.Phase>Yard::DraftFlow::Lineups ||
+               View.Highlight< -1 || View.Highlight>=160 || View.DraftMode<0 || View.DraftMode>1 || View.Draft.Phase<Yard::DraftFlow::Off || View.Draft.Phase>Yard::DraftFlow::Lineups ||
                View.Draft.First<0 || View.Draft.First>1 || View.Draft.Count<0 || View.Draft.Count>20 ||
                View.Draft.Last< -1 || View.Draft.Last>=160 || !FMath::IsFinite(View.Draft.Age) || !FMath::IsFinite(View.TossAge) ||
                View.PhaseId<Kick || View.PhaseId>Final)return Lost();
+            if(View.PlayingNow && (View.Down<1 || View.Down>4 || View.Defender<0 || View.Defender>=16 ||
+               View.Script< -1 || View.Script>=56 || View.KickType<0 || View.KickType>3 ||
+               View.KickStage<0 || View.KickStage>5 || View.KickResult<0 || View.KickResult>8 ||
+               View.Style<0 || View.Style>3 || View.RecapSeat<0 || View.RecapSeat>1 ||
+               View.Result<0 || View.Result>8 || View.OTFirst<0 || View.OTFirst>1 ||
+               View.Contest[0]< -1 || View.Contest[0]>100 || View.Contest[1]< -1 || View.Contest[1]>100 ||
+               !FMath::IsFinite(View.Spot) || !FMath::IsFinite(View.Target) ||
+               !FMath::IsFinite(View.Line) || !FMath::IsFinite(View.Goal) ||
+               !FMath::IsFinite(View.Side) || !FMath::IsFinite(View.Motion)))return Lost();
             for(int I:View.Slot)if(I<0 || I>=16)return Lost();
             for(const auto& A:View.Players)if(A.Id<0 || A.Id>9)return Lost();
             if(View.DraftMode)
@@ -389,7 +411,7 @@ bool FMatchLink::Poll()
                 if((View.PlayingNow || View.Draft.Phase==Yard::DraftFlow::Lineups) && View.Draft.Count!=20)
                     return Lost();
             }
-            if(Local.Stage!=View.Stage){Local.Stage=View.Stage;Local.Pick=Local.DraftPick=-1;Local.Keys={};Row=0;}
+            if(Local.Stage!=View.Stage){Local.Stage=View.Stage;Local.Pick=Local.DraftPick=Local.Highlight=-1;Local.Flip=Local.Special=0;Local.Keys={};Row=0;}
             Received=true;
         }
         In.Reset();

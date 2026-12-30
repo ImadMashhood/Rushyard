@@ -22,11 +22,13 @@ void AYardHUD::AdjustControl(int Delta)
     CueField(TEXT("Choose"),.45f);
 }
 
-void AYardHUD::ReadContextControls()
+void AYardHUD::ReadContextControls(bool Second)
 {
     using P=Yard::PassPractice;
     if((!GameFlow && !FootballPad()) || Practice.ended || Contest.Racing || Contest.Striking())return;
-    auto Edge=[this](FKey K){return Pressed(K);};
+    auto Edge=[this,Second](FKey K){return Second?RoomPad(true).Press(K):Pressed(K);};
+    const bool Defending=Second || ControlSeat==1;
+    const bool Covering=Second?!HasPick():PlayCorner;
     const FKey Bindings[]={EKeys::F,EKeys::G,EKeys::LeftControl,EKeys::Z,EKeys::U,EKeys::MiddleMouseButton};
     const bool Modern=FootballPad();
     const bool Keyboard=Edge(Bindings[ContextKeys[0]]);
@@ -34,13 +36,13 @@ void AYardHUD::ReadContextControls()
     const bool ThrowAway=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_RightThumbstick));
     const bool Swat=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_FaceButton_Left));
     const bool PlayBall=Edge(Bindings[ContextKeys[1]]) || Edge(EKeys::Gamepad_FaceButton_Top) || (!Modern && Edge(EKeys::Gamepad_RightTrigger));
-    ProtectHeld=ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
+    if(!Second)ProtectHeld=ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
         (Holding(Bindings[ContextKeys[2]]) ||
          Holding(Modern?EKeys::Gamepad_RightShoulder:EKeys::Gamepad_LeftTrigger));
     if(Practice.phase==P::Ready)
     {
         const bool Shift=Edge(EKeys::M)||Edge(EKeys::Gamepad_DPad_Left);
-        if(PlayCorner)
+        if(Covering)
         {
             if(Shift)
             {
@@ -68,7 +70,7 @@ void AYardHUD::ReadContextControls()
         }
         return;
     }
-    if(!PlayCorner && Practice.phase==P::Reading && ThrowAway && !Game.committed &&
+    if(!Second && !PlayCorner && Practice.phase==P::Reading && ThrowAway && !Game.committed &&
         (RunCall<0 && (!Yard::Calls::relay(Practice.script)||RelayStep<0)) &&
         !Backfield.exchange && !DuelMoves[0].Kind)
     {
@@ -78,7 +80,7 @@ void AYardHUD::ReadContextControls()
         Practice.type=P::Bullet;
         return;
     }
-    if(PlayCorner && Practice.phase==P::Flight && !HasPick() && ((Swat && (!Modern || Practice.airborne || Keyboard)) || PlayBall))
+    if(Covering && Practice.phase==P::Flight && !HasPick() && ((Swat && (!Modern || Practice.airborne || Keyboard)) || PlayBall))
     {
         auto& Defender=CoverFor(UserCorner);
         if(Defender.active && !Defender.stopped())
@@ -88,9 +90,9 @@ void AYardHUD::ReadContextControls()
             if(PlayBall)AirDivePressed=false;
         }
     }
-    if(ControlSeat==1 && (Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_LeftShoulder))) && Game.clock>=NextShed)
+    if(Defending && (Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_LeftShoulder))) && Game.clock>=NextShed)
     {
-        const int I=UserSlot(),J=Game.block[I].other;
+        const int I=Second?UserCorner:UserSlot(),J=Game.block[I].other;
         if(J>=0 && Game.block[I].age>.06f)
         {
             // Shorten this contact once. Retain the existing release and
@@ -102,12 +104,12 @@ void AYardHUD::ReadContextControls()
             NextShed=Game.clock+.68f;
         }
     }
-    if(Modern && ControlSeat==1 && PassDuel() && !Backfield.fumbled &&
+    if(Modern && Defending && PassDuel() && !Backfield.fumbled &&
        Edge(EKeys::Gamepad_RightShoulder) && Game.clock>StripUntil+.42f)
     {
-        StripSlot=UserSlot();
+        StripSlot=Second?UserCorner:UserSlot();
         StripUntil=Game.clock+.32f;
     }
-    if(ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
+    if(!Second && ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
        Physical.Tick<0 && (Edge(EKeys::L)||Edge((Modern || SwapPad())?EKeys::Gamepad_LeftShoulder:EKeys::Gamepad_FaceButton_Right)) && StyleBeat<=0)CallFlourish();
 }

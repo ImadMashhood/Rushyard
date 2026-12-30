@@ -10,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590105;
+    static constexpr uint32 Version=0x52590106;
     static constexpr int CodeLength=10;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
@@ -28,6 +28,7 @@ struct FMatchLink
         Pad Keys{};
         uint32 Stage=0,Ack=0;
         int32 Club=1,Pick=-1,Ready=0,DraftPick=-1;
+        int32 Highlight=-1,Flip=0,Package=0,Special=0;
         int32 Lineup[2][8]{};
     };
     struct Pose
@@ -48,15 +49,24 @@ struct FMatchLink
         int32 PlayingNow,Club[2],Locked[2],Score[2],Period,Clock,Down,Need,Possession,Role,Slot[2],PhaseId;
         int32 TossReceiver=-1;
         float TossAge=0;
-        int32 DraftMode=0;
+        int32 DraftMode=0,Highlight=-1;
         Yard::DraftFlow Draft{};
         int32 DraftPool[2][10]{};
         int32 Lineup[2][2][8]{};
         int32 KickStep,Power,Aim,Accuracy,Contest[2],Signal,SignalId,Passing;
+        // Presentation data only. The host simulates both sides.
+        int32 Result,Changed,Flags,OvertimeLeg,OTFirst,Timeouts[2],Rep,RecapSeat;
+        int32 KickType,KickStage,KickResult,Script,Run,Defender,Style;
+        float Spot,Target,Line,Goal,Side,Motion,LandX,LandY,PlaceX,PlaceY,KickSpot;
+        float Runoff,BreakFlash,Whistle,TapTime,TapResult,Pulse[2];
+        int32 DrivePlays,Firsts,Stats[2][10][8];
+        float DriveYards;
         Pose Camera,Ball;
         int32 Fov;
         Actor Players[16];
     };
+    enum Display {TryPlay=1,Return=2,Flag=4,Loose=8,Picked=16,Incomplete=32,Fair=64,Blocked=128,
+        Muff=256,InGoal=512,Landing=1024,Split=2048,Open=4096,DefenderWon=8192,HideRing=16384,Wide=32768};
     Page State=Offline;
     bool Host=false,Authenticated=false,Leaving=false;
     int Row=0;
