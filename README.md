@@ -2,8 +2,8 @@
 
 ## Install and play on Windows
 
-1. **[Download Rushyard-Windows-CPU.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-cpu-1/Rushyard-Windows-CPU.zip)** (795 MiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-cpu-1). GitHub’s **Code → Download ZIP** contains source files only.
-2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 2.3 GB for the download and extraction.
+1. **[Download Rushyard-Kickoff.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-kickoff-1/Rushyard-Kickoff.zip)** (1.08 GiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-kickoff-1). GitHub’s **Code → Download ZIP** contains source files only.
+2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 3.5 GB for the download and extraction.
 3. Open the extracted folder and double-click **Rushyard.exe**. Leave **Engine**, **Rushyard** and **SOMA** together. Give the game a moment to load the motion model.
 
 The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Microsoft Visual C++ runtime DLLs and the multiplayer helper. No CUDA, NVIDIA card, separate SOMA installer, Unreal Editor or multiplayer app is required. You still need a graphics card and driver that can run the game.
@@ -13,7 +13,7 @@ The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Micros
 1. Use the **same Windows release** and field size on both PCs. Older builds use a different multiplayer protocol.
 2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Wait for the **10-character code**. Press **C** or controller **A** to copy it. Send it privately and stay on the invite screen.
 3. **Guest** — Open **Multiplayer → Join Game**. Type the code or paste it with **Ctrl+V** or controller **Y**. Confirm with **Enter** or **A**.
-4. Pick clubs and lock in. In Draft, a coin flip decides the first pick. Alternate until both teams have ten players, set your starters and confirm. A separate toss decides who receives the kickoff.
+4. Pick clubs and lock in. In Draft, both players see the same 40 candidates. A coin flip decides the first pick. Alternate until both teams have ten players, set your starters and confirm. A separate toss decides who receives the kickoff.
 
 Codes use letters and digits 2–9, skipping I and O. The game uses Iroh’s online lookup service to find the encrypted invitation. The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
 
@@ -82,7 +82,7 @@ Only the player you control has a lime name tag. **Settings → Player Names** t
 
 ## Start a game
 
-Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The playlist loops through GHOST, POP YA CHEST, Godspeed and THIEVEN. Settings → Master Volume controls music and game sound together.
+Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The Kickoff build shuffles 16 tracks, plays each once per round and avoids repeating a track across rounds. For source builds, copy the supplied 48 kHz stereo signed 16-bit little-endian PCM files to `Unreal/Rushyard/Content/League/MenuMusic` before packaging. The release includes the audio. Settings → Master Volume controls music and game sound together.
 
 ### Play a friend online
 
@@ -92,15 +92,20 @@ Follow [Play online with a friend](#play-online-with-a-friend). During play sele
 
 [Kickoff team selection](docs/screenshots/Game/KickoffClubs.png)
 
-Use up and down to focus either club, the opening kick or the lineup button. Left and right cycle teams or change the opening kick. Press **X / R** for a random team while a club is selected. The ratings preview uses the default starters, before the draft or any substitutions.
+Press **X / R** for a random team while a club is selected. The ratings preview uses the default starters, before the draft or any substitutions.
 
 The matchup helmets are club-colored renders of [Football helmet by Poly by Google](https://poly.pizza/m/8Htf9hrbXkE), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Run `node tools/kickoff-helmets.cjs` to regenerate them from the local GLB. Set `CHROME` if Chrome is installed outside `/usr/bin/google-chrome`.
 
-Both launchers open the main menu with 16 clubs across the South, East, North and West. Choose **Kickoff** for the selected club's ten players or **Draft** to choose from all 160 players. Select your club, your opponent and who gets the first offensive drive. Your team wears its home colors and the CPU wears its away kit. Both sides can choose the same club. The position next to each jersey number is the player’s original position. Each team fields two guards on offense and a single nose tackle on defense. Other defenders can blitz.
+The current source and the Kickoff build use 16 clubs. A standard 7v7 offense has a quarterback, two receivers, a running back, two guards and a center. The defense has two tackles. The center can help a guard and then pick up a blitz.
 
-- In Draft, left and right cycle through all clubs. The four visible tabs change as you cross division boundaries. Click the arrows beside the division to jump between divisions. Move up or down and press **A / Enter** to pick. The CPU immediately takes a random remaining player. Each round removes both picks. Press **X / Backspace** to undo the last round. Ten picks each give both clubs a full roster.
-- Review **Offense**, then **Defense**. Highlight a position and press **A / Enter** to choose any starter or reserve. Assigning another starter swaps their positions. Left and right also cycle players directly. A player may start on both units.
-- Choose **Start Game** on the defense screen to commit the selections. **Pause → New Game** leaves the current score intact until confirmation. The two lineup screens return before every new game.
+| Screen | Controller | Keyboard |
+| --- | --- | --- |
+| Kickoff or Draft | LT selects away on the left. RT selects home on the right. Move either stick horizontally to change the highlighted team. Press A to continue. | Q / E choose a side, left / right change team, Enter continues. |
+| Draft | Move horizontally between four pages of ten. Move vertically and press A to draft. | Use the arrows and Enter. |
+| Set Lineup | LT opens offense, RT opens defense. Move either stick and press A to select a position, then A again to assign a player. | Q / E change tabs. Use arrows and Enter to assign. |
+| Kickoff | Choose Ready from either lineup tab. The camera starts behind the kicking team and cuts to the receiving end at contact. | Same view as controller. |
+
+To edit the CPU club, switch to its side, change the team and switch back to the side you want to play before continuing. Online, the host and guest keep their assigned sides. Each draft draws 40 unique players across the league. Both teams share the same board, alternate picks and take ten players each. Assigning another starter swaps positions. A player may start on both units.
 
 ## Film room and personnel
 
@@ -163,7 +168,7 @@ A gold and white ring marks the predicted first ground contact for passes and re
 
 ## Pause and settings
 
-Press **Escape** or the controller **Menu** button to pause. Choose **New game** to change either team and pick offense or defense for the opening drive. Confirming the new game clears the score. Navigate with the mouse, arrow keys and Enter, or the D-pad and A. Escape or B goes back.
+Press **Escape** or the controller **Menu** button to pause. Choose **New game** to choose teams and set both lineups before the opening coin toss. Confirming the new game clears the score. Navigate with the mouse, arrow keys and Enter, or the D-pad and A. Escape or B goes back.
 
 [Pause menu](docs/screenshots/Game/Pause.png) · [Matchup](docs/screenshots/Game/Matchup.png) · [Settings](docs/screenshots/Game/Settings.png) · [Controls](docs/screenshots/Game/Controls.png)
 
@@ -192,8 +197,8 @@ The default **Football** controller layout works in 7v7 and 8v8. Choose **Pause 
 | --- | --- | --- |
 | Move | WASD | Left stick, RT to sprint |
 | Snap or next play | Space | A |
-| Pass to wideouts and slot | 1 / 2 / 3 | X / B / Y |
-| Pass to running back | 4 | RB |
+| Pass to WR1, WR2 or the running back | 1 / 2 / 3 | X / B / Y |
+| Alternate running back input | 4 | RB |
 | Handoff after snap | H | A |
 | Catch in stride, gather or jump | Automatic | Automatic or X / A / Y |
 | Ball carrier dive / dive for a catch | Left click | X / RB |
