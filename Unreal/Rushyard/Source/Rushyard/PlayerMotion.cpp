@@ -2567,11 +2567,11 @@ void AYardHUD::AnimatePlayers(float Dt)
             PassLab?(PassFrame-1)%340:DrillTick,Ball.X*.01,-Ball.Y*.01,Ball.Z*.01,PassLab?Practice.phase:Physical.Tick);
     if(Contest.Special() && Contest.Style==FDuelContest::Moss)
     {
-        const int Owner=Contest.Actors[Contest.DefenderWins?1:0];
-        const FVector Grab=Palm[Owner]+FVector(0,0,6);
+        const int BallOwner=Contest.Actors[Contest.DefenderWins?1:0];
+        const FVector Grab=Palm[BallOwner]+FVector(0,0,6);
         Ball=FMath::Lerp(Contest.BallStart,Grab,double(Contest.Stage(0,24)));
         Ball.Z+=12*FMath::Sin(PI*Contest.Stage(0,24));
-        Spin=FRotator(32.f-Contest.Stage(24,36)*30,Movers[Owner].Yaw,24);
+        Spin=FRotator(32.f-Contest.Stage(24,36)*30,Movers[BallOwner].Yaw,24);
     }
     else if(Contest.Beat>=0 && !Game.passing && !Backfield.fumbled && Holder==Contest.Actors[0])
     {

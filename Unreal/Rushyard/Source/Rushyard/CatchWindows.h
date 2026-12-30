@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Drive.h"
 
 namespace RushCatch
@@ -20,10 +21,10 @@ struct Window
         if (tangent.length()<.05f) tangent=reach;
         const float dot=tangent.x*reach.x+tangent.y*reach.y;
         const float cross=tangent.y*reach.x-tangent.x*reach.y;
-        const float a=__builtin_atan2f(cross,dot);
+        const float a=std::atan2(cross,dot);
         w.turn=a*57.29578f;
-        w.lateral=__builtin_sinf(a);
-        w.sector=int(__builtin_floorf(w.turn/45.f+8.5f))%Sectors;
+        w.lateral=std::sin(a);
+        w.sector=int(std::floor(w.turn/45.f+8.5f))%Sectors;
         w.low=Yard::limit((1.25f-z)/.76f,0,1);
         w.high=Yard::limit((z-1.54f)/.59f,0,1);
         const float back=Yard::limit((Yard::mag(w.turn)-76)/104.f,0,1);

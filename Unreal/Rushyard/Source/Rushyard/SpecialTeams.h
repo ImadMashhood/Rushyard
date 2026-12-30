@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "BallMotion.h"
 #include "PadSweep.h"
 
@@ -51,7 +52,7 @@ struct SpecialTeams
         if(kind==Kickoff)return .818f;
         if(goal())return limit(.61f+(distanceYards()-26)*.012f,.61f,1.f);
         const float range=limit(FieldLength-place.y-8,13.f,57.f);
-        return limit((__builtin_sqrtf(range*10.2f)-11.5f)/13.f,.15f,1.f);
+        return limit((std::sqrt(range*10.2f)-11.5f)/13.f,.15f,1.f);
     }
     float slope(float offset,float error=0) const
     {
@@ -66,9 +67,9 @@ struct SpecialTeams
     float initialZ() const{return kind==Punt?.71f:.16f;}
     V preview(float offset,float strength) const
     {
-        const float vz=speed(strength)*__builtin_sinf(angle());
-        const float t=(vz+__builtin_sqrtf(vz*vz+2*BallMotion::Gravity*(initialZ()-BallMotion::Radius)))/BallMotion::Gravity;
-        return place+V{slope(offset),1}.unit()*(t*speed(strength)*__builtin_cosf(angle()));
+        const float vz=speed(strength)*std::sin(angle());
+        const float t=(vz+std::sqrt(vz*vz+2*BallMotion::Gravity*(initialZ()-BallMotion::Radius)))/BallMotion::Gravity;
+        return place+V{slope(offset),1}.unit()*(t*speed(strength)*std::cos(angle()));
     }
     void setup(Drive& g,Kind what,float spotMetres,unsigned randomSeed=17)
     {
@@ -126,9 +127,9 @@ struct SpecialTeams
     {
         strikeAt=elapsed;
         g.ball=place;g.z=initialZ();transition(Flight);
-        velocity=V{slope(aim,accuracy),1}.unit()*(speed(power)*__builtin_cosf(angle()));
-        up=speed(power)*__builtin_sinf(angle());
-        landing=place+velocity*((up+__builtin_sqrtf(up*up+2*BallMotion::Gravity*(g.z-BallMotion::Radius)))/BallMotion::Gravity);
+        velocity=V{slope(aim,accuracy),1}.unit()*(speed(power)*std::cos(angle()));
+        up=speed(power)*std::sin(angle());
+        landing=place+velocity*((up+std::sqrt(up*up+2*BallMotion::Gravity*(g.z-BallMotion::Radius)))/BallMotion::Gravity);
         rotation.pointAxis(velocity,up);
         rotation.rollRate=kind==Punt?-62.f:-815.f;
         rotation.spinRate=kind==Punt?1390.f:238.f;
@@ -218,7 +219,7 @@ struct SpecialTeams
             {
                 // Arrive under the descending spiral at chest height.
                 const float dz=up*up+2*BallMotion::Gravity*(g.z-1.25f);
-                const float eta=dz>0?hi(0,(up+__builtin_sqrtf(dz))/BallMotion::Gravity):0;
+                const float eta=dz>0?hi(0,(up+std::sqrt(dz))/BallMotion::Gravity):0;
                 const V glove=g.ball+velocity*eta;
                 jog(a,{limit(glove.x,-Sideline+.3f,Sideline-.3f),limit(glove.y,0,GoalLine-.35f)},pace+.55f,dt);
             }
@@ -285,14 +286,14 @@ struct SpecialTeams
     {
         const float t=strikeTime();
         if(kind==Kickoff || stage!=Approach || t<-.25f)return;
-        const V flight=axis()*(speed(power)*__builtin_cosf(angle()));
+        const V flight=axis()*(speed(power)*std::cos(angle()));
         for(int j=0;j<lineupSize();++j)
         {
             const auto& a=g.m[j];
             if(offense(j) || a.down>0 || g.block[j].other>=0 || rushAttempt[j].at>0)continue;
             const V gap=a.p-a.v*t-place, relative=flight-a.v;
             const float dt=limit(Drive::dot(gap,relative)/hi(1,Drive::dot(relative,relative)),.01f,.22f);
-            const float z=initialZ()+dt*(speed(power)*__builtin_sinf(angle())-.5f*BallMotion::Gravity*dt);
+            const float z=initialZ()+dt*(speed(power)*std::sin(angle())-.5f*BallMotion::Gravity*dt);
             if(dt-t>.275f || z>2.82f || (gap-relative*dt).length()>1.65f)continue;
             rushAttempt[j]={elapsed+dt-t,z,place+flight*dt};
         }
@@ -392,7 +393,7 @@ struct SpecialTeams
             const float dd=Drive::dot(d,d),b=Drive::dot(rel,d);
             const float disc=b*b-dd*(Drive::dot(rel,rel)-.18f*.18f);
             if(dd<.000001f || b>=0 || disc<0)continue;
-            const float t=hi(0,(-b-__builtin_sqrtf(disc))/dd);
+            const float t=hi(0,(-b-std::sqrt(disc))/dd);
             if(t>1)continue;
             const V at=prev+path*t;
             const float z=z0+dz*t;

@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "PassPractice.h"
 
 namespace Yard
@@ -264,7 +265,7 @@ struct Cornerback
         const V d=b-a; const float dz=h-z;
         const float u=limit(-(a.x*d.x+a.y*d.y+z*dz)/hi(.000001f,d.x*d.x+d.y*d.y+dz*dz),0,1);
         const V diff=a+d*u;
-        return __builtin_sqrtf(diff.x*diff.x+diff.y*diff.y+(z+dz*u)*(z+dz*u));
+        return std::sqrt(diff.x*diff.x+diff.y*diff.y+(z+dz*u)*(z+dz*u));
     }
     void contact(Drive& g,PassPractice& p,const V (&hands)[2],const float (&z)[2],float roll,bool diving=false)
     {
@@ -275,7 +276,7 @@ struct Cornerback
             const V now=g.ball-hands[j];
             const float dz=g.z-z[j];
             const float d=tracking?sweep(oldBall-oldHands[j],oldZ-oldHandZ[j],now,dz):
-                __builtin_sqrtf(now.x*now.x+now.y*now.y+dz*dz);
+                std::sqrt(now.x*now.x+now.y*now.y+dz*dz);
             nearest=lo(nearest,d);far=hi(far,d);
             oldHands[j]=hands[j];oldHandZ[j]=z[j];
         }

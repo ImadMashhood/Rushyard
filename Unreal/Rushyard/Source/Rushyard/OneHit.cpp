@@ -121,7 +121,7 @@ void AYardHUD::ReadMovement()
     if(MatchNet.Active())
     {
         MovePending=0;
-        MoveHeld=Holding(EKeys::W) | (Holding(EKeys::A)<<1) | (Holding(EKeys::S)<<2) | (Holding(EKeys::D)<<3);
+        MoveHeld=int(Holding(EKeys::W)) | (Holding(EKeys::A)<<1) | (Holding(EKeys::S)<<2) | (Holding(EKeys::D)<<3);
     }
 }
 
@@ -1838,8 +1838,8 @@ void AYardHUD::RunOut(float Dt)
         M.down=FMath::Max(0.f,M.down-Dt);
         if(M.down>0 || Physical.Recovery[I].Active() || (Physical.Tick>=0 &&
            (I==Physical.Actor[1] || I==Physical.Helper || (I==Physical.Actor[0] && !Physical.Resumed))))continue;
-        const int Role=I==Physical.Actor[0]?0:I==Physical.Actor[1]?1:-1;
-        if(Role>=0 && DuelMoves[Role].Kind){DuelMoves[Role].Advance(M,Dt);continue;}
+        const int DuelRole=I==Physical.Actor[0]?0:I==Physical.Actor[1]?1:-1;
+        if(DuelRole>=0 && DuelMoves[DuelRole].Kind){DuelMoves[DuelRole].Advance(M,Dt);continue;}
         if(Personality.now.team() && JoinParty(I,Dt))continue;
         const auto Gap=Spot-M.p;
         const bool FollowPlay= (RepCall==Yard::Tackle || RepCall==Yard::Sack) && (Yard::offense(I))!=(Yard::offense(Carrier)) && Gap.length()<4.8f &&

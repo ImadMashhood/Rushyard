@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Drive.h"
 
 // Auxiliary contacts for the athletes outside the primary physics pair.
@@ -31,7 +32,7 @@ inline Touch intercept(V start,V end,float radius)
         const auto normal=start.unit();
         return {normal,radius-Drive::dot(end,normal),false};
     }
-    const float t=(-b-__builtin_sqrtf(b*b-a*c))/a;
+    const float t=(-b-std::sqrt(b*b-a*c))/a;
     if(t>1 || t<-.001f)return {};
     const V normal=(start+d*t).unit();
     return {normal,hi(0,radius-Drive::dot(end,normal)),false};
@@ -70,7 +71,7 @@ inline Touch test(const Body& a,const Body& b,V da,V db,const Body* priorA=nullp
             }
             const float d2=sq(line)+h*h;
             if(d2>=r*r)continue;
-            const float depth=(r-__builtin_sqrtf(d2))*(limb?.56f:1.f);
+            const float depth=(r-std::sqrt(d2))*(limb?.56f:1.f);
             if(depth<=hit.depth)continue;
             const V fallback=sq(incoming)>.00001f?incoming:b.root-a.root;
             const V n=sq(line)>.00001f && line.x*incoming.x+line.y*incoming.y>0?line:fallback;

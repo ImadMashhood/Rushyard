@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Drive.h"
 
 namespace Yard::Calls
@@ -99,7 +100,7 @@ inline V route(int i,int j,float t,float side,float spot,bool split=false)
     V p=start(i,j,split);
     const float sign=p.x<0?-1.f:1.f;
     t=hi(0,t-cut.delay);
-    const float d=lo(cut.end,7.95f*(t-.32f*(1-__builtin_expf(-t/.32f))));
+    const float d=lo(cut.end,7.95f*(t-.32f*(1-std::exp(-t/.32f))));
     auto bend=[&](float at){const float u=d-at;return u<-1?0.f:u>1?u:.25f*(u+1)*(u+1);};
     const float turn=cut.stem==0?d:bend(cut.stem);
     p=p+V{sign*cut.x*turn,d+(cut.y-1)*turn};

@@ -1,6 +1,13 @@
 # Rushyard · AFD
 
-For native Windows packaging, see [Windows x64](#windows-x64).
+## Play on Windows
+
+1. Download **Rushyard-Windows-x64.zip** from the [Windows release](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-native-1).
+2. Right-click the ZIP and choose **Extract All**.
+3. Open the extracted folder and double-click **Rushyard.exe**.
+
+Keep the extracted files together. Unreal Engine and Visual Studio are only needed to build from source.
+
 
 Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with a fullback and a second deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
 
@@ -281,56 +288,27 @@ Run `./"Play 8v8 Practice.sh"` for the narrow field. To move the build, copy the
 
 ### Windows x64
 
-Install stable Rust with Cargo and the MSVC build tools on the build machine to package the online helper.
+To build from source, use Unreal Engine 5.9 for Windows, Visual Studio 2022 Build Tools 17.14 with MSVC 14.44, the Windows 11 SDK and .NET Framework 4.8 SDK. Install stable Rust with Cargo to build online play support.
 
-**Windows is an unverified build path.** These commands target native Windows using Epic's [Clang support for Windows](https://dev.epicgames.com/documentation/unreal-engine/use-clang-to-build-microsoft-platforms-in-unreal-engine?application_version=5.9). Rushyard uses compiler-specific math calls such as `__builtin_sqrtf` in [Drive.h](Unreal/Rushyard/Source/Rushyard/Drive.h). Select Clang for both compilation and packaging. The [SOMA connection](Unreal/Rushyard/Source/Rushyard/PhysicalPair.cpp) is compiled only on Linux, so expect the built-in contact response on Windows.
-
-**1. Install the Windows toolchain.** Use UE 5.9 for Windows with Win64 support. Follow [Epic's Visual Studio setup](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine). One combination listed by UE 5.9's `Engine/Config/Windows/Windows_SDK.json` is Visual Studio 2022 17.14 with MSVC 14.44.35211, the Windows 11 SDK 10.0.26100 and LLVM Clang 20.1.8. Include Desktop development with C++, Game development with C++ and the Clang tools for Windows. Keep the MSVC libraries and SDK installed when using Clang.
-
-**2. Set the project compiler.** Create `Unreal\Rushyard\Saved\UnrealBuildTool\BuildConfiguration.xml` with the following contents. If it already exists, merge the compiler setting into the existing configuration. This [project-local configuration](https://dev.epicgames.com/documentation/unreal-engine/build-configuration-for-unreal-engine) applies to the editor and packaged targets. Recreate it if you remove the project's `Saved` folder.
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
-  <WindowsPlatform>
-    <Compiler>Clang</Compiler>
-  </WindowsPlatform>
-</Configuration>
-```
-
-**3. Build the editor module and try a match.** Open PowerShell in the repository root. Adjust the engine path, then keep this PowerShell session open for packaging.
+From the repository root, set `$UE` to your Unreal Engine installation. Close the editor and run:
 
 ```powershell
 $UE = 'C:\Program Files\Epic Games\UE_5.9'
 $Project = (Resolve-Path '.\Unreal\Rushyard\Rushyard.uproject').Path
-$Batch = Join-Path $UE 'Engine\Build\BatchFiles'
-$Editor = Join-Path $UE 'Engine\Binaries\Win64\UnrealEditor.exe'
-& "$Batch\Build.bat" RushyardEditor Win64 Development "-Project=$Project" -Compiler=Clang -WaitMutex -NoHotReload
-if ($LASTEXITCODE -ne 0) { throw 'RushyardEditor build failed' }
-& $Editor $Project -game -YardThrows -windowed -ResX=1600 -ResY=900 -log
-```
-
-Use `& $Editor $Project` for the editor UI. Confirm that UnrealBuildTool reports Clang in the build output. If it reports an unknown `__builtin_*` function, check the compiler selection and installed LLVM version first.
-
-**4. Package the standalone game.** Close the editor and game. The following [BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) invocation mirrors the Linux Development cook and includes Windows prerequisites.
-
-```powershell
-$Archive = Join-Path $PWD.Path 'Builds\OneHit'
+$Archive = Join-Path $PWD.Path 'Builds\Windows-x64'
 cargo build --locked --release --manifest-path tools/match-link/Cargo.toml --target-dir tools/match-link/target
 if ($LASTEXITCODE -ne 0) { throw 'Online helper build failed' }
 $Options = @(
     'BuildCookRun', "-project=$Project", '-nop4', '-platform=Win64',
     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak',
     '-package', '-prereqs', '-archive', "-archivedirectory=$Archive",
-    '-map=/Engine/Maps/Entry', '-unattended', '-utf8output'
+    '-map=/Engine/Maps/Entry', '-unattended', '-utf8output',
+    '-ubtargs=-Compiler=VisualStudio2022'
 )
-& "$Batch\RunUAT.bat" @Options
+& "$UE\Engine\Build\BatchFiles\RunUAT.bat" @Options
 if ($LASTEXITCODE -ne 0) { throw 'Win64 package failed' }
-$Game = Join-Path $Archive 'Windows\Rushyard.exe'
-Copy-Item 'tools\match-link\target\release\rushyard-link.exe' (Join-Path $Archive 'Windows\Rushyard\Binaries\Win64\') -ErrorAction Stop
-if (!(Test-Path $Game)) { throw "Check the archive location in the UAT log under $Archive" }
-Copy-Item -Path 'README.md','art\helmet-credit.txt','Unreal\Rushyard\Content\Data\*LICENSE.txt' -Destination (Split-Path $Game)
-& $Game -YardThrows -windowed -ResX=1600 -ResY=900 -log
+$Windows = Join-Path $Archive 'Windows'
+Copy-Item 'tools\match-link\target\release\rushyard-link.exe' (Join-Path $Windows 'Rushyard\Binaries\Win64\') -ErrorAction Stop
 ```
 
-Use `& $Game -YardThrows -NarrowEight -YardDefense` to try 8v8 on defense. Keep the entire archived `Windows` directory together when moving the build. Check for `Rushyard ready` in the log, then verify that kickoff, player movement and the playbook work in both field sizes. The automated game-flow script uses Linux launchers.
+Launch `Builds\Windows-x64\Windows\Rushyard.exe`. When sharing a build, keep the entire `Windows` directory together.

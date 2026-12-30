@@ -149,15 +149,15 @@ bool AYardHUD::SpecialStep(float H)
         UE_LOG(LogTemp,Display,TEXT("Signature release style=%d beat=%d"),int(C.Style),C.Beat);
         {
             const auto Dir=Escape?C.Entry.unit():Yard::V{0.f,Game.dir()*(C.DefenderWins?-1.f:1.f)};
-            const int Owner=Escape?R:W;
+            const int BallOwner=Escape?R:W;
             Game.m[Escape?D:L].down=1.42f;
             Movers[Escape?D:L].Fall=1;
             if(Escape){Game.m[J].down=1.27f;Movers[J].Fall=1;}
-            Game.m[Owner].v=Dir*(Escape?6.3f:3.8f);
+            Game.m[BallOwner].v=Dir*(Escape?6.3f:3.8f);
             {
                 if(Air)
                 {
-                    if(Owner==D)
+                    if(BallOwner==D)
                     {
                         CoverFor(D).pick(Game,Practice);
                         LiveRun(D,true);
@@ -172,7 +172,7 @@ bool AYardHUD::SpecialStep(float H)
                 Contest={};BigHit={};
                 Contest.RunRoll=true;
                 if(PassLab && Escape){Practice.intent=Yard::PassPractice::AutoCatch;Practice.since=0;}
-                Game.ball=Game.m[Owner].p;
+                Game.ball=Game.m[BallOwner].p;
             }
             return true;
         }

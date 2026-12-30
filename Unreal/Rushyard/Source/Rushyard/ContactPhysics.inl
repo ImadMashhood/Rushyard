@@ -311,7 +311,7 @@ void sustain(float dt, bool effortNow)
     const Reaction &body=response[carrier];
     const V projection=body.displacement+body.drift*.056f;
     const V lateral{wrap.approach.y,-wrap.approach.x};
-    const float planted=__builtin_cosf(6.28318531f*supportPhase[carrier]);
+    const float planted=FMath::Cos(6.28318531f*supportPhase[carrier]);
     const float support=limit(.124f+.045f*planted*wrap.flank+.025f*advantage,.055f,.22f);
     wrap.lostSupport=limit((projection.length()-support)*6.f,0,1);
     const V correction=projection*(1.85f*wrap.lostSupport);

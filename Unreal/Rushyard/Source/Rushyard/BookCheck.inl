@@ -74,7 +74,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
         if(F==At)
         {
             PlayCorner=false;Downs={};PassReset(false);OpenBook();
-            Folder=Id[K]/8;CallPage=Id[K]/4%2;Card=Id[K]%4;Flipped=K%2;
+            Folder=Id[K]/8;CallPage=Id[K]/4%2;Card=Id[K]%4;Flipped=(K%2)!=0;
             ChooseCard();
         }
         // Keep pass rush out of these exchange-only reps. The separate

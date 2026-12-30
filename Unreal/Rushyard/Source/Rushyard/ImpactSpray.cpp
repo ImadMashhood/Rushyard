@@ -38,7 +38,7 @@ void FImpactKit::Burst(const FSuit& A,float Severity,bool Broken,FVector Directi
             if(Type==Chip)
             {
                 P=A.Now[Shell]+A.Forward*13.+Spray.VRand()*3.;
-                Drops.Add({P,V+Spray.VRand()*320.,Spray.FRandRange(.45f,1.8f),2.f,Chip});
+                Drops.Add({P,V+Spray.VRand()*320.,float(Spray.FRandRange(.45f,1.8f)),2.f,Chip});
                 continue;
             }
             if(Type==Sweat)
@@ -46,12 +46,12 @@ void FImpactKit::Burst(const FSuit& A,float Severity,bool Broken,FVector Directi
                 const float Side=Spray.FRand()>.5f?1.f:-1.f;
                 P=A.Now[Shell]+A.Across*(Side*11.)+A.Forward*Spray.FRandRange(-6,9)-A.Up*8.;
                 V=(A.Across*(Side*.37)-Direction*.65+Spray.VRand()*.56)*Spray.FRandRange(135,525)+Z*135.;
-                Drops.Add({P,V,.024f+.074f*Size,Spray.FRandRange(.17f,.47f),Sweat});
+                Drops.Add({P,V,.024f+.074f*Size,float(Spray.FRandRange(.17f,.47f)),Sweat});
             }
             else if(Type==Saliva)
             {
                 V+=Spray.VRand()*Spray.FRandRange(32,157)+A.Across*85.;
-                Drops.Add({P,V,.037f+.108f*Size,Spray.FRandRange(.26f,.65f),Saliva});
+                Drops.Add({P,V,.037f+.108f*Size,float(Spray.FRandRange(.26f,.65f)),Saliva});
             }
             else
             {
@@ -133,7 +133,7 @@ void FImpactKit::AdvanceDrops(float Dt,bool Live)
         W.Next=(.30f+1.65f*FMath::Square(1.f-Flow))*Spray.FRandRange(.8f,1.18f);
         const FVector Carry=((A.Now[Hip]-A.Old[Hip])/Dt).GetClampedToMaxSize(850.);
         Drops.Add({Mouth(A)+Spray.VRand()*1.7,Carry*.92+FVector(0,0,-44)+Spray.VRand()*8.,
-                   (.085f+.128f*Flow)*Spray.FRandRange(.87f,1.1f),1.65f,Blood});
+                   float((.085f+.128f*Flow)*Spray.FRandRange(.87f,1.1f)),1.65f,Blood});
     }
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Balance.h"
 #include "AirData.h"
 #include "Ratings.h"
@@ -44,7 +45,7 @@ struct V
     V operator+(V b) const { return {x + b.x, y + b.y}; }
     V operator-(V b) const { return {x - b.x, y - b.y}; }
     V operator*(float k) const { return {x * k, y * k}; }
-    float length() const { return __builtin_sqrtf(x * x + y * y); }
+    float length() const { return std::sqrt(x * x + y * y); }
     V unit() const { return *this * (1 / hi(.001f, length())); }
 };
 enum Action
@@ -108,7 +109,7 @@ inline float wrapTime(const Man& run,const Man& def,float direction)
     const float a=v.x*v.x+v.y*v.y, b=gap.x*v.x+gap.y*v.y;
     const float disc=b*b-a*c;
     if (a<.001f || b<=0 || disc<0) return 99;
-    const float t=c/(b+__builtin_sqrtf(disc));
+    const float t=c/(b+std::sqrt(disc));
     if ((run.p.y+t*run.v.y-(direction>0?FieldLength:0.f))*direction>=0) return 99;
     return t;
 }
@@ -135,7 +136,7 @@ inline V tackleLine(const Man& runner, const Man& defender, float plant, float d
         const V axis=aim.unit();
         const float chase=defender.v.x*axis.x+defender.v.y*axis.y;
         if(chase>3.f && aim.length()<=1.53f+(6.1f+.33f*chase)*(time-plant) &&
-           goal>time*runner.v.y*direction && __builtin_fabsf(runner.p.x+runner.v.x*time)<Sideline)
+           goal>time*runner.v.y*direction && std::fabs(runner.p.x+runner.v.x*time)<Sideline)
             return axis;
     }
     if (eta<=.50f || (eta<1.20f && goal>4)) return {};
