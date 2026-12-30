@@ -11,9 +11,17 @@ int main()
     for(int away=0;away<ClubCount;++away)
     {
         MatchSquads host,guest;
-        host.reset(home,away,true);
+        const unsigned seed=1+away+ClubCount*(home+ClubCount*first);
+        host.reset(home,away,true,seed);
+        int count=0;
+        for(int id=0;id<PoolCount;++id)
+        {
+            if(host.offered(id))++count;
+            else assert(!host.draftPlayer(0,id));
+        }
+        assert(count==40);
         DraftFlow flow;
-        flow.begin(first);
+        flow.begin(first,seed);
         assert(flow.Phase==DraftFlow::Coin);
         flow.advance(2);
         for(int i=0;i<20;++i)
@@ -32,9 +40,10 @@ int main()
             flow.picked(id);
             assert(flow.Phase==DraftFlow::Reveal && flow.picker()==seat && flow.Last==id);
             assert(flow.round()==1+i/2);
-            assert(guest.loadDraft(home,away,first,flow.Count,host.pool));
+            assert(guest.loadDraft(home,away,first,flow.Count,host.pool,flow.Seed));
             for(int t=0;t<2;++t)
             {
+                for(int j=0;j<40;++j)assert(host.board[j]==guest.board[j]);
                 assert(guest.picks[t]==host.picks[t]);
                 for(int j=0;j<host.picks[t];++j)
                     assert(guest.pool[t][j]==host.pool[t][j]);
@@ -49,9 +58,9 @@ int main()
             for(auto& unit:guest.starter[t])for(int player:unit)
                 assert(host.owner(guest.pool[t][player])==t);
         }
-        assert(!guest.loadDraft(home,away,first,21,host.pool));
+        assert(!guest.loadDraft(home,away,first,21,host.pool,flow.Seed));
         host.pool[1][0]=host.pool[0][0];
-        assert(!guest.loadDraft(home,away,first,20,host.pool));
+        assert(!guest.loadDraft(home,away,first,20,host.pool,flow.Seed));
         ++drafts;
     }
     printf("Passed %d drafts, %d roster snapshots, both coin outcomes\n",drafts,drafts*20);

@@ -4,7 +4,7 @@ const bool PartyBall=Whistled && Performance.locked && Performance.scorer==Holde
 if((GameFlow || (PassLab && Practice.grid>=0)) && !KickActive && !Game.passing && !Backfield.fumbled && !Portrait &&
    !Contest.Special() && Game.call!=Yard::Incomplete && Game.pitchTime<=0 &&
    (!PassLab || ((Practice.phase!=PassDrill::Miss || HasPick()) && !Backfield.exchange &&
-                 (!Backfield.eight || (!Ready && Game.clock>=.155f)))))
+                 (!Backfield.spread || (!Ready && Game.clock>=.155f)))))
 {
     const FVector AlongArm=(Palm[Holder]-Elbows[Holder]).GetSafeNormal();
     if(!AlongArm.IsNearlyZero() && !(PartyBall && Performance.prop.released))

@@ -10,13 +10,18 @@ void AYardHUD::SetScheme(int Index)
     {
         auto& Cover=CoverFor(J);
         auto& A=Game.m[J];
-        if(J==7 || J==8 || J==13)
+        if(J==7 || J==8)
         {
             const auto Start=Game.m[Cover.mark].p;
             const float Shade=Start.x<0?-1.f:1.f;
             A.p={Start.x+Shade*(D.shade==2?.94f:-.74f),Start.y+(D.shade==3?4.65f:2.7f)};
             for(auto& R:Cover.history)R={Start,{}};
             Cover.zone=(Index>=3 && Index<=5)||Index==11;
+        }
+        if(J==13)
+        {
+            Cover.mark=3;Cover.zone=true;
+            A.p={Side*3.35f,Game.spot+3.7f};
         }
         if(J==10)
         {
@@ -73,7 +78,7 @@ bool AYardHUD::SchemeStep(int Slot,float Dt)
         const float Lane=Half?(Slot==9?-7.f:7.f):Slot==8?9.f:Slot==7?-9.f:Slot==13?4.f:Slot==10?-3.f:0.f;
         Goal={Lane*Side+QB.p.x*.14f,Game.spot+(Slot==15&&!Half?16.f:High?11.8f:Plan==3?3.6f:6.f)};
         float Best=8;
-        for(int J:{1,2,6,3})
+        for(int J:{1,2,3})
         {
             const auto Ahead=Game.m[J].p+Game.m[J].v*.18f;
             const float Gap=(Ahead-Goal).length();
@@ -106,8 +111,8 @@ bool AYardHUD::MeshPlay(float Dt)
     }
     if(!Scheme::relay(I) || RelayStep<0)return false;
     // Respect broken exchanges. A runner who is down cannot take the ball.
-    const int Next=Action==Scheme::Jet || Action==Scheme::SlotPass?6:
-        RelayStep==0?3:Action==Scheme::Flicker?3:RelayStep==1?6:2;
+    const int Next=Action==Scheme::Jet || Action==Scheme::SlotPass?1:
+        RelayStep==0?3:Action==Scheme::Flicker?3:RelayStep==1?1:2;
     auto& A=Game.m[Next];
     const auto& QB=Game.m[0];
     if(Game.clock>2.65f || Physical.Tick>=0 || QB.down>0 || A.down>0 ||
@@ -132,8 +137,13 @@ bool AYardHUD::MeshPlay(float Dt)
     const bool Pitch=Action==Scheme::Flicker && RelayStep==1 && A.p.y<QB.p.y;
     // When the pads meet during a reverse, lateral space for two
     // outstretched gloves can exceed the usual hip-to-hip threshold.
-    const float MeshReach=(Action==Scheme::Reverse && RelayStep==1 && Game.clock-ExchangeTime>.32f)
+    const bool WideExchange=(Action==Scheme::Reverse || Action==Scheme::Double) && RelayStep>0;
+    const float MeshReach=(WideExchange && Game.clock-ExchangeTime>.32f)
         ?1.28f:.95f;
+#if !UE_BUILD_SHIPPING
+    if(Action==Scheme::Double && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) && FMath::RoundToInt(Game.clock*60)%15==0)
+        UE_LOG(LogTemp,Display,TEXT("Double handoff target=%d gap=%.2f qb=%.2f,%.2f wr=%.2f,%.2f"),Next,(QB.p-A.p).length(),QB.p.x,QB.p.y,A.p.x,A.p.y);
+#endif
     if((QB.p-A.p).length()>(Pitch?3.5f:MeshReach) || Game.clock-ExchangeTime<.10f)return false;
     Game.pitchStart=QB.p;Game.pitchTime=.17f;
     ++RelayStep;ExchangeTime=Game.clock;
@@ -157,13 +167,13 @@ void AYardHUD::SupportPlay(float Dt)
     if(Call.action==Scheme::Lateral && Game.carrier==1 && !RelayStep && Physical.Tick<0 &&
         !DuelMoves[0].Kind && !Practice.downOnCatch() && Practice.since<1.15f)
     {
-        auto& Trail=Game.m[6];
+        auto& Trail=Game.m[2];
         const auto& Catcher=Game.m[1];
-        if(Trail.down>0 || Physical.Recovery[6].Active() || Game.block[6].other>=0)return;
+        if(Trail.down>0 || Physical.Recovery[2].Active() || Game.block[2].other>=0)return;
         const auto Gap=Trail.p-Catcher.p;
         if(Gap.y<-.1f && Gap.length()<4.2f && Practice.since>.11f)
         {
-            RelayStep=1;Game.pitchStart=Catcher.p;Game.pitchTime=.22f;LiveRun(6);
+            RelayStep=1;Game.pitchStart=Catcher.p;Game.pitchTime=.22f;LiveRun(2);
         }
     }
 }

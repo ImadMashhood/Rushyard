@@ -139,7 +139,7 @@ void AYardHUD::PassHUD()
     const FLinearColor Tint[]={Volt,Ink(TEXT("77E6FF")),Ink(TEXT("FFCA55")),Paper};
     FVector2D Placed[4];
     int Count=0;
-    for(int I=0;I<(Backfield.spread?((ShowBack || D.script>=0)?4:3):1);++I)
+    for(int I=0;I<(Backfield.spread?((ShowBack || D.script>=0)?3:2):1);++I)
     {
         const int J=FieldPad::Slot[I];
         const auto M=Screen(J,251);
@@ -444,7 +444,7 @@ void AYardHUD::DrawOverlay()
         {
             Binding(0,TEXT("MOVE / SPRINT"),TEXT("WASD"),TEXT("LS / RT"));
             Binding(1,TEXT("SNAP / AUDIBLE"),TEXT("Space / N"),TEXT("A / X"));
-            Binding(2,TEXT("PASS   WIDE / SLOT / BACK"),TEXT("1 / 2 / 3 / 4"),TEXT("X / B / Y / RB"));
+            Binding(2,TEXT("PASS   WR1 / WR2 / BACK"),TEXT("1 / 2 / 3"),TEXT("X / B / Y"));
             Binding(3,TEXT("HANDOFF / THROW AWAY"),TEXT("H / Action"),TEXT("A / RS click"));
             Binding(4,TEXT("STRIDE / GATHER / JUMP"),TEXT("Automatic"),TEXT("X / A / Y"));
             Binding(5,TEXT("DIVE FOR PASS / SWITCH"),TEXT("Click / Tab"),TEXT("RB / B"));

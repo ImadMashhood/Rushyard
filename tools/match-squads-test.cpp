@@ -43,11 +43,11 @@ int main()
         teams.reset(club,(club+1)%ClubCount,false);
         teams.active=true;
         for(int id=0;id<PoolCount;++id)assert(teams.player(id/10,id%10)==id);
-        teams.reset(club,(club+1)%ClubCount,true);
+        teams.reset(club,(club+1)%ClubCount,true,first+1);
         for(int k=0;k<10;++k)
         {
-            int choice=(first+k*9)%PoolCount;
-            while(teams.owner(choice)>=0)choice=(choice+1)%PoolCount;
+            int choice=teams.board[(first+k*9)%40];
+            while(!teams.offered(choice) || teams.owner(choice)>=0)choice=(choice+1)%PoolCount;
             assert(teams.choose(choice,PoolCount-2-2*k));
             assert(!teams.choose(choice,0));
             assert(teams.owner(choice)==0 && teams.owner(teams.pool[1][k])==1);
@@ -71,5 +71,5 @@ int main()
             }
         }
     }
-    printf("All %d first picks, exclusive CPU selections and independent unit swaps passed\n",PoolCount);
+    printf("All %d random pools, exclusive CPU selections and independent unit swaps passed\n",PoolCount);
 }

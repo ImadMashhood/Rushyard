@@ -22,13 +22,20 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     const FKey A=EKeys::Gamepad_FaceButton_Bottom,Down=EKeys::Gamepad_DPad_Down,Right=EKeys::Gamepad_DPad_Right;
     Tap(EKeys::F6,7);Tap(EKeys::F6,13);Tap(EKeys::Gamepad_RightThumbstick,19);
     Tap(EKeys::F6,22);Tap(EKeys::F6,27);
+    for(int Skip=32;Skip<=92;Skip+=5)Tap(EKeys::F6,Skip);
     if(F==25){Test(Overlay==EOverlay::Home,TEXT("launch menu"));Shot(TEXT("Menu-Home"));}
-    Tap(A,30);Tap(EKeys::Gamepad_DPad_Left,33);Tap(Down,36);Tap(Down,39);
+    Tap(A,30);Tap(EKeys::Gamepad_LeftStick_Left,33);Tap(EKeys::Gamepad_LeftTrigger,36);
+    Tap(Down,39);
+    if(F==41)Test(LocalSide==1 && MenuRow==1,TEXT("LT plays away, down leaves side alone"));
+    Tap(EKeys::Gamepad_RightTrigger,43);
+    if(F==46)Test(LocalSide==0 && MenuRow==0,TEXT("RT plays home"));
     if(F==49)Shot(TEXT("Menu-Teams"));
-    Tap(A,52);Tap(EKeys::Up,58);
+    Tap(A,52);Tap(EKeys::Gamepad_RightStick_Up,58);
     if(F==61){Test(Overlay==EOverlay::AttackUnit,TEXT("standard offense"));Shot(TEXT("Menu-Offense"));}
-        if(F==64){Test(MenuRow==3,TEXT("QB up selects the slot"));MenuRow=Backfield.eight?8:7;}
-    Tap(A,64);
+        if(F==64){Test(MenuRow==3,TEXT("QB up selects the center"));MenuRow=Backfield.eight?8:7;}
+    Tap(EKeys::Gamepad_RightTrigger,64);Tap(EKeys::Gamepad_LeftTrigger,67);
+    if(F==69)Test(Overlay==EOverlay::AttackUnit,TEXT("LT restores offense"));
+    Tap(EKeys::Gamepad_RightTrigger,70);
     if(F==73){Test(Overlay==EOverlay::StopUnit,TEXT("standard defense"));Shot(TEXT("Menu-Defense"));}
     if(F==76)MenuRow=Backfield.eight?8:7;
     Tap(A,76);
@@ -66,6 +73,12 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     if(F==116)LocalDraft.Age=.65f;
     if(F==118){Test(LocalDraft.Phase==Yard::DraftFlow::Reveal && PendingSquads.picks[1]==1,TEXT("CPU selects a player"));Shot(TEXT("Menu-Draft-Reveal"));}
     if(F==120)LocalDraft.Age=1.2f;
+    if(F==122)
+    {
+        for(int I=0;I<40;++I)for(int J=0;J<I;++J)
+            if(PendingSquads.board[I]==PendingSquads.board[J])Test(false,TEXT("duplicate draft candidate"));
+        MenuRow=PendingSquads.owner(PendingSquads.board[0])<0?0:1;
+    }
     Tap(A,123);
     if(F==128)Test(LocalDraft.Phase==Yard::DraftFlow::Reveal && PendingSquads.picks[0]==1,TEXT("human selects a player"));
     if(F==133 && Overlay==EOverlay::Draft)
@@ -92,7 +105,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     if(F==163){Test(EditingRole==0,TEXT("browse QB choices"));Shot(TEXT("Menu-Pick"));}
     Tap(A,164);
     if(F==168)MenuRow=Backfield.eight?8:7;
-    Tap(A,168);
+    Tap(EKeys::Gamepad_RightTrigger,168);
     if(F==175)MenuRow=Backfield.eight?8:7;
     Tap(A,175);
     if(F==178 && Overlay==EOverlay::CoinToss)MenuAge=1.85f;
@@ -211,7 +224,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     {
         const bool Draft=F==460;
         PendingSquads.reset(7,7,Draft);
-        if(Draft)for(int J=0;J<10;++J)PendingSquads.choose(70+J,0);
+        if(Draft)for(int J=0;J<10;++J)PendingSquads.choose(PendingSquads.draftCpu(0),0);
         StartOnDefense=Draft;
         StartSelectedGame();
         PutUnit(Yard::MirrorClub,35*Yard::YardMetres,true);

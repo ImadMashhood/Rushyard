@@ -4,6 +4,17 @@ if(FParse::Param(FCommandLine::Get(),TEXT("ContainCheck")))
 {
     constexpr int Span=985;
     const int Trial=PassFrame/Span, Tick=PassFrame++%Span;
+#if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("LiveRate")) && !FParse::Param(FCommandLine::Get(),TEXT("StepStudy")))
+    {
+        // Keep the test controls on the simulation clock across render rates.
+        static double NextInput=0.;
+        const double Time=FPlatformTime::Seconds();
+        if(!Tick)NextInput=Time;
+        if(Time<NextInput){--PassFrame;return;}
+        NextInput+=1./60.;
+    }
+#endif
     if(Trial>=8){UE_LOG(LogTemp,Display,TEXT("Contain complete"));FPlatformMisc::RequestExit(false);return;}
     if(!Tick)
     {

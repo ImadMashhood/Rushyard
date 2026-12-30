@@ -10,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590104;
+    static constexpr uint32 Version=0x52590105;
     static constexpr int CodeLength=10;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};

@@ -26,7 +26,7 @@ int64 PipePacket(HANDLE Pipe,void* Data,SIZE_T Bytes,bool Write)
     bool Ready=false;
     if(Started || ::GetLastError()==ERROR_IO_PENDING)
     {
-        const DWORD Timeout=FParse::Param(FCommandLine::Get(),TEXT("YardOneFrames"))?2000:150;
+        const DWORD Timeout=FParse::Param(FCommandLine::Get(),TEXT("YardOneFrames"))?2000:600;
         Ready=::GetOverlappedResultEx(Pipe,&Operation,&Transferred,Timeout,false)!=0;
         if(!Ready)
         {
@@ -64,6 +64,7 @@ int64 FPhysicalPair::ReceivePacket(void* Data,SIZE_T Capacity)
 
 void FPhysicalPair::Close()
 {
+    Contact={};
 #if PLATFORM_LINUX
     if (Socket>=0) ::close(Socket);
 #elif PLATFORM_WINDOWS
@@ -111,6 +112,9 @@ bool FPhysicalPair::LaunchWorker(FString& Path)
 
 bool FPhysicalPair::CheckWorker()
 {
+#if !UE_BUILD_SHIPPING
+    if(FApp::IsUnattended() && FParse::Param(FCommandLine::Get(),TEXT("BenchFallback")) && FParse::Param(FCommandLine::Get(),TEXT("PolishCheck")))return true;
+#endif
     if(!FPlatformProperties::RequiresCookedData())return true;
     if(WorkerFailed)return false;
     DWORD Available=0;
@@ -133,6 +137,9 @@ void FPhysicalPair::Connect()
     // with the local fallback. Allocate them even if the external worker is absent.
     Samples.SetNum(16);
     Answers.SetNum(16);
+#if !UE_BUILD_SHIPPING
+    if(FApp::IsUnattended() && FParse::Param(FCommandLine::Get(),TEXT("BenchFallback")) && FParse::Param(FCommandLine::Get(),TEXT("PolishCheck")))return;
+#endif
 #if PLATFORM_LINUX
     FString Path;
     if (!FParse::Value(FCommandLine::Get(),TEXT("YardPair="),Path)) return;
@@ -336,7 +343,28 @@ void FPhysicalPair::ResetOne(int Runner,int Defender,bool KeepSamples)
     if (!KeepSamples) for (auto& S:Samples) S.Delta=0;
 }
 
-void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
+bool FPhysicalPair::ContactReady()
+{
+#if PLATFORM_WINDOWS
+    if(Contact.Pending)
+    {
+        DWORD Available=0;
+        if(WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,nullptr))
+        {
+            if(Available)return true;
+            // A scheduler hiccup is not proof of worker failure. The process
+            // health check still detects a closed pipe on every render.
+            if(FPlatformTime::Seconds()-Contact.Started<2.0)return false;
+        }
+        UE_LOG(LogTemp,Error,TEXT("SOMA asynchronous contact failed at tick %d"),Tick);
+        Close();
+        return false;
+    }
+#endif
+    return true;
+}
+
+void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering,bool Defer)
 {
 #if PLATFORM_LINUX || PLATFORM_WINDOWS
     Flying=false; Event=0;
@@ -427,10 +455,29 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
         Q.Frame[0][K]=Independent?Solo.Previous:Samples[Actor[K]].Older;
         Q.Frame[1][K]=Independent?Solo.Pose:Samples[Actor[K]].Last;
     }
+    check(!Contact.Pending);
+    static const bool MeasurePair=FParse::Param(FCommandLine::Get(),TEXT("StepStudy"));
+    const double Started=MeasurePair?FPlatformTime::Seconds():0.;
+    const bool Sent=ReadRecoveries() && SendPacket(&Q,RequestSize)==int64(RequestSize);
+    Contact={Sent,Playable,Covering,TestPressure,Triple,Q.Pressure[0],Q.Pressure[1],Q.Header[2],FPlatformTime::Seconds()};
+#if PLATFORM_WINDOWS
+    if(Defer && Sent)return;
+#endif
+    FinishOne(G,Sent);
+    if(MeasurePair)UE_LOG(LogTemp,Display,TEXT("PaceWait tick=%d ms=%.4f"),Tick,(FPlatformTime::Seconds()-Started)*1000.);
+#endif
+}
+
+void FPhysicalPair::FinishOne(Yard::Drive& G,bool Sent)
+{
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
+    const auto Request=Contact;
+    Contact={};
+    const bool Playable=Request.Playable, Covering=Request.Covering;
+    const bool TestPressure=Request.Pressure, Triple=Request.Triple;
     struct FReply { FPacket State; float Info[5]; FPhysicalPose Extra; } R{};
     static_assert(sizeof(R)==272*sizeof(float));
     const auto ReplySize=Triple?sizeof(R):185*sizeof(float);
-    const bool Sent=ReadRecoveries() && SendPacket(&Q,RequestSize)==int64(RequestSize);
     float Packet[272+27]{};
     const auto Received=Sent?ReceivePacket(Packet,sizeof(Packet)):-1;
     const int SocketError=Received<0?errno:0;
@@ -474,7 +521,7 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
         static const bool Review=FParse::Param(FCommandLine::Get(),TEXT("YardThrowsCheck"));
         if (Review && (Next.Counter[0]>=0 || R.Info[1]>0))
             UE_LOG(LogTemp,Display,TEXT("Catch pressure limit=%.3f previous=%.3f load=%.3f entered=%d"),
-                Q.Pressure[0],Q.Pressure[1],CoverageLoad,int(Next.Counter[0]>=0));
+                Request.Limit,Request.Load,CoverageLoad,int(Next.Counter[0]>=0));
     }
     if (Next.Counter[0]<0)
     {
@@ -589,7 +636,7 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
     Stopped=Wrap.update(int(R.Info[3]),HeldRunner.p.y*(Yard::offense(Actor[0])?1.f:-1.f),
         HeldRunner.v.length(),Yard::tackleMatchup(G,Actor[0],Actor[1]),
         Playable && !Covering && !Resumed && !Grounded && !KickLive && !HurdleMask && G.carrier==Actor[0]);
-    if (First || Changed || Tick%30==0 || (ClearTicks==77 && Fade>=1 && Q.Header[2]==0))
+    if (First || Changed || Tick%30==0 || (ClearTicks==77 && Fade>=1 && Request.PriorResume==0))
         UE_LOG(LogTemp,Display,TEXT("OneHit tick=%d contacts=%.0f grip=%.0f calls=%.0f/%.0f hip=%.3f/%.3f lean=%.1f down=%d recovery=%d stable=%d blend=%.2f resumed=%d"),
             Tick,Result.Counter[5],R.Info[3],Result.Counter[3],Result.Counter[4],
             Result.Body[0].Hip[2],Result.Body[1].Hip[2],R.Info[4],int(Grounded),int(Recovering),ClearTicks,Weight,int(Resumed));
@@ -654,7 +701,10 @@ bool FPhysicalPair::ReadRecoveries()
     FAnswer Packet[16];
     const int Count=FMath::CountBits(PendingMask);
     const auto Bytes=sizeof(FAnswer)*Count;
+    static const bool MeasureGetup=FParse::Param(FCommandLine::Get(),TEXT("StepStudy"));
+    const double GetupStart=MeasureGetup?FPlatformTime::Seconds():0.;
     if(ReceivePacket(Packet,sizeof(Packet))!=int64(Bytes)) return false;
+    if(MeasureGetup)UE_LOG(LogTemp,Display,TEXT("PaceGetup ms=%.4f"),(FPlatformTime::Seconds()-GetupStart)*1000.);
     int Row=0;
     for(int I=0; I<16; ++I)
     {
@@ -680,6 +730,9 @@ bool FPhysicalPair::ReadRecoveries()
 void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
 {
 #if PLATFORM_LINUX || PLATFORM_WINDOWS
+#if !UE_BUILD_SHIPPING
+    if(Prefetch && FParse::Param(FCommandLine::Get(),TEXT("BenchSync")))return;
+#endif
     if(Prefetch && (Socket<0 || PendingMask || ReadyMask)) return;
     if(!PendingMask && !ReadyMask)
     {

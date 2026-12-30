@@ -7,6 +7,8 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
     using R=Yard::MatchRules;
     static int F=0,Errors=0;
     ++F;
+    if((F==40 || F==559) && FParse::Param(FCommandLine::Get(),TEXT("KickShots")))
+        FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Kick-%d.png"),F),false,false);
     const int Off=MatchClock.openingReceiver;
     auto Tap=[&](FKey Id,int At)
     {
@@ -33,6 +35,8 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
             EKeys::Gamepad_RightX,IE_Axis,Axis,true,FPlatformTime::Cycles64()));
     }
     if(F==8)Test(FMath::Abs(ViewYaw)<179,TEXT("kick return free camera"));
+    if(F==10)Test(KickEye.X<Kicks.place.y*100 && KickLook.X>KickEye.X,TEXT("kickoff behind kicking team"));
+    if(F==120)Test(Kicks.stage==ST::Flight && KickEye.X>KickLook.X,TEXT("kickoff flight behind receiver"));
     Tap(EKeys::F,78);
     if(F==95)Test(Kicks.fair,TEXT("call fair catch"));
     if(F==436)Test(!KickActive && CallingPlay && Choice[0]==Off && !PlayCorner,TEXT("offense after catch"));

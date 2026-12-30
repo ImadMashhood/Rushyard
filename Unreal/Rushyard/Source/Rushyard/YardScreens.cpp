@@ -84,9 +84,11 @@ void AYardHUD::DrawHUD()
         return;
     LeftEdge = (Canvas->SizeX - 1600 * HudScale) * .5;
     TopEdge = (Canvas->SizeY - 900 * HudScale) * .5;
+    RingRequested=false;
     if(MatchNet.State!=FMatchLink::Offline)
     {
         RoomDraw();
+        if(PlayerRing)PlayerRing->SetVisibility(RingRequested);
         DrawNowPlaying();
         return;
     }
@@ -121,11 +123,12 @@ void AYardHUD::DrawHUD()
     }
     const bool Field=Overlay==EOverlay::Off && !Gathering() &&
         (!MatchClock.enabled || MatchClock.screen==Yard::MatchRules::Field);
-    if(Field && ShowNames && !PassFilm && !PassCheck)DrawPlayerNames();
     if(Overlay==EOverlay::Off && MatchClock.enabled && (KickActive || MatchClock.screen!=Yard::MatchRules::Field))DrawFixture();
     else if(Overlay==EOverlay::Off && Gathering())DrawCalls();
     else if(Overlay==EOverlay::Off)PassHUD();
     else DrawOverlay();
+    if(PlayerRing)PlayerRing->SetVisibility(RingRequested);
+    if(Field && ShowNames && !PassFilm && !PassCheck)DrawPlayerNames();
     if(Training.active() && Overlay==EOverlay::Off)DrawTraining();
     if(Field && Practice.ended && !KickActive && Recap.Player>=0)DrawRecap();
     DrawNowPlaying();

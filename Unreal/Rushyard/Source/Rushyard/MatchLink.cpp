@@ -375,7 +375,7 @@ bool FMatchLink::Poll()
             if(View.DraftMode)
             {
                 Yard::MatchSquads Squads;
-                if(!Squads.loadDraft(View.Club[0],View.Club[1],View.Draft.First,View.Draft.Count,View.DraftPool))
+                if(!Squads.loadDraft(View.Club[0],View.Club[1],View.Draft.First,View.Draft.Count,View.DraftPool,View.Draft.Seed))
                     return Lost();
                 if(View.Draft.Phase==Yard::DraftFlow::Reveal &&
                     (!View.Draft.Count || View.Draft.Last!=View.DraftPool[View.Draft.picker()][(View.Draft.Count-1)/2]))

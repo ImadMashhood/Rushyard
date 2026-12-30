@@ -125,7 +125,7 @@ void AYardHUD::ReadMovement()
     }
 }
 
-void AYardHUD::OneTick(float Dt)
+void AYardHUD::ProfileContactFrame()
 {
     static const bool ProfileDrill=FParse::Param(FCommandLine::Get(),TEXT("DrillTiming"));
     if(ProfileDrill && PassLab)
@@ -134,15 +134,24 @@ void AYardHUD::OneTick(float Dt)
         static double Prior=0;
         const double Now=FPlatformTime::Seconds();
         if(Prior>0 && PassFrame>=24)
-            UE_LOG(LogTemp,Display,TEXT("DrillTiming frame=%d mode=%d ms=%.3f"),PassFrame,
-                Physical.Tick>=0?2:Physical.Flying?1:0,(Now-Prior)*1000.);
+            UE_LOG(LogTemp,Display,TEXT("DrillTiming frame=%d mode=%d ms=%.3f physics=%d pending=%d debt=%.3f step=%d"),PassFrame,
+                Physical.Tick>=0?2:Physical.Flying?1:0,(Now-Prior)*1000.,Physical.Tick,int(Physical.Contact.Pending),BalanceDebt*1000,DrillTick);
         Prior=Now;
     }
+}
+
+void AYardHUD::OneTick(float Dt)
+{
+    // A timing run may drive the exact same inputs once per simulated step.
+    // This keeps the eight keeper attempts comparable at different render rates.
+    static const bool StudySteps=FParse::Param(FCommandLine::Get(),TEXT("StepStudy")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("ContainCheck")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("SeriesCheck"));
+    const bool TimedSteps=StudySteps && PassCheck;
     // Give the stationary breakaway check time for both actors to recover.
     const int TrialTicks=OneFrames && (InputCase==32 || InputCase==33) ? (InputCase==32?180:195) : InputCase>=8 && InputCase<20 ? 120 : (InputCase==6 || InputCase>=22) ? 460 : 360;
     // Exercise the same Slate key queue as the Linux window. No synthetic
     // movement vectors or direct writes to the player controller.
-    static const bool WindowCheck=FParse::Param(FCommandLine::Get(),TEXT("YardWindowTest"));
     static const bool KeyCheck=FParse::Param(FCommandLine::Get(),TEXT("YardKeyCheck"));
     if (OneCheck && KeyCheck)
     {
@@ -259,7 +268,7 @@ void AYardHUD::OneTick(float Dt)
         const bool Start=Key(EKeys::Enter) || ((BeforeInput==P::Ready || Practice.ended || BeforeInput==P::Miss) &&
             (SpinPressed || Key(EKeys::SpaceBar)));
         SpotPlay();
-        PassInput(Start);
+        if(!TimedSteps)PassInput(Start);
         if(MatchClock.kickRun && Kicks.insideGoal && (PlayCorner || MatchNet.Active()) && HasPick() && !RepCall &&
             (Key(EKeys::F) || Key(EKeys::Gamepad_FaceButton_Top)))
         {
@@ -366,7 +375,9 @@ void AYardHUD::OneTick(float Dt)
     if (FieldControl && DrillTick && (Key(EKeys::Enter) || Key(EKeys::Gamepad_FaceButton_Bottom)))
         RepStarted=true;
     constexpr float H=1.f/60;
-    const float RealStep=(OneFrames || OneCheck || PassCheck || PassFilm)?H:FMath::Min(Dt,.067f);
+    static const bool LiveRate=FParse::Param(FCommandLine::Get(),TEXT("LiveRate")) &&
+        (FParse::Param(FCommandLine::Get(),TEXT("PolishCheck")) || FParse::Param(FCommandLine::Get(),TEXT("ContainCheck")));
+    const float RealStep=(OneFrames || OneCheck || (PassCheck && !LiveRate) || PassFilm)?H:FMath::Min(Dt,.067f);
     if (!DrillTick) { LastBallEdge=0; BigHit={}; Contest={}; HaveContactFrame=false; }
     if(Contest.Racing && GameFlow)
     {
@@ -424,11 +435,19 @@ void AYardHUD::OneTick(float Dt)
     const float Rate=OneCheck ? 1.f : FMath::Min(SlowLab?.33f:1.f,BigHit.Rate());
     const float CatchRate=PassLab ? FMath::Min(PickShot.rate(),Backfield.replaySpeed()) : 1.f;
     if(PassLab) Backfield.highlight=FMath::Max(0.f,Backfield.highlight-RealStep);
+    if(TimedSteps)
+        UE_LOG(LogTemp,Display,TEXT("PaceWall frame=%d dt=%.4f used=%.4f scale=%.5f active=%d"),
+            PassFrame,Dt*1000.,RealStep*1000.,FMath::Min(CatchRate,Rate),int(Physical.Tick>=0));
     if (!Contest.Racing) BalanceDebt+=RealStep*FMath::Min(CatchRate,Rate);
     if (!DrillTick) BalanceDebt=FMath::Max(H,BalanceDebt);
     while (!Contest.Racing && BalanceDebt>=H && (FreePlay || DrillTick<TrialTicks))
     {
         BalanceDebt-=H;
+        if(TimedSteps)
+        {
+            if(PassFrame>=8*985){PassInput(false);break;}
+            PassInput(false);
+        }
         if(SpecialStep(H))
         {
             FollowPick();
@@ -572,96 +591,37 @@ void AYardHUD::OneTick(float Dt)
             Backfield.velocityChange=0;
         }
         const bool WasResumed=Physical.Resumed;
-        if (!Settled) AnimatePlayers(H);
-        // Carry the solved hip velocity and planted-foot blend across a
-        // change of primary opponent on the first frame after recovery.
-        if(Training.running() && !RepCall)WatchEscape(H);
-        if(PassLab && !WasResumed && Physical.Resumed && !Physical.Grounded)
-            Backfield.recoverySteps=13;
-        if(PassCheck && DuelMoves[0].SoloRise && Physical.Flying && Physical.Flight[0]%15==0)
-            UE_LOG(LogTemp,Display,TEXT("Solo landing frame=%d hip=%.2f"),Physical.Flight[0],Physical.Result.Body[0].Hip[2]);
-        if (FieldControl) ContactEvents(Settled);
-        if(PassLab)
+        if (!Settled)
         {
-            if(Run.p.y>=Game.spot)Backfield.sackEligible=false;
-            SpillCheck(H);
-            if(Backfield.highlight>0 || (PickShot.active() && !BigHit.Active())) CaptureContact();
-        }
-        if (FieldControl && !RepCall && RepStarted && !(PassLab && Backfield.fumbled))
-        {
-            const FVector Center=BallMesh->GetComponentLocation();
-            const bool Returning=PassLab && HasPick();
-            if(Backfield.pickInGoal && (!Returning || Run.p.y<Yard::FieldLength))Backfield.pickInGoal=false;
-            if(MatchClock.kickRun && Kicks.insideGoal && (!Returning || Run.p.y<Yard::FieldLength))
-                Kicks.insideGoal=false;
-            const float Edge=BallEdge(Returning?-1:1);
-            // One physics frame contains eight substeps. A post-whistle
-            // bounce or reach cannot turn a short tackle into a touchdown.
-            const float LiveEdge=Physical.Grounded && LastBallEdge>0 ?
-                FMath::Lerp(LastBallEdge,Edge,Physical.DownFraction) : Edge;
-            LastBallEdge=Edge;
-            if (Contest.SlamWon())
+            // Only this branch owns the live ball carrier. The catch, kick,
+            // contest and online paths keep their existing ordering.
+            static const bool AsyncEnabled=(FParse::Param(FCommandLine::Get(),TEXT("AsyncSoma")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) && !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
+            const bool Defer=AsyncEnabled && !MatchNet.Active() && !Training.active() &&
+                !OneFrames && !OneCheck && (!PassCheck || LiveRate || FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) &&
+                !PassFilm && !Contest.Special() && !Game.passing && !Physical.Securing;
+            const double MotionStart=TimedSteps?FPlatformTime::Seconds():0.;
+            AnimatePlayers(H,Defer);
+            if(TimedSteps)UE_LOG(LogTemp,Display,TEXT("PaceMotion frame=%d ms=%.4f active=%d queued=%d"),
+                PassFrame,(FPlatformTime::Seconds()-MotionStart)*1000.,int(Physical.Tick>=0),int(Physical.Contact.Pending));
+            if(Physical.Contact.Pending)
             {
-                // This counter consumes the down when the defender hits the turf.
-                if (Contest.Stunned() && (Physical.DefenderDown || Contest.Beat>FDuelContest::Release+45))
-                    RepCall=Yard::Tackle;
-            }
-            else if (FMath::Abs(Run.p.x)>=Yard::Sideline ||
-                (Returning?Run.p.y>=Yard::FieldLength+(PassLab?Yard::BackLine:0.f):Run.p.y<=(PassLab?-Yard::BackLine:0.f)))
-                RepCall=Yard::Out;
-            else if (LiveEdge>=Yard::FieldCm && FMath::Abs(Center.Y)<=Yard::Sideline*100) RepCall=Yard::Touchdown;
-            else if (Physical.Grounded || (GameFlow && Physical.Tick>0 && Physical.Stopped) || (PassLab && Practice.downOnCatch() && Practice.since>=.40f))
-                RepCall=Yard::Tackle;
-            else if (DuelMoves[0].Landed() && (Physical.Tick<0 || Physical.Resumed)) RepCall=Yard::Tackle;
-            else if (Physical.Tick>=480 && !Physical.Resumed) RepCall=Yard::Timeout;
-            // Two-pad collision fallback only for a disconnected solver.
-            if (PassLab && !RepCall && Physical.Socket<0 && Game.block[StopperSlot].other<0 && !DuelMoves[0].Hurdling() &&
-                Game.m[StopperSlot].down<=0 && !DuelMoves[1].Landed() &&
-                (Run.p-Game.m[StopperSlot].p).length()<.65f)
-            {
-                auto& T=Physical.Trace;
-                if(T.Carrier!=RunnerSlot){T.Carrier=RunnerSlot;T.FirstY=Run.p.y;}
-                ++T.Contacts;
-                if(DuelMoves[1].Diving())++T.DiveHits;
-                const bool Evading=DuelMoves[0].Kind && !DuelMoves[0].Diving();
-                if(Yard::shedOffline(Game,RunnerSlot,StopperSlot,DuelMoves[1].Diving() || DuelMoves[1].Driving(),Evading))
+                // A late controller must not accumulate an unbounded queue of
+                // old input. Keep at most two outstanding time intervals.
+                // Each actual controller request still advances exactly one tick.
+                if(BalanceDebt>2*H)
                 {
-                    ++T.Breaks;
-                    Physical.Releases[StopperSlot]={RunnerSlot,Game.clock+.36f};
-                    DuelMoves[1]={};
-                    Backfield.recoverySteps=13;
+                    static const bool ReportDebt=FParse::Param(FCommandLine::Get(),TEXT("DrillTiming"));
+                    if(ReportDebt)UE_LOG(LogTemp,Display,TEXT("PairOverrun ms=%.3f"),(BalanceDebt-2*H)*1000);
+                    BalanceDebt=2*H;
                 }
-                else
-                {
-                    Run.down=Game.m[StopperSlot].down=1;
-                    T.Active=true;
-                    RepCall=Yard::Tackle;
-                }
+                DeferredDuel.Runner=RunnerSlot;
+                DeferredDuel.Stopper=StopperSlot;
+                DeferredDuel.WasResumed=WasResumed;
+                break;
             }
-            if (PassLab && RepCall)
-            {
-                Practice.ended=true;
-                SpotPlay();
-                UE_LOG(LogTemp,Display,TEXT("Receiver whistle call=%d grounded=%d tick=%d at=%.2f"),
-                    RepCall,int(Physical.Grounded),Physical.Tick,Practice.since);
-            }
-            if (RepCall && (OneCheck || OneFrames))
-                UE_LOG(LogTemp,Display,TEXT("GoalPlane frame=%d live=%.2f hip=%.2f"),DrillTick,LiveEdge,Run.p.y*100);
-            if (RepCall)
-                UE_LOG(LogTemp,Display,TEXT("DuelResult result=%d seat=%d time=%.2f"),RepCall,ControlSeat,RepTime);
         }
-        if (FieldControl && (OneCheck || OneFrames) && DrillTick%30==0)
-            UE_LOG(LogTemp,Display,TEXT("DuelState frame=%d seat=%d run=%.2f,%.2f def=%.2f,%.2f result=%d"),
-                DrillTick,ControlSeat,Run.p.x,Run.p.y,Game.m[10].p.x,Game.m[10].p.y,RepCall);
-        if (FieldControl && ((OneCheck && (KeyCheck || InputCase>=22)) || WindowCheck))
-            UE_LOG(LogTemp,Display,TEXT("DuelTrace frame=%d keys=%d v=%.3f,%.3f p=%.3f,%.3f hit=%d recovery=%d blend=%d resumed=%d"),
-                DrillTick,int(MoveHeld),Run.v.x,Run.v.y,Run.p.x,Run.p.y,Physical.Tick,int(Physical.Recovering),int(Physical.HandingBack),int(Physical.Resumed));
-        LastSide=Game.side;
-        if (OneCheck || OneFrames)
-            UE_LOG(LogTemp,Display,TEXT("OnePose frame=%d tick=%d x=%.2f y=%.2f z=%.2f head=%.2f x2=%.2f y2=%.2f z2=%.2f"),
-                DrillTick,Physical.Tick,Landmarks[3][14].X,Landmarks[3][14].Y,Landmarks[3][14].Z,Crown[3].Z,
-                Landmarks[10][14].X,Landmarks[10][14].Y,Landmarks[10][14].Z);
-        ++DrillTick;
+        FinishDuel(RunnerSlot,StopperSlot,WasResumed,Settled);
     }
     if(PickShot.active() && HaveContactFrame)
         DrawContact(FMath::Lerp(BalanceDebt/H,1.f,FMath::SmoothStep(.95f,Yard::InterceptionShot::Duration,PickShot.age)));
@@ -698,6 +658,103 @@ void AYardHUD::OneTick(float Dt)
     if (Study && OneCheck && DrillTick%6==0)
         FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Wrap-%d-%03d.png"),InputCase,DrillTick),false,false);
     if (OneFrames) FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Single-%03d.png"),FilmIndex++),false,false);
+}
+
+void AYardHUD::FinishDuel(int RunnerSlot,int StopperSlot,bool WasResumed,bool Settled)
+{
+    constexpr float H=1.f/60;
+    static const bool WindowCheck=FParse::Param(FCommandLine::Get(),TEXT("YardWindowTest"));
+    static const bool KeyCheck=FParse::Param(FCommandLine::Get(),TEXT("YardKeyCheck"));
+    auto& Run=Game.m[RunnerSlot];
+    // Carry the solved hip velocity and planted-foot blend across a
+    // change of primary opponent on the first frame after recovery.
+    if(Training.running() && !RepCall)WatchEscape(H);
+    if(PassLab && !WasResumed && Physical.Resumed && !Physical.Grounded)
+        Backfield.recoverySteps=13;
+    if(PassCheck && DuelMoves[0].SoloRise && Physical.Flying && Physical.Flight[0]%15==0)
+        UE_LOG(LogTemp,Display,TEXT("Solo landing frame=%d hip=%.2f"),Physical.Flight[0],Physical.Result.Body[0].Hip[2]);
+    if (FieldControl) ContactEvents(Settled);
+    if(PassLab)
+    {
+        if(Run.p.y>=Game.spot)Backfield.sackEligible=false;
+        SpillCheck(H);
+        if(Backfield.highlight>0 || (PickShot.active() && !BigHit.Active())) CaptureContact();
+    }
+    if (FieldControl && !RepCall && RepStarted && !(PassLab && Backfield.fumbled))
+    {
+        const FVector Center=BallMesh->GetComponentLocation();
+        const bool Returning=PassLab && HasPick();
+        if(Backfield.pickInGoal && (!Returning || Run.p.y<Yard::FieldLength))Backfield.pickInGoal=false;
+        if(MatchClock.kickRun && Kicks.insideGoal && (!Returning || Run.p.y<Yard::FieldLength))
+            Kicks.insideGoal=false;
+        const float Edge=BallEdge(Returning?-1:1);
+        // One physics frame contains eight substeps. A post-whistle
+        // bounce or reach cannot turn a short tackle into a touchdown.
+        const float LiveEdge=Physical.Grounded && LastBallEdge>0 ?
+            FMath::Lerp(LastBallEdge,Edge,Physical.DownFraction) : Edge;
+        LastBallEdge=Edge;
+        if (Contest.SlamWon())
+        {
+            // This counter consumes the down when the defender hits the turf.
+            if (Contest.Stunned() && (Physical.DefenderDown || Contest.Beat>FDuelContest::Release+45))
+                RepCall=Yard::Tackle;
+        }
+        else if (FMath::Abs(Run.p.x)>=Yard::Sideline ||
+            (Returning?Run.p.y>=Yard::FieldLength+(PassLab?Yard::BackLine:0.f):Run.p.y<=(PassLab?-Yard::BackLine:0.f)))
+            RepCall=Yard::Out;
+        else if (LiveEdge>=Yard::FieldCm && FMath::Abs(Center.Y)<=Yard::Sideline*100) RepCall=Yard::Touchdown;
+        else if (Physical.Grounded || (GameFlow && Physical.Tick>0 && Physical.Stopped) || (PassLab && Practice.downOnCatch() && Practice.since>=.40f))
+            RepCall=Yard::Tackle;
+        else if (DuelMoves[0].Landed() && (Physical.Tick<0 || Physical.Resumed)) RepCall=Yard::Tackle;
+        else if (Physical.Tick>=480 && !Physical.Resumed) RepCall=Yard::Timeout;
+        // Two-pad collision fallback only for a disconnected solver.
+        if (PassLab && !RepCall && Physical.Socket<0 && Game.block[StopperSlot].other<0 && !DuelMoves[0].Hurdling() &&
+            Game.m[StopperSlot].down<=0 && !DuelMoves[1].Landed() &&
+            (Run.p-Game.m[StopperSlot].p).length()<.65f)
+        {
+            auto& T=Physical.Trace;
+            if(T.Carrier!=RunnerSlot){T.Carrier=RunnerSlot;T.FirstY=Run.p.y;}
+            ++T.Contacts;
+            if(DuelMoves[1].Diving())++T.DiveHits;
+            const bool Evading=DuelMoves[0].Kind && !DuelMoves[0].Diving();
+            if(Yard::shedOffline(Game,RunnerSlot,StopperSlot,DuelMoves[1].Diving() || DuelMoves[1].Driving(),Evading))
+            {
+                ++T.Breaks;
+                Physical.Releases[StopperSlot]={RunnerSlot,Game.clock+.36f};
+                DuelMoves[1]={};
+                Backfield.recoverySteps=13;
+            }
+            else
+            {
+                Run.down=Game.m[StopperSlot].down=1;
+                T.Active=true;
+                RepCall=Yard::Tackle;
+            }
+        }
+        if (PassLab && RepCall)
+        {
+            Practice.ended=true;
+            SpotPlay();
+            UE_LOG(LogTemp,Display,TEXT("Receiver whistle call=%d grounded=%d tick=%d at=%.2f"),
+                RepCall,int(Physical.Grounded),Physical.Tick,Practice.since);
+        }
+        if (RepCall && (OneCheck || OneFrames))
+            UE_LOG(LogTemp,Display,TEXT("GoalPlane frame=%d live=%.2f hip=%.2f"),DrillTick,LiveEdge,Run.p.y*100);
+        if (RepCall)
+            UE_LOG(LogTemp,Display,TEXT("DuelResult result=%d seat=%d time=%.2f"),RepCall,ControlSeat,RepTime);
+    }
+    if (FieldControl && (OneCheck || OneFrames) && DrillTick%30==0)
+        UE_LOG(LogTemp,Display,TEXT("DuelState frame=%d seat=%d run=%.2f,%.2f def=%.2f,%.2f result=%d"),
+            DrillTick,ControlSeat,Run.p.x,Run.p.y,Game.m[10].p.x,Game.m[10].p.y,RepCall);
+    if (FieldControl && ((OneCheck && (KeyCheck || InputCase>=22)) || WindowCheck))
+        UE_LOG(LogTemp,Display,TEXT("DuelTrace frame=%d keys=%d v=%.3f,%.3f p=%.3f,%.3f hit=%d recovery=%d blend=%d resumed=%d"),
+            DrillTick,int(MoveHeld),Run.v.x,Run.v.y,Run.p.x,Run.p.y,Physical.Tick,int(Physical.Recovering),int(Physical.HandingBack),int(Physical.Resumed));
+    LastSide=Game.side;
+    if (OneCheck || OneFrames)
+        UE_LOG(LogTemp,Display,TEXT("OnePose frame=%d tick=%d x=%.2f y=%.2f z=%.2f head=%.2f x2=%.2f y2=%.2f z2=%.2f"),
+            DrillTick,Physical.Tick,Landmarks[3][14].X,Landmarks[3][14].Y,Landmarks[3][14].Z,Crown[3].Z,
+            Landmarks[10][14].X,Landmarks[10][14].Y,Landmarks[10][14].Z);
+    ++DrillTick;
 }
 
 void AYardHUD::DriveRep(float H)
@@ -934,8 +991,8 @@ void AYardHUD::DriveRep(float H)
             // middle of the motion preserves the actual launch position.
             const float MoveX=FMath::Clamp(SlotMotion-Practice.motionOffset,-5.2f*H,5.2f*H);
             Practice.motionOffset+=MoveX;
-            Game.m[6].p=Practice.routeFor(6,0);
-            Game.m[6].v={SlotMotion==Practice.motionOffset?0.f:MoveX/H,0};
+            Game.m[2].p=Practice.routeFor(2,0);
+            Game.m[2].v={SlotMotion==Practice.motionOffset?0.f:MoveX/H,0};
             RoutePaint();
         }
         if(Before==P::Ready && GameFlow && (PlayCorner || MatchNet.Active()))
@@ -1046,7 +1103,15 @@ void AYardHUD::DriveRep(float H)
             (Practice.meet-DB.p).length()<2.65f)
             Practice.choose(Game,P::LayoutCatch);
         if(Backfield.recoverySteps>0)--Backfield.recoverySteps;
-        Practice.step(Game,H,Main,PassImpact() && !Physical.Resumed);
+        // The first wideout used to run a route while the old slot took the
+        // pitch. Reserve him from the snap so the route solver cannot steer
+        // him away from the QB or undo the mesh on the same tick.
+        const bool Relay=Yard::Calls::relay(Practice.script) && RelayStep>=0;
+        const auto ExchangeAction=Relay?Yard::Calls::Off[Practice.script].action:Yard::Calls::Drop;
+        const bool WideMesh=Relay && ExchangeAction!=Yard::Calls::HalfPass && ExchangeAction!=Yard::Calls::Flicker;
+        const int MeshRunner=!Relay?-1:!WideMesh?3:RelayStep==2?2:1;
+        Practice.step(Game,H,Main,(PassImpact() && !Physical.Resumed) ||
+            (Before==P::Reading && WideMesh && Game.receiver==1));
         if(Game.passing && Practice.airborne && Practice.loose)
         {
             for(int J : Yard::Scrimmage::Offense)if(PracticeActive(J))
@@ -1065,8 +1130,6 @@ void AYardHUD::DriveRep(float H)
             Physical.ResetOne(Game.receiver,Backfield.nearest(Game,Game.receiver,DeepCorner.active),true);
             Backfield.recoverySteps=13;
         }
-        const int MeshRunner=Yard::Calls::relay(Practice.script) && RelayStep>=0 ?
-            (Practice.script==36 || Practice.script==38?6:RelayStep==0 || Practice.script==34?3:RelayStep==1?6:2):-1;
         Backfield.routes(Game,Practice,H,Physical.Tick>=0?Physical.Actor[0]:-1,MeshRunner);
         int Protected=0;
         if(Backfield.spread && Coverage.active && Before!=P::Ready)
@@ -1074,7 +1137,7 @@ void AYardHUD::DriveRep(float H)
             for(int J : Yard::Scrimmage::PlayersOnField)
                 if(Physical.Recovery[J].Active() || (Physical.Tick>=0 && (J==Physical.Actor[1] || J==Physical.Actor[0])))
                     Protected|=1<<J;
-            if(Practice.loose)for(int J:{4,5,Yard::CenterSlot})Game.detach(J,.12f);
+            if(Practice.loose)for(int J:{4,5,6,Yard::CenterSlot})Game.detach(J,.12f);
             else if(Before==P::Reading || Before==P::Flight)
             {
                 if((PlayCorner || MatchNet.Active()) && (CoverMove.AirTick()>0 || CoverMove.Driving() || DuelRequests[1]==FDuelMove::HitStick || DuelRequests[1]==FDuelMove::Dive ||
@@ -1474,7 +1537,7 @@ void AYardHUD::RepCamera(float Dt)
     const bool Defense=ControlSeat==1;
     // During a contested catch the DB wins possession before the return
     // state is set. Do not let the route-tracking camera fight the orbit.
-    const bool CoverView=PassLab && FieldDefense() && (MatchClock.kickRun || !HasPick()) && !(Contest.Special() && PickShot.slot>=0);
+    const bool CoverView=PassLab && !GameFlow && FieldDefense() && (MatchClock.kickRun || !HasPick()) && !(Contest.Special() && PickShot.slot>=0);
     if(CoverView && Practice.phase!=Yard::PassPractice::Ready)
     {
         // The ball and receiver can pass behind the user without rotating
@@ -1491,7 +1554,7 @@ void AYardHUD::RepCamera(float Dt)
     const auto Direction=ViewToField({0,1});
     const FVector Forward(Direction.y,Direction.x,0);
     const float Facing=Direction.y;
-    const FVector ViewCenter=PassLab ? Landmarks[UserSlot()][14] : Defense ? Stop : Run;
+    const FVector ViewCenter=PassLab ? Landmarks[GameFlow?Game.carrier:UserSlot()][14] : Defense ? Stop : Run;
     const FVector Other=Defense ? Run : Stop;
     float Pitch=FMath::DegreesToRadians(ViewPitch);
     // Camera-relative steering and dive aim share the same heading.

@@ -70,7 +70,7 @@ void AYardHUD::ChooseCard()
     PassReset(true);
     Practice.script=Attack;
     Practice.splitBack=Sheet::canFlex(Attack) && (PlayCorner?FMath::FRand()<.31f:bool(PackageIndex&1));
-    for(int J:{1,2,6,3})Game.m[J].p=Practice.routeFor(J,0);
+    for(int J:{1,2,3})Game.m[J].p=Practice.routeFor(J,0);
     if(Sheet::ground(Attack))RunCall=Attack>=48?Attack-48:8;
     SetScheme(MatchNet.Active()?DefenseCall:PlayCorner?Pick:CoverageMode-1);
     RoutePaint();
@@ -354,7 +354,7 @@ int AYardHUD::ReadPocket() const
 {
     int Open=-1;float Best=-100;
     const auto& QB=Game.m[0];
-    for(int J:{1,2,6,3})
+    for(int J:{1,2,3})
     {
         const auto& A=Game.m[J];
         if(!PracticeActive(J) || A.down>0 || Physical.Recovery[J].Active())continue;
@@ -440,7 +440,7 @@ void AYardHUD::DrawCalls()
             const int Side=Flipped?-1:1;
             const bool Ground=Sheet::ground(Pick);
             auto Point=[&](Yard::V V){return FVector2D(CX+V.x*6.35f,BY-V.y*4.8f);};
-            for(int J:{1,2,6,3})
+            for(int J:{1,2,3})
             {
                 auto Prev=Point(Sheet::route(Pick,J,0,Side,0,PackageIndex&1));
                 const auto C=J==Call.first?Volt:J==3?Amber:Sky;
@@ -461,7 +461,7 @@ void AYardHUD::DrawCalls()
                 }
             }
             if(Backfield.eight)Disc(CX+16,BY+12,4,Muted);
-            for(int J:{-1,1})
+            for(int J:{-1,0,1})
             {
                 Panel(CX+J*10-3,BY-1,6,6,Muted);
                 Path({CX+J*10,BY},{CX+J*10+(Ground?Side*Sheet::lane(Pick):J*6.f),BY-16},Muted,true);
@@ -481,7 +481,7 @@ void AYardHUD::DrawCalls()
                 Path(B,{CX+Lane*9,BY-89},Volt,true);
             }
             Caption(Sets[Call.set],X+15,Y+17,14,Muted,true,false);
-            const int Target=Call.first==6?3:Call.first==3?4:Call.first;
+            const int Target=Call.first;
             const FString Read=Ground?(Target==0?TEXT("QB"):Target==4?TEXT("RB"):TEXT("WR")):
                 FString::Printf(TEXT("READ %d"),Target);
             Caption(Read,X+305,Y+17,14,Volt,true);
@@ -490,10 +490,10 @@ void AYardHUD::DrawCalls()
         {
             for(int J:Yard::Scrimmage::Defense)if(PracticeActive(J))
             {
-                const bool Rush=Sheet::Def[Pick].rush==J || (Pick==15 && J==10) || J==11;
-                const bool Zone=J==9 || J==12 || J==10 || J==15 || (Pick>=3 && Pick<=5) || Pick==11;
-                const float Lane=J==7?-97:J==8?99:J==13?53:J==11?0:J==12?33:J==10?-36:J==15?-26:0;
-                const float Depth=J==15?121:J==9?96:J==10?53:J==11?12:J==12?45:Pick==5?70:Pick==2?52:30;
+                const bool Rush=Sheet::Def[Pick].rush==J || (Pick==15 && J==10) || J==11 || J==12;
+                const bool Zone=J==9 || J==13 || J==10 || J==15 || (Pick>=3 && Pick<=5) || Pick==11;
+                const float Lane=J==7?-97:J==8?99:J==13?53:J==11?-14:J==12?14:J==10?-36:J==15?-26:0;
+                const float Depth=J==15?121:J==9?96:J==10?53:J==11?12:J==12?12:Pick==5?70:Pick==2?52:30;
                 const auto C=Rush?Amber:Zone?Sky:Volt;
                 FVector2D A(CX+(Flipped?-Lane:Lane),BY-Depth);
                 Disc(A.X,A.Y,5.8f,C);

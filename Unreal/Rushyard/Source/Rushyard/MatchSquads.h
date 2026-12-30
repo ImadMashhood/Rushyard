@@ -10,12 +10,33 @@ struct MatchSquads
 {
     static constexpr int Positions[2][8]={{0,1,2,6,3,4,5,14},{8,7,13,10,9,11,12,15}};
     static constexpr const char* Roles[2][8]={
-        {"QUARTERBACK","WIDEOUT 1","WIDEOUT 2","SLOT","RUNNING BACK","LEFT TACKLE","RIGHT TACKLE","FULLBACK"},
-        {"CORNER 1","CORNER 2","NICKEL","MIDDLE LB","SAFETY","NOSE TACKLE","OUTSIDE LB","DEEP SAFETY"}};
+        {"QUARTERBACK","WIDEOUT 1","WIDEOUT 2","CENTER","RUNNING BACK","LEFT GUARD","RIGHT GUARD","FULLBACK"},
+        {"CORNER 1","CORNER 2","OUTSIDE LB","MIDDLE LB","SAFETY","LEFT DT","RIGHT DT","DEEP SAFETY"}};
     bool active=false,draft=false;
     int clubs[2]={0,1},round=0;
     int pool[2][10]{},starter[2][2][8]{};
     int picks[2]{};
+    static constexpr int BoardSize=40;
+    int board[BoardSize]{};
+    bool offered(int id) const
+    {
+        for(int candidate:board)if(candidate==id)return true;
+        return false;
+    }
+    // Partial Fisher-Yates with fixed-width arithmetic on both peers.
+    void deal(unsigned seed)
+    {
+        static_assert(sizeof(unsigned)==4 && PoolCount>=BoardSize);
+        int ids[PoolCount];
+        for(int i=0;i<PoolCount;++i)ids[i]=i;
+        for(int i=0;i<BoardSize;++i)
+        {
+            seed=seed*1664525u+1013904223u;
+            int j=i+int((static_cast<unsigned long long>(seed)*(PoolCount-i))>>32);
+            board[i]=ids[j];
+            ids[j]=ids[i];
+        }
+    }
     int brand(int club) const {return club==MirrorClub?clubs[0]:club;}
     int team(int club) const {return club==clubs[0]?0:1;}
     int player(int club,int index) const
@@ -27,12 +48,12 @@ struct MatchSquads
         const int id=player(club,index);
         return Players[id/10][id%10];
     }
-    void reset(int user,int cpu,bool custom)
+    void reset(int user,int cpu,bool custom,unsigned seed=0)
     {
         *this={};clubs[0]=user;clubs[1]=cpu;draft=custom;
         for(int t=0;t<2;++t)for(int i=0;i<10;++i)pool[t][i]=clubs[t]*10+i;
         if(user==cpu)clubs[1]=MirrorClub;
-        if(!draft)prepare();
+        if(draft)deal(seed);else prepare();
     }
     int owner(int id) const
     {
@@ -42,7 +63,7 @@ struct MatchSquads
     }
     bool draftPlayer(int Seat,int Id)
     {
-        if(!draft || Seat<0 || Seat>1 || picks[Seat]==10 || Id<0 || Id>=PoolCount || owner(Id)>=0)return false;
+        if(!draft || Seat<0 || Seat>1 || picks[Seat]==10 || Id<0 || Id>=PoolCount || !offered(Id) || owner(Id)>=0)return false;
         pool[Seat][picks[Seat]++]=Id;
         round=picks[0]<picks[1]?picks[0]:picks[1];
         if(round==10)prepare();
@@ -50,18 +71,19 @@ struct MatchSquads
     }
     int draftCpu(int Seat) const
     {
-        constexpr int RolesToFill[10]={0,1,4,5,2,6,3,7,5,3};
-        constexpr int Units[10]={0,0,0,1,0,0,1,1,0,1};
+        constexpr int RolesToFill[10]={0,1,4,5,2,3,6,3,5,6};
+        constexpr int Units[10]={0,0,0,1,0,0,1,1,0,0};
         const int Pick=picks[Seat];
         int Best=-1;
-        for(int Id=0;Id<PoolCount;++Id)
+        if(Pick>=10)return -1;
+        for(int Id:board)
             if(owner(Id)<0 && (Best<0 || grade(Id,Units[Pick],RolesToFill[Pick])>grade(Best,Units[Pick],RolesToFill[Pick])))
                 Best=Id;
         return Best;
     }
-    bool loadDraft(int Home,int Away,int First,int Count,const int (&Pool)[2][10])
+    bool loadDraft(int Home,int Away,int First,int Count,const int (&Pool)[2][10],unsigned seed=0)
     {
-        reset(Home,Away,true);
+        reset(Home,Away,true,seed);
         if(First<0 || First>1 || Count<0 || Count>20)return false;
         for(int I=0;I<Count;++I)
         {
@@ -72,9 +94,9 @@ struct MatchSquads
     }
     bool choose(int id,int randomIndex)
     {
-        if(!draft || round==10 || id<0 || id>=PoolCount || owner(id)>=0)return false;
-        int available[PoolCount-1],count=0;
-        for(int j=0;j<PoolCount;++j)if(j!=id && owner(j)<0)available[count++]=j;
+        if(!draft || round==10 || id<0 || id>=PoolCount || !offered(id) || owner(id)>=0)return false;
+        int available[BoardSize-1],count=0;
+        for(int j:board)if(j!=id && owner(j)<0)available[count++]=j;
         return draftPlayer(0,id) && draftPlayer(1,available[randomIndex%count]);
     }
     static int grade(int id,int unit,int role)
@@ -84,12 +106,12 @@ struct MatchSquads
         if(unit==0)
         {
             if(role==0)return s.pass*4+s.moving;
-            if(role<=3)return s.hands*3+int(100*p.pace);
+            if(role<=2)return s.hands*3+int(100*p.pace);
             if(role==4)return s.secure*2+int(160*p.pace);
             return int(200*p.power)+s.impact;
         }
-        if(role==5)return s.impact+s.tackle+int(140*p.power);
-        if(role==3 || role==6)return s.tackle*2+s.cover+s.impact;
+        if(role==5 || role==6)return s.impact+s.tackle+int(140*p.power);
+        if(role==3 || role==2)return s.tackle*2+s.cover+s.impact;
         return s.cover*3+s.hands+int(80*p.pace);
     }
     void prepare()

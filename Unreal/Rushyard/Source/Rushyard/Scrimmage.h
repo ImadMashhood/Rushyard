@@ -11,7 +11,7 @@ struct Scrimmage
     static constexpr int Offense[]={1,2,6,3,0,4,5,CenterSlot};
     static constexpr int Defense[]={8,7,13,10,9,11,12,DeepSlot};
     static constexpr int PlayersOnField[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,CenterSlot,DeepSlot};
-    static bool line(int j){return j==4 || j==5 || j==11;}
+    static bool line(int j){return j==4 || j==5 || j==6 || j==11 || j==12;}
     bool spread=false,eight=false;
     // Ordinary running only. A catch retains entry momentum through the
     // gather and collisions still use the measured velocity at contact.
@@ -29,17 +29,18 @@ struct Scrimmage
     // fullback off the line, with the second end playing linebacker.
     void alignLine(Drive& g) const
     {
-        g.m[4].p={-.82f,g.spot-.55f};
-        g.m[5].p={ .82f,g.spot-.55f};
-        g.m[11].p={0,g.spot+.79f};
-        g.m[12].p={3.1f,g.spot+3.85f};
+        g.m[4].p={-1.32f,g.spot-.55f};
+        g.m[5].p={ 1.32f,g.spot-.55f};
+        g.m[6].p={0,g.spot-.55f};
+        g.m[11].p={-1.08f,g.spot+.79f};
+        g.m[12].p={1.08f,g.spot+.79f};
         if(eight)g.m[CenterSlot].p={1.85f,g.spot-2.35f};
     }
     void pocket(Drive& g,float dt,int user,int busy,bool released,bool cpuPocket=false)
     {
         const auto& qb=g.m[0];
+        auto blockSide=[&](int j,int end)
         {
-            const int j=4,end=11;
             auto& guard=g.m[j];auto& rush=g.m[end];
             for(int k:{j,end})
             {
@@ -71,7 +72,7 @@ struct Scrimmage
             const V gap=rush.p-qb.p;
             const bool edge=sign*arm.x>1.65f;
             const bool beaten=rush.p.y<guard.p.y-.38f;
-            if(!occupied && user!=end)
+            if(!occupied && user!=end && !released)
             {
                 V aim=arm;
                 if(!beaten && gap.length()>2.2f)
@@ -79,17 +80,16 @@ struct Scrimmage
                     aim.x+=sign*(edge?1.65f:.58f);
                     aim.y+=edge?1.24f:.42f;
                 }
-                if(released) aim=g.ball+V{sign*1.5f,-.65f};
                 approach(rush,aim,7.25f+.016f*(g.ability(end).impact-70),24,dt);
             }
             if(guard.down>0 || (busy&(1<<j)))return;
             // Slide into the lane between the pads and the passer. No lock
             // from behind, after a shed, or on a player already in flight.
-            const V point=rush.p+(arm-rush.p).unit()*.72f;
+            const V point=rush.p+rush.v*.085f+(arm-rush.p).unit()*.68f;
             V screen=point;
             if(!beaten && !released) screen.y=lo(g.spot-.3f,point.y);
             if(released)screen=g.ball+V{sign*2.f,-1.4f};
-            approach(guard,screen,beaten?6.3f:5.25f,24,dt);
+            approach(guard,screen,beaten?6.75f:5.95f,30,dt);
             if(!occupied && !released && !beaten && (rush.p-guard.p).length()<.98f &&
                (rush.p-qb.p).length()>.85f)
             {
@@ -103,13 +103,15 @@ struct Scrimmage
                         g.block[j].duration=g.block[end].duration=g.block[j].duration+.98f;
                 }
             }
-        }
+        };
+        blockSide(4,11);
+        blockSide(5,12);
     }
-    // The other guard picks up a blitz or a free nose. The fullback
+    // The center reads both guards and checks for a blitz. The fullback
     // stays deeper to protect the passer on 8v8 downs.
     void protectMiddle(Drive& g,float dt,int busy,bool released)
     {
-        pickUp(g,dt,busy,released,5);
+        pickUp(g,dt,busy,released,6);
         if(eight)pickUp(g,dt,busy,released,CenterSlot);
     }
     void pickUp(Drive& g,float dt,int busy,bool released,int c)
@@ -131,20 +133,47 @@ struct Scrimmage
             return;
         }
         const V qb=g.m[0].p;
-        V target={limit(qb.x*.52f+.85f,-3.4f,3.4f),lo(g.spot-.55f,qb.y+(c==5?2.5f:1.1f))};
+        V target={limit(qb.x*.52f,-3.4f,3.4f),lo(g.spot-.55f,qb.y+(c==6?2.5f:1.1f))};
         if(released)target=V{g.ball.x*.25f,g.spot+1.4f};
-        int mark=-1;float best=7.f;
+        int mark=-1;float best=8.5f;
         if(!released)for(int j:Defense)
         {
             const auto& d=g.m[j];
-            if(!defender(j) || d.down>0 || (busy&(1<<j)) || g.block[j].other>=0 || (j==11 && d.p.y>g.spot && c==5))continue;
+            if(!defender(j) || d.down>0 || (busy&(1<<j)) || g.block[j].other>=0)continue;
             const V lane=qb-d.p;
+            // Give each guard first contact unless the rusher slips inside.
+            if((j==11 || j==12) && d.p.y>g.spot-.6f && mag(d.p.x)>.62f &&
+               g.m[j-7].down<=0 && !(busy&(1<<(j-7))))continue;
             const float cost=lane.length()+.3f*(d.p-center.p).length();
             if(cost>=best || Drive::dot(d.v,lane.unit())<.4f)continue;
             best=cost; mark=j;
-            target=d.p+lane.unit()*lo(.88f,lane.length()*.45f);
+            target=d.p+d.v*.09f+lane.unit()*lo(.88f,lane.length()*.45f);
         }
-        approach(center,target,5.8f,25,dt);
+        // Help on the nearest inside shoulder without taking ownership of
+        // the guard's block. A new free threat takes priority on every tick.
+        if(!released && c==6 && mark<0 && seal.shed<=0)
+        {
+            int help=-1;
+            for(int j:{11,12})if(g.block[j].other==j-7 && !(busy&(1<<j)))
+            {
+                const float gap=(g.m[j].p-qb).length();
+                if(gap<best){best=gap;help=j;}
+            }
+            if(help>=0)
+            {
+                auto& rush=g.m[help];
+                const float side=help==11?-1.f:1.f;
+                target=rush.p+V{-.72f*side,-.37f};
+                if((center.p-rush.p).length()<.94f && mag(rush.p.x-qb.x)<2.75f)
+                {
+                    const float slide=side*dt*1.32f;
+                    rush.p.x+=slide;
+                    g.m[help-7].p.x+=slide;
+                    center.contact=hi(center.contact,.08f);
+                }
+            }
+        }
+        approach(center,target,6.4f,30,dt);
         if(mark>=0 && (center.p-g.m[mark].p).length()<1.f &&
            (center.p-qb).length()<(g.m[mark].p-qb).length())
         {
@@ -188,7 +217,7 @@ struct Scrimmage
     void routes(Drive& g,const PassPractice& p,float dt,int simulated,int meshRunner=-1)
     {
         if(!spread || p.phase==PassPractice::Ready || p.phase>PassPractice::Flight || p.loose || p.ended)return;
-        for(int j:{1,2,6,3})
+        for(int j:{1,2,3})
         {
             if((j==2 && meshRunner>=0 && p.script>=0 && Calls::Off[p.script].action==Calls::Double) || j==meshRunner || (j==3 && (exchange || !hasBack)) || j==g.receiver || j==simulated || g.m[j].down>0)continue;
             auto& a=g.m[j];
@@ -204,7 +233,7 @@ struct Scrimmage
     {
         int best=1;
         float high=-100;
-        for(int j:{1,2,6,3})
+        for(int j:{1,2,3})
         {
             if(!enabled(j) || g.m[j].down>0)continue;
             const V point=g.m[j].p+g.m[j].v*.46f;

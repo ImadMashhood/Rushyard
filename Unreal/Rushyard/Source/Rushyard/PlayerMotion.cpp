@@ -101,11 +101,14 @@ struct FArmCue
 };
 } // namespace
 
-// MSVC's optimizer takes several minutes on this pose routine.
-#if PLATFORM_WINDOWS && !defined(__clang__)
-#pragma optimize("", off)
-#endif
-void AYardHUD::AnimatePlayers(float Dt)
+static FRunTrial& MotionTrial()
+{
+    static FRunTrial State;
+    return State;
+}
+
+// Keep the per-athlete pose solver optimized in packaged Windows builds.
+void AYardHUD::AnimatePlayers(float Dt,bool Defer)
 {
     for(int I=0;I<16;++I)
     {
@@ -116,14 +119,10 @@ void AYardHUD::AnimatePlayers(float Dt)
     }
     for(auto& Row:Physical.KitLoad)for(auto& Load:Row)Load=FVector::ZeroVector;
     const bool Ready = Game.phase == Yard::Huddle, Dead = Game.phase == Yard::Dead && !(PassLab && Practice.phase==Yard::PassPractice::Miss);
-    const auto& Performance=Personality.now;
-    float GloveShow=0;
-    const bool Whistled=PassLab && Practice.ended && !Ready;
     const bool Huddling=Ready && Gathering();
     const bool Reset = MotionSerial == -1 || LastSide != Game.side || (Ready && MotionSerial >= 0);
     Rhythm += Dt;
-    static const bool DynamicMotion=FParse::Param(FCommandLine::Get(),TEXT("DynamicMotion"));
-    static FRunTrial Trial;
+    auto& Trial=MotionTrial();
     Trial.Update(Game,Dt);
     if (OneHit || SevenPair)
     {
@@ -222,22 +221,18 @@ void AYardHUD::AnimatePlayers(float Dt)
         {
             Physical.DriveHit=Playable && !Contesting && (DuelMoves[1].PowerHit() ||
                 (Physical.Tick>=0 && Physical.Tick<12 && Physical.DriveHit));
-            Physical.OneStep(Game,Playable,Contesting && !Practice.loose);
+            Physical.OneStep(Game,Playable,Contesting && !Practice.loose,Defer);
+            if(Physical.Contact.Pending)
+            {
+                auto& D=DeferredDuel;
+                D.Playable=Playable;D.Contesting=Contesting;D.WasHit=WasHit;
+                D.Ready=Ready;D.Dead=Dead;D.Reset=Reset;D.Huddling=Huddling;D.TrialActive=!!Trial.Frames;
+                return;
+            }
             if(Physical.Tick>=0)
                 for(int J:Physical.Actor) if(J>=0) Physical.Recovery[J]={};
         }
-        if(Contesting && !WasHit && PassImpact() && Game.passing && Practice.airborne && !Practice.loose && Practice.left(Game)>.065f)
-            Backfield.flag=true;
-        if(Contesting && Practice.loose && Physical.Tick==1)
-            UE_LOG(LogTemp,Display,TEXT("Loose collision pair=%d/%d"),Physical.Actor[0],Physical.Actor[1]);
-        if(Contesting && !WasHit && PassImpact())
-            UE_LOG(LogTemp,Display,TEXT("Air collision frame=%d until=%.3f"),PassFrame,Practice.left(Game));
-        Physical.Kick=Physical.Slam=false;
-        // Preserve the entry pose through the first three physics blend ticks.
-        if (Playable && !Contesting && Physical.Tick==3) DuelMoves[0]=DuelMoves[1]=FDuelMove{};
-        if (Playable && Physical.Resumed && DefenderReady>=FPhysicalPair::PlayBalance)
-            Physical.OtherWeight=1.f-FMath::SmoothStep(0.f,float(FPhysicalPair::PlayBlend),
-                float(DefenderReady-FPhysicalPair::PlayBalance+1));
+        FinishPairMotion(Playable,Contesting,WasHit);
     }
     else
     {
@@ -245,6 +240,32 @@ void AYardHUD::AnimatePlayers(float Dt)
         if(Seven && Ready) Physical.ClearRecoveries();
         else if(Seven && Dt>0) Physical.AdvanceRecoveries(Game);
     }
+    PosePlayers(Dt,Ready,Dead,Reset,Huddling,!!Trial.Frames);
+}
+
+void AYardHUD::FinishPairMotion(bool Playable,bool Contesting,bool WasHit)
+{
+    if(Contesting && !WasHit && PassImpact() && Game.passing && Practice.airborne && !Practice.loose && Practice.left(Game)>.065f)
+        Backfield.flag=true;
+    if(Contesting && Practice.loose && Physical.Tick==1)
+        UE_LOG(LogTemp,Display,TEXT("Loose collision pair=%d/%d"),Physical.Actor[0],Physical.Actor[1]);
+    if(Contesting && !WasHit && PassImpact())
+        UE_LOG(LogTemp,Display,TEXT("Air collision frame=%d until=%.3f"),PassFrame,Practice.left(Game));
+    Physical.Kick=Physical.Slam=false;
+    // Preserve the entry pose through the first three physics blend ticks.
+    if (Playable && !Contesting && Physical.Tick==3) DuelMoves[0]=DuelMoves[1]=FDuelMove{};
+    if (Playable && Physical.Resumed && DefenderReady>=FPhysicalPair::PlayBalance)
+        Physical.OtherWeight=1.f-FMath::SmoothStep(0.f,float(FPhysicalPair::PlayBlend),
+            float(DefenderReady-FPhysicalPair::PlayBalance+1));
+}
+
+void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddling,bool TrialActive)
+{
+    auto& Trial=MotionTrial();
+    const auto& Performance=Personality.now;
+    float GloveShow=0;
+    const bool Whistled=PassLab && Practice.ended && !Ready;
+    static const bool DynamicMotion=FParse::Param(FCommandLine::Get(),TEXT("DynamicMotion"));
     if(!KickActive && PassLab && Dt>0 && !Ready && !Contest.Striking() && !Contest.Racing)
     {
         Traffic(Dt);
@@ -267,6 +288,11 @@ void AYardHUD::AnimatePlayers(float Dt)
             else Gloves.diver[J].plan.lastRoot=Game.m[J].p;
         }
     }
+    // Established independent recoveries no longer need launch samples.
+    // Overlap their next step with skinning. The pending mask prevents
+    // double submission at the end of the frame. Keep live pairs ordered.
+    if(Dt>0 && !Ready && Seven && Physical.Tick>=0 && !Physical.Securing && !MatchNet.Active())
+        Physical.AdvanceRecoveries(Game,true);
     using PassDrill=Yard::PassPractice;
     const float Release = PassLab ? PassDrill::Release : RushAir::ReleaseTime(Game, Fourth);
     const float ThrowTime = Game.passing ? Game.travel : 0;
@@ -319,6 +345,13 @@ void AYardHUD::AnimatePlayers(float Dt)
             Movers[I].Valid=false;
             continue;
         }
+#if !UE_BUILD_SHIPPING
+        static const bool FarTest=FParse::Param(FCommandLine::Get(),TEXT("BenchDistant"));
+        if(FarTest && PassCheck && !Ready && !Reset && Dt>0 && ((I+DrillTick)&1) && Movers[I].Valid &&
+           I!=Game.carrier && I!=Game.receiver && I!=Physical.Actor[0] && I!=Physical.Actor[1] &&
+           I!=Physical.Helper && !Physical.Recovery[I].Active() && Game.block[I].other<0 &&
+           (P.p-Game.m[Game.carrier].p).length()>12.f)continue;
+#endif
         if (LastSide != Game.side || KitIDs[I] != P.id)
             UpdateKit(I);
         auto *Body = Bodies[I];
@@ -1005,7 +1038,7 @@ void AYardHUD::AnimatePlayers(float Dt)
         // A side view resolves changing shoulder width and helmet travel.
         // Small rotation limits protect against foreshortening on the far side.
         const float FilmDrive=Freedom*ArmDrive*(1-Open)*(1-AccentMix);
-        const float RunWarp=DynamicMotion && !KickActive && !Trial.Frames && !PhysicalHit ?
+        const float RunWarp=DynamicMotion && !KickActive && !TrialActive && !PhysicalHit ?
             FilmDrive*Sprint*(1-Brake)*(1-Ease(.05f,.55f,CutLoad)) : 0.f;
         Lean-=RunWarp*(4+3*Burst);
         Twist=Mix(Twist,FMath::Clamp(.81f*RunFrame.v[2],-23.f,23.f),FilmDrive*.46f);
@@ -2292,9 +2325,9 @@ void AYardHUD::AnimatePlayers(float Dt)
     if (PassLab && (Ready || (!Game.passing && Holder==0 && !Game.committed && !DuelMoves[0].Kind && Game.call!=Yard::Incomplete)))
         Ball=Ready ? Palm[0]+FVector(0,0,4) : CatchPoint(0);
     // Snap from the center through to the QB before the exchange window.
-    if(PassLab && Backfield.eight && (Ready || Game.clock<.155f))
+    if(PassLab && Backfield.spread && (Ready || Game.clock<.155f))
     {
-        const FVector SnapSpot=Field({0,Game.spot-.10f},16);
+        const FVector SnapSpot=Field({Game.m[6].p.x,Game.spot-.10f},16);
         const double T=Ready?0.:Ease(0,.155f,Game.clock);
         Ball=FMath::Lerp(SnapSpot,Ball,T)+FVector(0,0,54*T*(1-T));
         Spin.Pitch=FMath::Lerp(38.,Spin.Pitch,T);
@@ -2607,9 +2640,6 @@ void AYardHUD::AnimatePlayers(float Dt)
         Physical.AdvanceRecoveries(Game,true);
 }
 
-#if PLATFORM_WINDOWS && !defined(__clang__)
-#pragma optimize("", on)
-#endif
 
 void AYardHUD::PoseEquipment(int I)
 {

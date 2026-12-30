@@ -17,7 +17,7 @@ void AYardHUD::StartFixture()
     for(int Club:Choice)for(int I=0;I<10;++I)PortraitAtlas(Squads.player(Club,I));
     OpeningDefense=PlayCorner;
     LocalClub=Choice[int(PlayCorner)];
-    Downs={};Stats={};Downs.home=Squads.active?Squads.clubs[0]:Choice[0];BreakNotice=0;
+    Downs={};Stats={};Downs.home=Squads.active?Squads.clubs[MatchNet.Active()?0:LocalSide]:Choice[0];BreakNotice=0;
     PutUnit(Choice[1],35*Yard::YardMetres,true);
     StartKick(ST::Kickoff);
 }
@@ -170,7 +170,7 @@ void AYardHUD::StartKick(ST::Kind Type)
     KickPower=Kicks.cpuPower();
     KickUser=PlayCorner?(Kicks.goal()?10:Kicks.returner):Kicks.kicker;
     Game.ctrl=KickUser;
-    ViewYaw=PlayCorner?180.f:0.f;
+    ViewYaw=Kicks.goal()?0.f:180.f;
     ViewPitch=Kicks.goal()?22.f:31.f;
     Aiming=false;
     MotionSerial=-1;KickEye=FVector::ZeroVector;
@@ -208,7 +208,7 @@ void AYardHUD::FinishKick()
             if(Free>=0)
             {
                 if(PlayCorner)UserCorner=Free;else Backfield.chosen=Free;
-                if(FieldView()==FieldViews::Classic)
+                if(!GameFlow && FieldView()==FieldViews::Classic)
                 {
                     const auto To=Game.ball-Game.m[Free].p;
                     ViewYaw=FMath::RadiansToDegrees(FMath::Atan2(To.x,To.y));
@@ -268,7 +268,7 @@ void AYardHUD::TickKick(float Dt)
     auto& K=Kicks;
     auto Key=[this](FKey Id){return Pressed(Id);};
     auto Held=[this](FKey Id){return Holding(Id);};
-    if(PlayCorner && Dt>0)UpdateDuelView(Dt);
+    if(PlayCorner && !K.goal() && Dt>0)UpdateDuelView(Dt);
     KickWait+=Dt;
     const bool Tap=Dt>0 && KickWait>.12f && (Key(EKeys::SpaceBar)||Key(EKeys::Enter)||Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::LeftMouseButton));
     const bool WasDone=K.stage==ST::Done;
@@ -325,7 +325,7 @@ void AYardHUD::TickKick(float Dt)
         if(!Mask)Stick={AxisValue(EKeys::Gamepad_LeftX),AxisValue(EKeys::Gamepad_LeftY)};
         if(Stick.length()<=.19f)Stick={};
         if(Stick.length()>1)Stick=Stick.unit();
-        if(PlayCorner)Stick=ViewToField(Stick);
+        Stick=ViewToField(Stick);
         if(Key(EKeys::Tab)||Key(FootballPad()?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_RightThumbstick))
             KickUser=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickUser,PlayCorner);
         Game.ctrl=KickUser;
@@ -353,6 +353,7 @@ void AYardHUD::TickKick(float Dt)
             }
             if(Prev==ST::Approach && K.stage>=ST::Flight)
             {
+                if(K.kind==ST::Kickoff)KickEye=FVector::ZeroVector;
                 CueField(TEXT("Boot"),.75f,1.1f,K.kicker);
                 if(PlayCorner && K.goal() && K.fieldable())KickUser=K.returner;
                 if(!PlayCorner && KickUser==K.kicker && !K.goal())
@@ -371,30 +372,30 @@ void AYardHUD::TickKick(float Dt)
     Target.X+=560;
     Target.Z=FMath::Max(78.,Target.Z);
     FVector Eye=Target+FVector(-1580,60,475+Air*200);
-    if(PlayCorner)
+    if(K.kind==ST::Kickoff && K.stage<ST::Flight)
     {
-        const auto& Man=Game.m[KickUser];
-        const FVector Human(Man.p.y*100,Man.p.x*100,115);
+        // Frame the entire run-up behind the kicker. Cut on boot contact.
+        const auto& Boot=Game.m[K.kicker].p;
+        Target=Base+FVector(300,Boot.x*30,25);
+        Eye=FVector(FMath::Min(double(K.place.y*100-1100),double(Boot.y*100-550)),Boot.x*65,460);
+    }
+    else if(!K.goal())
+    {
+        const auto& Receiver=Game.m[K.returner];
+        const FVector Human(Receiver.p.y*100,Receiver.p.x*100,115);
         const auto Heading=ViewToField({0,1});
         const FVector Forward(Heading.y,Heading.x,0);
-        const float Pitch=FMath::DegreesToRadians(K.goal()?ViewPitch:ViewPitch-6.f);
-        const float Range=K.goal()?1380.f:1590.f;
-        Target=Human+Forward*(K.goal()?240.:360.)+(At-Human).GetClampedToMaxSize(620)*.23;
-        Eye=Target-Forward*(Range*FMath::Cos(Pitch))+FVector::UpVector*(Range*FMath::Sin(Pitch));
+        const float Tilt=FMath::DegreesToRadians(FMath::Clamp(ViewPitch-5.f,12.f,70.f));
+        Target=Human+Forward*360+(At-Human).GetClampedToMaxSize(620)*.23;
+        Eye=Target-Forward*(1600*FMath::Cos(Tilt))+FVector::UpVector*(1600*FMath::Sin(Tilt));
     }
-    else if(K.goal())
+    else
     {
         const FVector Tee(K.place.y*100,0,80);
         const FVector Track=FMath::Lerp(Tee,At,double(Air));
         const FVector Posts(ST::GoalLine*100,0,450);
         Target=Track+(Posts-Track).GetClampedToMaxSize(2900)*.12;
         Eye=Track+FVector(-1510,35,475);
-    }
-    else if(Air<1.f)
-    {
-        // Leave space behind the kicker on a long run-up.
-        Target=FMath::Lerp(Base+FVector(365,0,5),Target,Air);
-        Eye=FMath::Lerp(Base+FVector(-1510,35,520),Eye,Air);
     }
     const float Blend=KickEye.IsNearlyZero()?1.f:1.f-FMath::Exp(-Dt*8);
     KickEye=FMath::Lerp(KickEye,Eye,Blend);KickLook=FMath::Lerp(KickLook,Target,Blend);

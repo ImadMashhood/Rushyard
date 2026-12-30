@@ -6,6 +6,7 @@ void AYardHUD::OpenHome()
     CanResume=Training.active() || (MatchClock.enabled && MatchClock.screen!=Yard::MatchRules::Final);
     StartOnDefense=MatchClock.enabled?OpeningDefense:PlayCorner;
     const int HomeClub=MatchClock.enabled?LocalClub:Choice[int(PlayCorner)];
+    LocalSide=0;
     PendingTeams[0]=Squads.brand(HomeClub);
     PendingTeams[1]=Squads.brand(Choice[Choice[0]==HomeClub?1:0]);
     EnterOverlay(EOverlay::Home);
@@ -47,14 +48,14 @@ bool AYardHUD::FrontInput()
     {
         if(Key(EKeys::Escape)||Key(EKeys::Gamepad_FaceButton_Right))
         {
-            EnterOverlay(Page::Teams,2);
+            EnterOverlay(Page::Teams,LocalSide);
             return true;
         }
         LocalDraft.advance(GetWorld()->GetDeltaSeconds());
         if(LocalDraft.Phase==Yard::DraftFlow::Picking)
         {
             const int Seat=LocalDraft.turn();
-            const int Id=Seat==0?DraftInput():LocalDraft.Age>=.65f?PendingSquads.draftCpu(Seat):-1;
+            const int Id=Seat==0?DraftInput(PendingSquads):LocalDraft.Age>=.65f?PendingSquads.draftCpu(Seat):-1;
             if(PendingSquads.draftPlayer(Seat,Id))LocalDraft.picked(Id);
         }
         DraftAudio(LocalDraft);
@@ -64,7 +65,7 @@ bool AYardHUD::FrontInput()
     const bool Drills=Overlay==Page::Drills;
     const int Count=Home?7:Drills?4:Teams?3:Picking?10:Backfield.eight?9:8;
     const float Top=Home?313:Drills?299:244,Height=Home?68:Drills?108:55;
-    if(Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_DPad_Right))UsingPad=true;
+    if(Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_LeftStick_Down)||Key(EKeys::Gamepad_RightStick_Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_RightStick_Up)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_RightStick_Left)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right)||Key(EKeys::Gamepad_RightStick_Right))UsingPad=true;
     if(Key(EKeys::Escape)||Key(EKeys::Gamepad_FaceButton_Right)||Key(EKeys::RightMouseButton))
     {
         if(Picking){MenuRow=EditingRole;EditingRole=-1;CueField(TEXT("Back"),.5f);}
@@ -75,17 +76,12 @@ bool AYardHUD::FrontInput()
         }
         else if(Drills)EnterOverlay(Page::Home,2);
         else if(Teams)EnterOverlay(Page::Home,int(DraftMode));
-        else if(Unit)EnterOverlay(Page::AttackUnit,Count-1);
-        else EnterOverlay(Page::Teams,2);
+        else EnterOverlay(Page::Teams,LocalSide);
         return true;
     }
     if(IsLineupPage)
     {
-        if(LineupInput(Unit))
-        {
-            if(Unit)BeginCoinToss();
-            else EnterOverlay(Page::StopUnit);
-        }
+        if(LineupInput(Unit))BeginCoinToss();
         return true;
     }
     const bool LeftClick=Key(EKeys::LeftMouseButton);
@@ -102,11 +98,23 @@ bool AYardHUD::FrontInput()
         }
         PointerX=MX;PointerY=MY;
     }
-    const int Move=int(Key(EKeys::Down)||Key(EKeys::S)||Key(EKeys::Gamepad_DPad_Down))-
-        int(Key(EKeys::Up)||Key(EKeys::W)||Key(EKeys::Gamepad_DPad_Up));
+    if(Teams)
+    {
+        const bool Away=Key(EKeys::Gamepad_LeftTrigger)||Key(EKeys::Q);
+        const bool HomeSide=Key(EKeys::Gamepad_RightTrigger)||Key(EKeys::E);
+        if(Away || HomeSide || (Click && MenuRow<2))
+        {
+            if(Away || HomeSide)MenuRow=int(Away);
+            LocalSide=MenuRow;
+            CueField(TEXT("Tick"),.4f);
+        }
+        if(!Click)MenuRow=LocalSide;
+    }
+    const int Move=Teams?0:int(Key(EKeys::Down)||Key(EKeys::S)||Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_LeftStick_Down)||Key(EKeys::Gamepad_RightStick_Down))-
+        int(Key(EKeys::Up)||Key(EKeys::W)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_RightStick_Up));
     if(Move){MenuRow=(MenuRow+Move+Count)%Count;CueField(TEXT("Tick"),.4f);}
-    int Change=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_RightShoulder))-
-        int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftShoulder));
+    int Change=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right)||Key(EKeys::Gamepad_RightStick_Right)||Key(EKeys::Gamepad_RightShoulder))-
+        int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_RightStick_Left)||Key(EKeys::Gamepad_LeftShoulder));
     const bool Select=Click || Key(EKeys::Enter)||Key(EKeys::SpaceBar)||Key(EKeys::Gamepad_FaceButton_Bottom);
     if(Teams && MenuRow<2 && (Key(EKeys::R) || Key(EKeys::Gamepad_FaceButton_Left)))
     {
@@ -137,7 +145,7 @@ bool AYardHUD::FrontInput()
     }
     else if(Teams)
     {
-        if(MenuRow<2)
+        if(MenuRow<2 && (Click || !Select))
         {
             if(!Change)Change=Click && MX<(MenuRow==0?1175:425)?-1:1;
             int& Club=PendingTeams[MenuRow];
@@ -146,9 +154,13 @@ bool AYardHUD::FrontInput()
         }
         else if(Select)
         {
-            PendingSquads.reset(PendingTeams[0],PendingTeams[1],DraftMode);
-            PoolPage=PendingTeams[0];
-            if(DraftMode){LocalDraft.begin(int(FMath::RandBool()));DraftCue=-1;DraftAudio(LocalDraft);}
+            if(DraftMode)
+            {
+                LocalDraft.begin(int(FMath::RandBool()),FGuid::NewGuid().A);
+                DraftCue=-1;DraftAudio(LocalDraft);
+            }
+            PendingSquads.reset(PendingTeams[LocalSide],PendingTeams[1-LocalSide],DraftMode,LocalDraft.Seed);
+            PoolPage=0;
             EnterOverlay(DraftMode?Page::Draft:Page::AttackUnit);
         }
     }
@@ -159,7 +171,7 @@ namespace
 {
 const FVector2D Formation[2][8]={
     {{501,379},{88,238},{915,238},{501,238},{301,379},{301,238},{701,238},{501,483}},
-    {{88,238},{915,238},{250,381},{478,365},{680,434},{501,238},{755,365},{405,480}}};
+    {{88,238},{915,238},{308,351},{680,351},{386,464},{394,238},{596,238},{588,464}}};
 constexpr float PositionWidth=168,PositionHeight=95;
 const FVector2D LineupFinish(1145,454);
 }
@@ -169,11 +181,23 @@ bool AYardHUD::LineupInput(int Unit)
     const int Count=Backfield.eight?8:7;
     const bool Picking=EditingRole>=0;
     auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
-    const int H=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right))-
-        int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left));
-    const int V=int(Key(EKeys::Down)||Key(EKeys::S)||Key(EKeys::Gamepad_DPad_Down))-
-        int(Key(EKeys::Up)||Key(EKeys::W)||Key(EKeys::Gamepad_DPad_Up));
+    const int H=int(Key(EKeys::Right)||Key(EKeys::D)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right)||Key(EKeys::Gamepad_RightStick_Right))-
+        int(Key(EKeys::Left)||Key(EKeys::A)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_RightStick_Left));
+    const int V=int(Key(EKeys::Down)||Key(EKeys::S)||Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_LeftStick_Down)||Key(EKeys::Gamepad_RightStick_Down))-
+        int(Key(EKeys::Up)||Key(EKeys::W)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_RightStick_Up));
     const bool Back=Key(EKeys::Escape)||Key(EKeys::Gamepad_FaceButton_Right)||Key(EKeys::RightMouseButton);
+    const bool Offense=Key(EKeys::Gamepad_LeftTrigger)||Key(EKeys::Q);
+    const bool Defense=Key(EKeys::Gamepad_RightTrigger)||Key(EKeys::E);
+    auto SwitchUnit=[&](int Next)
+    {
+        if(Unit==Next)return;
+        MenuRow=Picking?EditingRole:MenuRow;
+        EditingRole=-1;
+        if(OnlineLineupUnit>=0)OnlineLineupUnit=Next;
+        else Overlay=Next?EOverlay::StopUnit:EOverlay::AttackUnit;
+        CueField(TEXT("Page"),.5f);
+    };
+    if(Offense || Defense){SwitchUnit(int(Defense));return false;}
     if(Back && Picking)
     {
         MenuRow=EditingRole;EditingRole=-1;
@@ -186,6 +210,10 @@ bool AYardHUD::LineupInput(int Unit)
     if(PlayerOwner->GetMousePosition(X,Y) && HudScale>0)
     {
         X=(X-LeftEdge)/HudScale;Y=(Y-TopEdge)/HudScale;
+        if(Key(EKeys::LeftMouseButton) && Y>=94 && Y<168 && X>=78 && X<1100)
+        {
+            SwitchUnit(int(X>=588));return false;
+        }
         if(Picking && X>=78 && X<1528 && Y>=595 && Y<795)
             Hit=int((X-78)/145);
         else if(!Picking)
@@ -203,7 +231,7 @@ bool AYardHUD::LineupInput(int Unit)
     }
     if(H || V)
     {
-        if(Picking)MenuRow=(MenuRow+10+H+V)%10;
+        if(Picking)MenuRow=(MenuRow+10+(H?H:V))%10;
         else
         {
             auto Center=[&](int I){
@@ -251,9 +279,16 @@ void AYardHUD::DrawLineup(int Unit,bool Online)
     const int SelectedPlayer=Picking?MenuRow:PendingSquads.starter[0][Unit][SelectedRole];
     const auto Muted=Ink(TEXT("213040"));
     const TCHAR* ShortRoles[2][8]={
-        {TEXT("QB"),TEXT("WR"),TEXT("WR"),TEXT("SLOT"),TEXT("RB"),TEXT("LT"),TEXT("RT"),TEXT("FB")},
-        {TEXT("CB 1"),TEXT("CB 2"),TEXT("NICKEL"),TEXT("MLB"),TEXT("S"),TEXT("NT"),TEXT("OLB"),TEXT("FS")}};
-    Caption(Unit?TEXT("SET DEFENSE"):TEXT("SET OFFENSE"),78,132,63,White,true,false);
+        {TEXT("QB"),TEXT("WR"),TEXT("WR"),TEXT("C"),TEXT("RB"),TEXT("LG"),TEXT("RG"),TEXT("FB")},
+        {TEXT("CB 1"),TEXT("CB 2"),TEXT("OLB"),TEXT("MLB"),TEXT("S"),TEXT("LDT"),TEXT("RDT"),TEXT("FS")}};
+    for(int Tab=0;Tab<2;++Tab)
+    {
+        const float Left=78+Tab*510;
+        Slab(Left,94,502,74,10,Tab==Unit?Volt:Muted);
+        const TCHAR* Text=UsingPad?(Tab?TEXT("SET DEFENSE  >  RT"):TEXT("LT  <  SET OFFENSE")):
+            (Tab?TEXT("SET DEFENSE  >  E"):TEXT("Q  <  SET OFFENSE"));
+        Caption(Text,Left+251,131,34,Tab==Unit?Coal:Paper,true);
+    }
     Caption(City[Club],1518,139,25,Volt,true,true);
     Caption(TEXT("FORMATION"),78,184,19,Dim,true,false);
     Panel(78,216,1022,362,Ink(TEXT("132C2A")));
@@ -282,7 +317,7 @@ void AYardHUD::DrawLineup(int Unit,bool Online)
         FMath::RoundToInt(Player.power*100)),1297,350,17,Paper,true,false);
     const bool Ready=!Picking && MenuRow==Count;
     Slab(1145,454,383,73,10,Ready?Volt:Muted);
-    Caption(Unit?(Online?TEXT("READY UP"):TEXT("READY FOR KICKOFF")):TEXT("SET DEFENSE"),
+    Caption(Online?TEXT("READY UP"):TEXT("READY FOR KICKOFF"),
         1336,491,25,Ready?Coal:Paper,true);
     const FString RosterTitle=Picking?FString(TEXT("CHOOSE A PLAYER FOR "))+UTF8_TO_TCHAR(Yard::MatchSquads::Roles[Unit][EditingRole]):
         FString(TEXT("YOUR ROSTER"));
@@ -303,9 +338,9 @@ void AYardHUD::DrawLineup(int Unit,bool Online)
         Caption(Name,X+68.5f,742,FMath::Clamp(215.f/FMath::Max(1,Name.Len()),11.f,17.f),Color,true);
         if(Starter)Caption(TEXT("CURRENT"),X+68.5f,769,13,Hot?Coal:Volt,true);
     }
-    Caption(Picking?(UsingPad?TEXT("LEFT / RIGHT   Browse roster      A   Assign      B   Cancel"):
+    Caption(Picking?(UsingPad?TEXT("LS / RS   Browse roster      A   Assign      B   Cancel"):
         TEXT("LEFT / RIGHT   Browse roster      ENTER   Assign      ESC   Cancel")):
-        (UsingPad?TEXT("D-PAD   Pick position      A   Select      B   Back"):
+        (UsingPad?TEXT("LS / RS   Pick position      A   Select      B   Back"):
         TEXT("ARROWS   Pick position      ENTER   Select      ESC   Back")),78,851,20,Paper,false,false);
 }
 
@@ -368,16 +403,16 @@ void AYardHUD::DrawCoinToss(int Receiving,int Kicking,bool Tails,float Age)
     if(Age>=1.2f)Caption(FString(City[Kicking])+TEXT(" KICKS OFF"),800,731,27,Dim,true);
 }
 
-int AYardHUD::DraftInput()
+int AYardHUD::DraftInput(const Yard::MatchSquads& Pool)
 {
     auto Press=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
-    const int H=int(Press(EKeys::Right)||Press(EKeys::D)||Press(EKeys::Gamepad_DPad_Right))-
-        int(Press(EKeys::Left)||Press(EKeys::A)||Press(EKeys::Gamepad_DPad_Left));
-    const int V=int(Press(EKeys::Down)||Press(EKeys::S)||Press(EKeys::Gamepad_DPad_Down))-
-        int(Press(EKeys::Up)||Press(EKeys::W)||Press(EKeys::Gamepad_DPad_Up));
+    const int H=int(Press(EKeys::Right)||Press(EKeys::D)||Press(EKeys::Gamepad_DPad_Right)||Press(EKeys::Gamepad_LeftStick_Right)||Press(EKeys::Gamepad_RightStick_Right))-
+        int(Press(EKeys::Left)||Press(EKeys::A)||Press(EKeys::Gamepad_DPad_Left)||Press(EKeys::Gamepad_LeftStick_Left)||Press(EKeys::Gamepad_RightStick_Left));
+    const int V=int(Press(EKeys::Down)||Press(EKeys::S)||Press(EKeys::Gamepad_DPad_Down)||Press(EKeys::Gamepad_LeftStick_Down)||Press(EKeys::Gamepad_RightStick_Down))-
+        int(Press(EKeys::Up)||Press(EKeys::W)||Press(EKeys::Gamepad_DPad_Up)||Press(EKeys::Gamepad_LeftStick_Up)||Press(EKeys::Gamepad_RightStick_Up));
     if(H || V)
     {
-        PoolPage=(PoolPage+H+Yard::ClubCount)%Yard::ClubCount;
+        PoolPage=(PoolPage+H+4)%4;
         MenuRow=(MenuRow+V+10)%10;
         CueField(TEXT("Tick"),.4f);
     }
@@ -387,12 +422,12 @@ int AYardHUD::DraftInput()
     {
         X=(X-LeftEdge)/HudScale;Y=(Y-TopEdge)/HudScale;
         if(X>=80 && X<980 && Y>=244 && Y<794){MenuRow=int((Y-244)/55);ClickPick=true;}
-        else if(X>=80 && X<980 && Y>=188 && Y<232)PoolPage=PoolPage/4*4+int((X-80)/225);
+        else if(X>=80 && X<980 && Y>=188 && Y<232)PoolPage=int((X-80)/225);
         else if(X>=490 && X<=725 && Y>=111 && Y<=164)
-            PoolPage=(PoolPage+(X<608?-4:4)+Yard::ClubCount)%Yard::ClubCount;
+            PoolPage=(PoolPage+(X<608?3:1))%4;
     }
     return ClickPick || Press(EKeys::Enter)||Press(EKeys::SpaceBar)||Press(EKeys::Gamepad_FaceButton_Bottom)?
-        PoolPage*10+MenuRow:-1;
+        Pool.board[PoolPage*10+MenuRow]:-1;
 }
 
 void AYardHUD::DraftAudio(const Yard::DraftFlow& Flow)
@@ -414,38 +449,36 @@ void AYardHUD::DrawDraft(const Yard::DraftFlow& Flow,const Yard::MatchSquads& Te
     const auto Club=[&](int Side){return Teams.brand(Teams.clubs[Side]);};
     if(Flow.Phase==D::Coin){DrawDraftCoin(Club(Flow.First),Flow.First==1,Flow.Age,true);return;}
     const bool MyPick=Flow.Phase==D::Picking && Flow.turn()==Seat;
-    const int Selected=PoolPage*10+MenuRow;
+    const int Selected=Teams.board[PoolPage*10+MenuRow];
     const auto Muted=Ink(TEXT("233142"));
-    constexpr const TCHAR* Divisions[]={TEXT("SOUTH"),TEXT("EAST"),TEXT("NORTH"),TEXT("WEST")};
     Caption(TEXT("PLAYER DRAFT"),80,134,61,White,true,false);
     Caption(TEXT("<"),510,138,24,Volt,true);
-    Caption(Divisions[PoolPage/4],608,138,23,Dim,true);
+    Caption(TEXT("POOL OF 40"),608,138,23,Dim,true);
     Caption(TEXT(">"),704,138,24,Volt,true);
     Caption(FString::Printf(TEXT("ROUND %02d / 10"),FMath::Min(10,Flow.round())),874,139,26,Volt,true);
     for(int I=0;I<4;++I)
     {
-        const int Id=PoolPage/4*4+I;
-        Slab(80+225*I,188,218,43,6,PoolPage==Id?ClubInk[Id]:Muted);
-        Caption(City[Id],190+225*I,209,21,PoolPage==Id?White:Dim,true);
+        Slab(80+225*I,188,218,43,6,PoolPage==I?Volt:Muted);
+        Caption(FString::Printf(TEXT("%02d - %02d"),10*I+1,10*I+10),190+225*I,209,21,PoolPage==I?Coal:Paper,true);
     }
     for(int Row=0;Row<10;++Row)
     {
-        const int Id=PoolPage*10+Row,DraftingSeat=Teams.owner(Id);
+        const int Id=Teams.board[PoolPage*10+Row],DraftingSeat=Teams.owner(Id);
         const float Y=244+55*Row;
         const bool Hot=MyPick && Row==MenuRow;
         const auto Color=Hot?Coal:DraftingSeat<0?Paper:Dim;
         Slab(80,Y,890,50,7,Hot?Volt:Muted);
-        Caption(FString::Printf(TEXT("#%02d"),Yard::Players[PoolPage][Row].jersey),114,Y+25,22,Color,true,false);
+        Caption(FString::Printf(TEXT("#%02d"),Yard::Players[Id/10][Id%10].jersey),114,Y+25,22,Color,true,false);
         Caption(RosterName(Id).ToUpper(),208,Y+25,23,Color,true,false);
         Caption(UTF8_TO_TCHAR(Yard::NativePosition[Id]),696,Y+25,20,Color,true);
         Caption(DraftingSeat<0?TEXT("AVAILABLE"):City[Club(DraftingSeat)],851,Y+25,18,Color,true);
     }
     Panel(1018,188,510,606,Coal);
-    Slab(1018,188,510,118,10,ClubInk[PoolPage]);
-    if(!DrawPortrait(Selected,1100,316,124))Crest(PoolPage,1095,245,93);
+    Slab(1018,188,510,118,10,ClubInk[Selected/10]);
+    if(!DrawPortrait(Selected,1100,316,124))Crest(Selected/10,1095,245,93);
     const auto Name=RosterName(Selected).ToUpper();
     Caption(Name,1180,246,FMath::Clamp(470.f/FMath::Max(1,Name.Len()),13.f,25.f),White,true,false);
-    const auto& Mark=Yard::Scouting[PoolPage][MenuRow];
+    const auto& Mark=Yard::Scouting[Selected/10][Selected%10];
     const int Ratings[]={Mark.pass,Mark.hands,Mark.cover,Mark.tackle,Mark.secure,Mark.jump};
     const TCHAR* Labels[]={TEXT("PASS"),TEXT("HANDS"),TEXT("COVER"),TEXT("TACKLE"),TEXT("SECURITY"),TEXT("JUMP")};
     for(int I=0;I<6;++I)
@@ -461,7 +494,7 @@ void AYardHUD::DrawDraft(const Yard::DraftFlow& Flow,const Yard::MatchSquads& Te
         Caption(FString::Printf(TEXT("%s   %d / 10"),City[Club(I)],Teams.picks[I]),1050,Y,22,I==Seat?Volt:Dim,true,false);
         if(Teams.picks[I])Caption(RosterName(Teams.pool[I][Teams.picks[I]-1]).ToUpper(),1050,Y+28,20,Paper,true,false);
     }
-    if(MyPick)Caption(TEXT("ARROWS   Browse clubs and players      ENTER / A   Draft player"),80,842,20,Paper,false,false);
+    if(MyPick)Caption(TEXT("STICK / ARROWS   Browse pool      ENTER / A   Draft player"),80,842,20,Paper,false,false);
     else
     {
         const bool Round=Flow.Phase==D::Round,Reveal=Flow.Phase==D::Reveal;
@@ -586,7 +619,8 @@ void AYardHUD::DrawFront()
             Slab(X-343,181,686,469,27,Coal);
             Slab(X-341,183,682,369,25,ClubInk[Club]);
             Slab(X-343,177,686,Hot?9:3,1,Accent);
-            Caption(T?TEXT("AWAY    /    CPU"):TEXT("HOME    /    YOU"),X,221,25,White,true);
+            Caption(T?(LocalSide?TEXT("LT    AWAY    /    YOU"):TEXT("LT    AWAY    /    CPU")):
+                (LocalSide?TEXT("HOME    /    CPU    RT"):TEXT("HOME    /    YOU    RT")),X,221,25,White,true);
             // Mirror the shell, keeping the printed club mark readable.
             if(Art[7])
             {
@@ -629,8 +663,8 @@ void AYardHUD::DrawFront()
         const bool Hot=MenuRow==2;
         Slab(466,691,668,84,12,Hot?Volt:MutedInk);
         Caption(DraftMode?TEXT("DRAFT PLAYERS   >"):TEXT("SET LINEUP   >"),800,733,33,Hot?Coal:Paper,true);
-        Help=UsingPad?TEXT("UP / DOWN   Focus      LEFT / RIGHT   Change      X   Random team      A   Select      B   Back"):
-            TEXT("UP / DOWN   Focus      LEFT / RIGHT   Change      R   Random team      ENTER   Select      ESC   Back");
+        Help=UsingPad?TEXT("LT / RT   Away / Home      LS / RS   Change team      X   Random      A   Continue      B   Back"):
+            TEXT("Q / E   Away / Home      LEFT / RIGHT   Change team      R   Random      ENTER   Continue      ESC   Back");
     }
     Caption(Help,87,851,20,Paper,false,false);
 }

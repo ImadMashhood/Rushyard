@@ -86,7 +86,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
         if(F==At+119)
         {
             UE_LOG(LogTemp,Display,TEXT("Book case id=%d phase=%d step=%d runner=%d passer=%d"),Id[K],Practice.phase,RelayStep,Game.carrier,Game.m[0].id);
-            if(K<2 || K==5)Verify(Backfield.run && Game.carrier==(K==1?2:6),TEXT("receiver exchange"));
+            if(K<2 || K==5)Verify(Backfield.run && Game.carrier==(K==1?2:1),TEXT("receiver exchange"));
             else if(K>=6 && K<=9)Verify(Backfield.run && (Game.carrier==3 || (K==8 && Game.carrier==0)),TEXT("ground series"));
             else Verify(Practice.releaseGrade>0 && (K>4 || RelayStep==-1),TEXT("pass after exchange"));
         }

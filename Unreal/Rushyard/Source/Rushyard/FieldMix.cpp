@@ -420,7 +420,9 @@ void AYardHUD::MenuMusic()
     if(MenuSong && (Skip || !Pregame))
     {
         MenuSong->FadeOut(.32f,0);
-        MenuSong=nullptr;MusicStream=nullptr;MusicFile.Reset();NowPlaying.Reset();
+        MenuSong=nullptr;MusicStream=nullptr;MusicFile.Reset();
+        // Keep the previous title across skips and menu re-entry. The HUD
+        // draws it only while MenuSong exists.
         UE_LOG(LogTemp,Display,TEXT("Menu music fade"));
     }
     if(!Pregame)return;
@@ -428,14 +430,40 @@ void AYardHUD::MenuMusic()
     {
         static const TCHAR* TracksList[]={
             TEXT("GHOST"),TEXT("POP YA CHEST"),TEXT("Godspeed"),TEXT("THIEVEN"),TEXT("HOPE HAPPY"),
-            TEXT("This Is Literally Hardf")
+            TEXT("This Is Literally Hardf"),TEXT("Kanye Leak"),
+            TEXT("82.481"),TEXT("Don't"),TEXT("Feel Nothing"),TEXT("Forget To Hold On"),
+            TEXT("nadong acid new"),TEXT("Opted Out"),TEXT("untitled"),TEXT("World's Finest"),
+            TEXT("Written In The Stars")
         };
-        for(int K=0;K<UE_ARRAY_COUNT(TracksList) && !MusicFile;++K)
+        // Use a separate random stream so changing songs never advances
+        // the gameplay random sequence. TrackIndex holds the unplayed bits.
+        static FRandomStream MusicRandom(static_cast<int32>(FGuid::NewGuid().A));
+        constexpr int Count=UE_ARRAY_COUNT(TracksList);
+        static_assert(Count>0 && Count<31);
+        int& Remaining=TrackIndex;
+        const FString MusicFolder=FPaths::ProjectContentDir()/TEXT("League/MenuMusic");
+        FString Paths[Count];
+        int Available=0,Previous=0;
+        for(int I=0;I<Count;++I)
         {
-            NowPlaying=TracksList[TrackIndex];
-            TrackIndex=(TrackIndex+1)%UE_ARRAY_COUNT(TracksList);
-            const auto Path=FPaths::ProjectContentDir()/TEXT("League/MenuMusic")/(NowPlaying+TEXT(".pcm"));
-            MusicFile.Reset(IFileManager::Get().CreateFileReader(*Path,FILEREAD_Silent));
+            Paths[I]=MusicFolder/(FString(TracksList[I])+TEXT(".pcm"));
+            if(IFileManager::Get().FileSize(*Paths[I])>0)Available|=1<<I;
+            if(NowPlaying==TracksList[I])Previous=1<<I;
+        }
+        while(Available && !MusicFile)
+        {
+            Remaining&=Available;
+            if(!Remaining)Remaining=Available;
+            // Exclude the last track only for this draw. It still belongs
+            // to the next round, and a single playable song may loop.
+            const int Eligible=(Remaining&~Previous)?(Remaining&~Previous):Remaining;
+            int Bag[Count],Size=0;
+            for(int I=0;I<Count;++I)if(Eligible&(1<<I))Bag[Size++]=I;
+            const int Pick=Bag[MusicRandom.RandRange(0,Size-1)];
+            Available&=~(1<<Pick);
+            Remaining&=~(1<<Pick);
+            MusicFile.Reset(IFileManager::Get().CreateFileReader(*Paths[Pick],FILEREAD_Silent));
+            if(MusicFile)NowPlaying=TracksList[Pick];
         }
         if(!MusicFile){NowPlaying.Reset();return;}
         MusicStream=NewObject<USoundWaveProcedural>(this);

@@ -8,6 +8,12 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("CallCheck")) &&
     static float WhistleSpot=0;
     static Yard::V Presnap;
     ++Frame;
+    if(FParse::Param(FCommandLine::Get(),TEXT("PocketTape")))
+    {
+        if(Frame>=112 && Frame<352 && !(Frame%2))
+            FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Pocket-%03d.png"),(Frame-112)/2),false,false);
+        if(Frame==355){FPlatformMisc::RequestExit(false);return;}
+    }
     auto Expect=[&](bool Ok,const TCHAR* What){
         if(!Ok)++Fail;
         UE_LOG(LogTemp,Display,TEXT("CallCheck %s frame=%d %s"),Ok?TEXT("PASS"):TEXT("FAIL"),Frame,What);
@@ -17,7 +23,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("CallCheck")) &&
             PlayerOwner->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),
                 Key,Frame==At?IE_Pressed:IE_Released,Frame==At?1.f:0.f,false,FPlatformTime::Cycles64()));
     };
-    if((Frame==24 || Frame==42 || Frame==106 || Frame==179 || Frame==334 || Frame==373 || Frame==452 || Frame==607 || Frame==710)
+    if(!FParse::Param(FCommandLine::Get(),TEXT("PocketTape")) && (Frame==24 || Frame==42 || Frame==106 || Frame==179 || Frame==334 || Frame==373 || Frame==452 || Frame==607 || Frame==710)
         && !FParse::Param(FCommandLine::Get(),TEXT("nullrhi")))
         FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Call-%d.png"),Frame),true,false);
     if(Frame==9 || Frame==14 || Frame==19 || Frame==23)CallTime=Frame==9?4.5f:Frame==14?8.f:Frame==19?13.f:0.f;
@@ -64,7 +70,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("CallCheck")) &&
         const auto Saved=Game;
         Game.clock=Backfield.autoRelease+.55f;
         int K=7;
-        for(int J:{1,2,6,3})
+        for(int J:{1,2,3})
         {
             auto& D=Game.m[K++];
             const float T=FMath::Clamp((Game.m[J].p-Game.m[0].p).length()/25.f+.21f,.34f,1.15f);

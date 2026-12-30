@@ -180,11 +180,21 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
     if(F==271){PadLayout=1;ResetSide(false);Practice.snap(Game);}
     Tap(EKeys::Gamepad_LeftTrigger,273,7);
     Tap(EKeys::Gamepad_FaceButton_Top,275);
-    if(F==278)TestCamera(Practice.phase==Play::Flight && Game.receiver==6,TEXT("classic LT+Y slot"));
+    if(F==278)TestCamera(Practice.phase==Play::Flight && Game.receiver==3,TEXT("classic LT+Y back"));
+    // The original dive spawn is now the snapping center's position.
+    // Test his pickup first. Then isolate the open-lane dive with him outside.
+    if(F==279)
+    {
+        PadLayout=0;ResetSide(true);Practice.snap(Game);Backfield.autoRelease=8.f;
+        Game.m[UserCorner].p=Game.m[0].p+Yard::V{.1f,3.4f};
+        Game.m[UserCorner].v={0,-5.8f};
+    }
+    if(F==281)TestCamera(Game.block[6].other==UserCorner,TEXT("center stops an inside blitz"));
     if(F==282)
     {
         PadLayout=0;ResetSide(true);Practice.snap(Game);
         Backfield.autoRelease=8.f;
+        Game.m[6].p.x=-2.5f;
         Game.m[UserCorner].p=Game.m[0].p+Yard::V{.1f,2.85f};
         Game.m[UserCorner].v={0,-5.8f};
     }

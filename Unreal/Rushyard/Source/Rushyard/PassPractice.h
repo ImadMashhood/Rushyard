@@ -148,6 +148,19 @@ struct PassPractice : BallMotion
         static constexpr int inside[]={Out,Corner,Go,Post,Drag,Dig,Go,Curl};
         return player==2?farSide[pattern]:player==6?inside[pattern]:pattern;
     }
+    // Break back and work across the field in staggered lanes. Use the
+    // same continuous path for the catch forecast and actual footwork.
+    V extend(V end,int player,float elapsed) const
+    {
+        if(elapsed<=0)return end;
+        const float cycleTime=elapsed*(player==3?1.07f:.86f);
+        const float inward=end.x==0?side:(end.x>0?-1.f:1.f);
+        const float breakDepth=limit((end.y-scrimmage)*.26f,1.4f,4.f);
+        end.x+=inward*(2.85f*(1-std::cos(cycleTime)))+
+            side*(player==2?-1.f:1.f)*.72f*std::sin(cycleTime);
+        end.y-=breakDepth*(.5f-.5f*std::cos(cycleTime*1.37f));
+        return {limit(end.x,-Sideline+.7f,Sideline-.7f),limit(end.y,-EndZone+.6f,FieldLength+EndZone-.8f)};
+    }
     V routeFor(int player,float time) const
     {
         if(script>=0)
@@ -160,15 +173,16 @@ struct PassPractice : BallMotion
                 target=target+releasePoint[player]*(1-u*u*(3-2*u));
                 target.y=limit(target.y,-EndZone+.4f,FieldLength+EndZone-.5f);
             }
-            if(player==6)target.x=limit(target.x+motionOffset,-Sideline+.75f,Sideline-.75f);
-            return target;
+            if(player==2)target.x=limit(target.x+motionOffset,-Sideline+.75f,Sideline-.75f);
+            const auto cut=Calls::Cuts[Calls::routeType(script,player,splitBack)];
+            return extend(target,player,time-cut.delay-.32f-cut.end/7.95f);
         }
         if(player==3)
         {
             // Pause briefly for the handoff, then run a swing into the flat.
             const float t=hi(0,time-swingStart);
             const float s=lo(14.f,7.6f*(t-.32f*(1-std::exp(-t/.32f))));
-            return swingOrigin+V{-side*.88f*s,.46f*s};
+            return extend(swingOrigin+V{-side*.88f*s,.46f*s},player,t-.32f-14.f/7.6f);
         }
         const int route=conceptFor(player);
         static constexpr float cut[]={40,4,6,10,12,12,11,2};
@@ -180,8 +194,8 @@ struct PassPractice : BallMotion
         const float beyond=turn<-1?0:turn>1?turn:.25f*(turn+1)*(turn+1);
         const float sign=player==2?-side:side;
         const float width=player==2?9.f:player==6?3.15f:7.f;
-        return {limit(sign*(width+after[route].x*beyond),-Sideline+.65f,Sideline-.65f),
-                lo(FieldLength+EndZone-1.f,scrimmage+s-beyond+after[route].y*beyond-(player==6?.85f:0.f))};
+        return extend({limit(sign*(width+after[route].x*beyond),-Sideline+.65f,Sideline-.65f),
+                lo(FieldLength+EndZone-1.f,scrimmage+s-beyond+after[route].y*beyond-(player==6?.85f:0.f))},player,time-.32f-finish[route]/7.95f);
     }
     V path(float time) const {return routeFor(lane,time);}
     void selectTarget(Drive& g,int player)

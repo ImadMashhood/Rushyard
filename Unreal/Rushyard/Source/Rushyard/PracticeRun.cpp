@@ -169,11 +169,11 @@ void AYardHUD::Pursuit(float Dt)
     {
         const int Guard=Guards[GIndex];
         const float Pace=Guard==0?7.f:Yard::offense(Guard)?8.35f:CoverFor(Guard).speedFor(Game);
-        if(Guard==6 && Practice.script>=0 && Yard::Calls::Off[Practice.script].action==Yard::Calls::Lateral &&
-           !RelayStep && Game.carrier==1 && Practice.since<1.15f && Game.m[6].down<=0 &&
-           Game.block[6].other<0 && !(Busy&(1<<6)))
+        if(Guard==2 && Practice.script>=0 && Yard::Calls::Off[Practice.script].action==Yard::Calls::Lateral &&
+           !RelayStep && Game.carrier==1 && Practice.since<1.15f && Game.m[2].down<=0 &&
+           Game.block[2].other<0 && !(Busy&(1<<2)))
         {
-            Backfield.approach(Game.m[6],Game.m[1].p+Yard::V{Practice.side*1.2f,-1.05f},8.65f,30,Dt);
+            Backfield.approach(Game.m[2],Game.m[1].p+Yard::V{Practice.side*1.2f,-1.05f},8.65f,30,Dt);
             continue;
         }
         int Fallen=-1;
@@ -583,6 +583,7 @@ void AYardHUD::SpillCheck(float Dt)
         if((GameFlow || FootballPad()) && Runner==UserSlot())B.chance*=1.f-.50f*BallCover;
         if(FootballPad() && Other==UserSlot() && Other==StripSlot && Game.clock<StripUntil)
             B.chance=FMath::Min(1.f,B.chance*1.45f);
+        if(Runner==0)B.chance=FMath::Min(1.f,2.f*B.chance);
         if(Physical.Tick==1 || Physical.Tick==6 || B.draw<B.chance)
             UE_LOG(LogTemp,Display,TEXT("Spill check risk=%.4f big=%d roll=%.3f closing=%.2f change=%.2f"),
                    B.chance,int(B.burst),B.draw,B.closing,B.velocityChange);
@@ -686,7 +687,7 @@ void AYardHUD::RoutePaint()
             Strip(Lane,Finish,.135f);
             Arrow(Finish,Dir);
         }
-        else for(int J:{1,2,6,3})
+        else for(int J:{1,2,3})
         {
             if(J!=1 && !Backfield.spread)continue;
             auto End=Practice.routeFor(J,.23f);

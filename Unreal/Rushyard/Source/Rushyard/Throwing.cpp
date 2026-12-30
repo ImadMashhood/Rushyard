@@ -28,8 +28,11 @@ void AYardHUD::SpotPlay()
         {
             Recap.Club=Choice[Yard::defense(Slot)?1:0];
             Recap.Player=Squads.player(Recap.Club,Game.m[Slot].id);
-            const bool Return=Takeaway || MatchClock.kickRun || Backfield.spills;
-            Recap.Kind=Sack?FPlayRecap::Sack:Backfield.spills?FPlayRecap::Recovery:
+            const bool Return=MatchClock.kickRun;
+            Recap.Kind=Sack?FPlayRecap::Sack:
+                Takeaway && Backfield.spills?FPlayRecap::Takeaway:
+                Takeaway && !Return?FPlayRecap::Interception:
+                Backfield.spills?FPlayRecap::Recovery:
                 Return?FPlayRecap::Return:Practice.releaseGrade>0 && RelayStep<=0?FPlayRecap::Catch:FPlayRecap::Run;
             const float Start=Return?Recap.ReturnStart:Downs.spot;
             const float End=RepCall==Yard::Touchdown?(Takeaway?0.f:Yard::FieldLength):Spot;
@@ -133,7 +136,7 @@ void AYardHUD::PassReset(bool Repeat)
     if(FullSkills)
     {
         const float S=Practice.side;
-        for(int J:{2,6})Game.m[J].p=Practice.routeFor(J,0);
+        Game.m[2].p=Practice.routeFor(2,0);
         Practice.swingOrigin=Game.m[3].p;Practice.swingStart=.25f;
         // Seven different players per side, including after F2 cycles the primary.
         constexpr int Attack[4][7]={{3,4,7,5,6,9,0},{9,4,7,8,0,3,5},{2,5,4,7,6,9,1},{7,2,9,5,0,1,6}};
@@ -145,7 +148,7 @@ void AYardHUD::PassReset(bool Repeat)
             if(Used&(1<<Id))for(int Other:Attack[Choice[0]])if(!(Used&(1<<Other))){Id=Other;break;}
             Game.m[J].id=Id;Used|=1<<Id;
         }
-        // Draw the middle lineman and last defender from unused teammates.
+        // Draw the fullback and last defender from unused teammates.
         // F2 can move any of the ten players into the primary receiver seat.
         if(!Squads.active && Backfield.eight)
         {
@@ -159,7 +162,7 @@ void AYardHUD::PassReset(bool Repeat)
         {
             if(J==Yard::DeepSlot && !Backfield.eight)continue;
             auto& CB=CoverFor(J);
-            const int Mark=J==7?2:J==13?6:J==10?3:1;
+            const int Mark=J==7?2:J==13?3:J==10?3:1;
             if(J!=8 && J!=9)CB.reset(Game,Coverage.active?CoverageMode:0,J);
             if(!Squads.active && J==Yard::DeepSlot)
             {
@@ -171,10 +174,11 @@ void AYardHUD::PassReset(bool Repeat)
             else if(!Squads.active)Game.m[J].id=Stop[Choice[1]][Index++];
             if(!Squads.active)Defended|=1<<Game.m[J].id;
             if(!CB.active){Backfield.inactive|=1<<J;continue;}
-            CB.mark=Mark;CB.zone=J==9 || J==12 || J==Yard::DeepSlot;
+            CB.mark=Mark;CB.zone=J==9 || J==13 || J==Yard::DeepSlot;
             const auto Start=Game.m[Mark].p;
             if(J==Yard::DeepSlot)Game.m[J].p={-1.9f*S,Game.spot+FMath::Min(16.5f,6.45f+.51f*(Yard::FieldLength-Game.spot))};
             else if(J==9)Game.m[J].p={Backfield.eight?1.9f*S:0.f,Game.spot+FMath::Min(11.8f,4.7f+.38f*(Yard::FieldLength-Game.spot))};
+            else if(J==13)Game.m[J].p={3.35f*S,Game.spot+3.7f};
             else if(J==10)Game.m[J].p={-2.1f*S,Game.spot+4.6f};
             else if(J!=8)Game.m[J].p=Start+Yard::V{(J==7?-S:S)*(CoverageMode==2?.95f:-.72f),CoverageMode==3?4.6f:2.65f};
             for(auto& Read:CB.history)Read={Start,{}};
@@ -256,7 +260,7 @@ void AYardHUD::PassReset(bool Repeat)
     DuelRequests[0]=DuelRequests[1]=FDuelMove::Idle;
     SpinBuffer=0;
     DiveAim=SpinStick={};
-    ViewNotice=2.75f;FieldRange=0; ViewYaw=PlayCorner && FieldView()==FieldViews::Classic?180:0;
+    ViewNotice=2.75f;FieldRange=0; ViewYaw=!GameFlow && PlayCorner && FieldView()==FieldViews::Classic?180:0;
     ViewPitch=29;
     MotionSerial=-1;
     ControlSeat=PlayCorner?1:0;
@@ -362,7 +366,29 @@ void AYardHUD::PassInput(bool Snap)
         }
         else if(PassCheck && FParse::Param(FCommandLine::Get(),TEXT("PolishCheck")))
         {
+#if !UE_BUILD_SHIPPING
+            // During real-time testing inject play changes at 3.75 s intervals.
+            // No simulation ticks or rendering frames are forced by this clock.
+            if(FParse::Param(FCommandLine::Get(),TEXT("LiveRate")))
+            {
+                static double StartTime=FPlatformTime::Seconds();
+                const int Now=int((FPlatformTime::Seconds()-StartTime)*60.);
+                if(Now<PassFrame){MoveHeld=1;return;}
+                // Preserve the start of each trial and its outcome sample
+                // even if the render thread missed a frame boundary.
+                if(PassFrame%225!=0)
+                {
+                    const int Next=PassFrame%225<=222?222:225;
+                    PassFrame=FMath::Min(Now,PassFrame+Next-(PassFrame%225));
+                }
+            }
+#endif
             const int Test=PassFrame/225,Step=PassFrame++%225;
+#if !UE_BUILD_SHIPPING
+            if((Test==1 || Test==2 || Test==3 || Test==6 || Test==7) && Step<208 && !(Step%2) &&
+               FParse::Param(FCommandLine::Get(),TEXT("TackleReel")))
+                FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Tackle-%04d.png"),PassFrame),false,false);
+#endif
             if(Test>=8){UE_LOG(LogTemp,Display,TEXT("Polish complete"));FPlatformMisc::RequestExit(false);return;}
             if(!Step)
             {
@@ -735,9 +761,9 @@ void AYardHUD::PassInput(bool Snap)
         Deliver(FieldPad::Slot[Target]);
         Practice.highPass=Modern && Down(EKeys::Gamepad_LeftShoulder);
     }
-    const int KeyIndex=Game.receiver==2?1:Game.receiver==6?2:Game.receiver==3?3:0;
+    const int KeyIndex=Game.receiver==2?1:Game.receiver==3?2:0;
     if(Practice.discard)return;
-    Practice.button(Game,Down(PassKeys[KeyIndex]) || Down(NumKeys[KeyIndex]) || Down(PadKeys[KeyIndex]));
+    Practice.button(Game,(Game.receiver==3 && (Down(PassKeys[3]) || Down(NumKeys[3]) || Down(PadKeys[3]))) || Down(PassKeys[KeyIndex]) || Down(NumKeys[KeyIndex]) || Down(PadKeys[KeyIndex]));
     if (Practice.phase==P::Flight)
     {
         Practice.plant=Movers[Game.receiver].Step-FMath::FloorToFloat(Movers[Game.receiver].Step)<.5f?1.f:-1.f;

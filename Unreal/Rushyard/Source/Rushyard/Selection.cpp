@@ -2,6 +2,7 @@
 #include "Camera/CameraActor.h"
 #include "YardMode.h"
 #include "Engine/Canvas.h"
+#include "ProceduralMeshComponent.h"
 
 int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive) const
 {
@@ -61,74 +62,17 @@ void AYardHUD::SelectNearest()
     }
 }
 
-// Project an annulus in field coordinates. The same mesh follows camera
-// pitch, return orbits and the changing scale of the field at depth.
 void AYardHUD::DrawSelection()
 {
     const int Slot=UserSlot();
-    if(Slot<0 || Slot>=Yard::lineupSize() || !Canvas)return;
+    if(!PlayerRing || Slot<0 || Slot>=Yard::lineupSize())return;
     const auto At=Game.m[Slot].p;
     const FVector Ground(At.y*100,At.x*100,2);
-    const FVector Pixel=Project(Ground);
-    if(Pixel.X<LeftEdge-80 || Pixel.X>LeftEdge+1600*HudScale+80 ||
-       Pixel.Y<TopEdge-80 || Pixel.Y>TopEdge+900*HudScale+80)return;
     const double Now=FPlatformTime::Seconds();
     if(LastSelection!=Slot){LastSelection=Slot;SelectionTime=Now;}
-    const float Pulse=FMath::Clamp(1.f-float(Now-SelectionTime)*3.65f,0.f,1.f);
-    auto Accent=FLinearColor::FromSRGBColor(FColor(213,255,82));
-    Accent.A=.79f;
-    const auto Border=FLinearColor(.015f,.044f,.055f,.24f);
-    const FVector Front=FRotator(0,Movers[Slot].Yaw,0).Vector();
-    const FVector Side(-Front.Y,Front.X,0);
-    auto Screen=[&](const FVector& Offset)
-    {
-        const auto P=Project(Ground+Offset);
-        return FVector2D(P.X,P.Y);
-    };
-    const auto Center=FVector2D(Pixel.X,Pixel.Y);
-    const double Scale=FMath::Clamp(23.*HudScale/FMath::Max(1.,(Screen(FVector::RightVector*58)-Center).Size()),1.,1.4);
-    const double Radius=58*Scale;
-    TArray<FCanvasUVTri> Tris;
-    Tris.Reserve(360);
-    auto Tri=[&](FVector2D A,FVector2D B,FVector2D C,FLinearColor Tint)
-    {
-        FCanvasUVTri& T=Tris.AddDefaulted_GetRef();
-        T.V0_Pos=A;T.V1_Pos=B;T.V2_Pos=C;
-        T.V0_Color=T.V1_Color=T.V2_Color=Tint;
-    };
-    // Four breaks leave the bright band readable over paint or hash marks.
-    constexpr int Steps=48;
-    FVector2D Last[6]{};
-    for(int I=0;I<=Steps;++I)
-    {
-        const float Angle=2*PI*(I+.5f)/Steps;
-        const auto Ray=Front*FMath::Cos(Angle)+Side*FMath::Sin(Angle);
-        const double Outer=Radius+12+24*(1-Pulse);
-        const double Width=2.35+Pulse;
-        const double R[]={Radius-Width-1.25,Radius+Width+1.25,Radius-Width,Radius+Width,Outer,Outer+4};
-        for(int K=0;K<(Pulse>0?6:4);K+=2)
-        {
-            const auto A=Screen(Ray*R[K]),B=Screen(Ray*R[K+1]);
-            if(I && (K!=2 || I%12!=0))
-            {
-                FLinearColor Tint=K?Accent:Border;
-                if(K==4)Tint.A=.5f*Pulse;
-                // Thin the far arc further behind the selected player's legs.
-                if(A.Y<Center.Y && FMath::Abs(A.X-Center.X)<(Screen(Side*Radius)-Center).Size()*.58)Tint.A*=.18f;
-                Tri(Last[K],Last[K+1],B,Tint);
-                Tri(Last[K],B,A,Tint);
-            }
-            Last[K]=A;Last[K+1]=B;
-        }
-    }
-    for(int Layer=0;Layer<2;++Layer)
-    {
-        const double Base=Radius+(Layer?12:9);
-        const double Span=Layer?11:17;
-        Tri(Screen(Front*Base-Side*Span),Screen(Front*(Radius+(Layer?26:32))),
-            Screen(Front*Base+Side*Span),Layer?Accent:Border);
-    }
-    Canvas->K2_DrawTriangle(nullptr,MoveTemp(Tris));
+    const double Pulse=FMath::Clamp(1.-(Now-SelectionTime)*3.65,0.,1.);
+    PlayerRing->SetWorldTransform(FTransform(FRotator(0,Movers[Slot].Yaw,0),Ground,FVector(1.+Pulse*.17)));
+    RingRequested=true;
 }
 
 void AYardHUD::DrawLandingRing(Yard::V Spot)

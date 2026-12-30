@@ -15,7 +15,7 @@ void AYardHUD::RoomDraw()
             S.Draft.Phase<Yard::DraftFlow::Lineups)
         {
             Yard::MatchSquads Teams;
-            if(Teams.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool))
+            if(Teams.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool,S.Draft.Seed))
                 DrawDraft(S.Draft,Teams,Me);
             return;
         }
@@ -119,8 +119,8 @@ void AYardHUD::RoomDraw()
     if(Phase==R::Live || Phase==R::Ready || Phase==R::Kick)Mark(S.Slot[Me],TEXT("YOU"),Volt);
     if(Attack && S.Passing)
     {
-        const int Slots[]={1,2,6,3};
-        for(int I=0;I<4;++I)Mark(Slots[I],FString::FromInt(I+1),White);
+        const int Slots[]={1,2,3};
+        for(int I=0;I<3;++I)Mark(Slots[I],FString::FromInt(I+1),White);
     }
     auto Prompt=[&](const FString& Label)
     {
@@ -158,7 +158,17 @@ void AYardHUD::RoomDraw()
     }
     else if(Phase==R::Ready)Prompt(Attack?TEXT("SPACE OR A    /    SNAP"):TEXT("TAB OR B    /    SWITCH DEFENDER"));
     else if(Phase==R::Try)Prompt(Attack?TEXT("SPACE OR A    /    KICK       2 OR Y    /    GO FOR TWO"):TEXT("TOUCHDOWN    /    AWAITING CONVERSION"));
-    else if(Phase==R::Dead)Prompt(Attack?TEXT("SPACE OR A    /    NEXT PLAY"):TEXT("PLAY OVER"));
+    else if(Phase==R::Dead)
+    {
+        if(S.Power>=0 && S.Power<Yard::PoolCount && S.Accuracy>=FPlayRecap::Recovery && S.Accuracy<=FPlayRecap::Takeaway)
+        {
+            const FString Result=S.Accuracy==FPlayRecap::Interception?TEXT("INTERCEPTION BY "):TEXT("FUMBLE RECOVERED BY ");
+            const FString Gain=S.Accuracy==FPlayRecap::Recovery?FString::Printf(TEXT("   /   %+d YDS"),S.Aim):FString();
+            Prompt(Result+RosterName(S.Power).ToUpper()+Gain);
+            if(Attack)Caption(TEXT("SPACE OR A    /    NEXT PLAY"),800,872,17,White,true);
+        }
+        else Prompt(Attack?TEXT("SPACE OR A    /    NEXT PLAY"):TEXT("PLAY OVER"));
+    }
     else if(Phase==R::Interval)Prompt(TEXT("END OF PERIOD"));
     else if(Phase==R::Final)Prompt(S.Score[Me]==S.Score[1-Me]?TEXT("FINAL    /    TIE       ENTER OR A TO EXIT"):S.Score[Me]>S.Score[1-Me]?TEXT("FINAL    /    YOU WIN       ENTER OR A TO EXIT"):TEXT("FINAL    /    YOU LOSE       ENTER OR A TO EXIT"));
     else if(S.Contest[0]>=0)

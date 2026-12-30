@@ -11,7 +11,7 @@ void AYardHUD::CycleFieldView(int Side,int Delta)
         if(!KickActive && !PickShot.active())
         {
             ViewPitch=29;
-            if(!HasPick())ViewYaw=PlayCorner && FieldView()==FieldViews::Classic?180:0;
+            if(!HasPick())ViewYaw=!GameFlow && PlayCorner && FieldView()==FieldViews::Classic?180:0;
         }
     }
     CueField(TEXT("Choose"),.45f);
@@ -29,7 +29,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     if(!Overview && (Practice.ended || Practice.phase==P::Miss))return;
     const bool Air=Game.passing && Practice.airborne && !Practice.ended;
     const bool Pocket=!PassDuel() && Practice.phase<=P::Flight;
-    const bool Cover=FieldDefense() && (MatchClock.kickRun || !HasPick());
+    const bool Cover=!GameFlow && FieldDefense() && (MatchClock.kickRun || !HasPick());
     const bool Close=Mode==FieldViews::Zoom;
     const bool Wide=Mode==FieldViews::Wide;
     const bool Downfield=Mode==FieldViews::Standard || Wide;
@@ -38,8 +38,9 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
         const auto& P0=Game.m[Slot].p;
         return FVector(100*P0.y,100*P0.x,94);
     };
-    const auto& User=Game.m[UserSlot()];
-    const FVector Person=Point(UserSlot());
+    const int SubjectSlot=GameFlow?Game.carrier:UserSlot();
+    const auto& User=Game.m[SubjectSlot];
+    const FVector Person=Point(SubjectSlot);
     const FVector Speed(User.v.y*100,User.v.x*100,0);
     const FVector Ball(Game.ball.y*100,Game.ball.x*100,FMath::Max(0.f,Game.z*100));
     const FVector QB=Point(0), Receiver=Air?Point(Game.receiver):QB;
@@ -82,7 +83,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
         const FVector Lead=Speed.GetClampedToMaxSize(950.)*.26;
         Focus=Person+Lead;
         if(!Sideline)Focus+=Forward*(Downfield?250.:Close?93.:146.);
-        if(UserSlot()!=Game.carrier)
+        if(SubjectSlot!=Game.carrier)
             Focus=FMath::Lerp(Focus,Runner,Cover?.64:.34);
         if(Backfield.fumbled)Focus=FMath::Lerp(Person,Ball,.55);
     }

@@ -6,7 +6,7 @@ namespace FieldPad
 {
 enum Button { X, B, Y, RB };
 inline constexpr Button Target[] = {X,B,Y,RB};
-inline constexpr int Slot[] = {1,2,6,3};
+inline constexpr int Slot[] = {1,2,3,3};
 inline constexpr const char* Glyph[] = {"X","B","Y","RB"};
 
 enum class Flick { None, Left, Right, Up, Down };

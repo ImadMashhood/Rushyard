@@ -63,7 +63,7 @@ void AYardHUD::ReadContextControls()
         }
         else if(Shift && Practice.script>=0 && RunCall<0 && !Yard::Calls::relay(Practice.script))
         {
-            SlotMotion=SlotMotion==0?-2.15f*FMath::Sign(Game.m[6].p.x):0;
+            SlotMotion=SlotMotion==0?-2.15f*FMath::Sign(Game.m[2].p.x):0;
             CueField(TEXT("Tick"),.45f);
         }
         return;

@@ -7,17 +7,17 @@ int main()
     // No defender, ideal glove contact. Verify the pass and catch travel
     // with the chosen athlete, including a delayed release from the backfield.
     for(int route=0;route<P::Count;++route)for(int side:{-1,1})
-    for(int target:{1,2,6,3})for(int delay:{0,50,110})
+    for(int target:{1,2,3})for(int delay:{0,50,110})
     {
         Drive field;configure(field,0,1);
         P routes;routes.setup(field,route,side);
         Scrimmage skill;skill.setup(field,side);skill.spread=true;
-        for(int j:{2,6})field.m[j].p=routes.routeFor(j,0);
+        for(int j:{2})field.m[j].p=routes.routeFor(j,0);
         routes.snap(field);
         auto advance=[&](){
             routes.step(field,Step);
             skill.routes(field,routes,Step,-1);
-            for(int j:{1,2,6,3})assert(mag(field.m[j].p.x)<=Boundary);
+            for(int j:{1,2,3})assert(mag(field.m[j].p.x)<=Boundary);
         };
         for(int i=0;i<delay;++i)advance();
         routes.selectTarget(field,target);
@@ -30,7 +30,31 @@ int main()
         routes.resolve(field,.07f,.07f,.01f);
         assert(routes.phase==P::Complete && field.carrier==target && field.ctrl==target);
     }
-    puts("192 route, alignment, timing and target combinations passed");
+    puts("144 route, alignment, timing and target combinations passed");
+    for(bool eight:{false,true})for(int arrival:{20,48})
+    {
+        selectField(eight);
+        Drive game;configure(game,0,1);
+        Scrimmage unit;unit.spread=true;unit.eight=eight;
+        game.spot=32;game.m[0].p={0,28.6f};
+        for(int j:Scrimmage::Defense)game.m[j].p={0,46};
+        unit.alignLine(game);
+        assert(game.m[6].p.x==0 && game.m[11].p.x<0 && game.m[12].p.x>0);
+        bool both=false,help=false,blitz=false;
+        for(int k=0;k<arrival+25;++k)
+        {
+            if(k==arrival){game.m[10].p={0,32.5f};game.m[10].v={0,-6};}
+            if(k>arrival && game.block[10].other<0)game.m[10].p=game.m[10].p+game.m[10].v*Step;
+            unit.pocket(game,Step,-1,0,false,true);
+            unit.protectMiddle(game,Step,0,false);
+            both|=game.block[4].other==11 && game.block[5].other==12;
+            help|=k<arrival && game.m[6].contact>0 && game.block[6].other<0;
+            blitz|=game.block[6].other==10;
+        }
+        printf("Front %dv%d guards %d help %d blitz %d\n",eight?8:7,eight?8:7,both,help,blitz);
+        assert(both && (arrival==20 || help) && blitz);
+    }
+    selectField(false);
     Scrimmage play;
     play.catchBeat(.16f,false);
     assert(play.replaySpeed()==1 && !play.rare);
@@ -170,7 +194,9 @@ int main()
         const int guard=17-winner;
         field.m[winner].p={0,36};field.m[winner].v={0,-6};
         field.m[guard].p={2,33};field.m[guard].v={-2,-5};
-        field.m[1].p={1,29};field.m[1].v={0,6};
+        // Use a controlled closing speed for the upright hold test. At full speed
+        // the truck resolver can legally put the escort on the ground first.
+        field.m[1].p={1,29};field.m[1].v={0,3.4f};
         field.m[0].p={-7,13};
         field.m[3].p=field.m[guard].p;
         bool screened=false;

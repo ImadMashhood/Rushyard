@@ -95,6 +95,8 @@ class AYardHUD : public AHUD
     UPROPERTY(Transient)
     TArray<TObjectPtr<USkeletalMesh>> Wardrobe;
     UPROPERTY(Transient)
+    TObjectPtr<UProceduralMeshComponent> PlayerRing;
+    UPROPERTY(Transient)
     TObjectPtr<UProceduralMeshComponent> StadiumSigns;
     UPROPERTY(Transient)
     TObjectPtr<UProceduralMeshComponent> GoalFrames[2];
@@ -115,7 +117,7 @@ class AYardHUD : public AHUD
  Yard::DraftFlow LocalDraft{};
  Yard::MatchSquads OnlineDraftSquads{};
  int DraftCue=-1;
- int DraftInput();
+ int DraftInput(const Yard::MatchSquads& Pool);
  void DraftAudio(const Yard::DraftFlow& Flow);
  void DrawDraft(const Yard::DraftFlow& Flow,const Yard::MatchSquads& Teams,int Seat);
  void DrawDraftCoin(int Winner,bool Tails,float Age,bool Draft);
@@ -196,7 +198,20 @@ class AYardHUD : public AHUD
     FVector ReleasePoint = FVector::ZeroVector;
     float Rhythm = 0;
     int MotionSerial = -1;
-    void AnimatePlayers(float Dt);
+    void AnimatePlayers(float Dt,bool Defer=false);
+    void FinishPairMotion(bool Playable,bool Contesting,bool WasHit);
+    void PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddling,bool TrialActive);
+    void FinishDuel(int RunnerSlot,int StopperSlot,bool WasResumed,bool Settled);
+    // One incomplete 60 Hz step, owned by the game thread. No future input,
+    // resets or gameplay callbacks run between submission and commit.
+    struct FDeferredDuel
+    {
+        int Runner=0,Stopper=0;
+        bool WasResumed=false,Playable=false,Contesting=false,WasHit=false;
+        bool Ready=false,Dead=false,Reset=false,Huddling=false,TrialActive=false;
+        float Elapsed=0;
+    } DeferredDuel;
+    void ProfileContactFrame();
     float Shake = 0;
     int FocusTeam = 0;
     FVector Tracked = FVector::ZeroVector;
@@ -296,6 +311,7 @@ class AYardHUD : public AHUD
     }
     int NearestSelectable(Yard::V Target,int Current,bool Defensive) const;
     void SelectNearest();
+    bool RingRequested=false;
     void DrawSelection();
     void DrawPlayerNames();
     UTexture2D* PortraitAtlas(int Id);
@@ -303,7 +319,7 @@ class AYardHUD : public AHUD
     void DrawRecap();
     struct FPlayRecap
     {
-        enum EKind { Run, Catch, Sack, Return, Recovery } Kind=Run;
+        enum EKind { Run, Catch, Sack, Return, Recovery, Interception, Takeaway } Kind=Run;
         int Player=-1,Club=-1,Yards=0;
         float ReturnStart=0;
     } Recap;
@@ -399,6 +415,7 @@ class AYardHUD : public AHUD
     void WatchEscape(float Dt);
     Yard::MatchSquads Squads{},PendingSquads{};
     bool FromHome=false, CanResume=false, DraftMode=false;
+    int LocalSide=0;
     int PoolPage=0, EditingRole=-1;
     void OpenHome();
     void DrawFront();

@@ -37,13 +37,18 @@ void AYardHUD::DrawPlayerNames()
     const float X=FMath::Clamp(FootX,Half+6,1594-Half);
     const float Top=ShowScore && X>465 && X<1135?111.f:14.f;
     const float Bottom=Practice.ended && Recap.Player>=0 && X>366 && X<1234?712.f:884.f;
-    float Y=FMath::Clamp(FootY+34,Top,Bottom);
+    // Clear the near edge of the ring even for a low or zoomed camera.
+    const FVector Near=Feet+(Follow->GetActorLocation()-Feet).GetSafeNormal2D()*102;
+    const float NearY=(Project(Near).Y-TopEdge)/HudScale;
+    const float Clearance=FMath::Max(FootY+33,NearY+19);
+    if(Clearance>Bottom)return;
+    float Y=FMath::Max(Clearance,Top);
     // Avoid covering an offensive target's button when defenders line up tight.
     TArray<FVector2D,TInlineAllocator<4>> Buttons;
     if(!PlayCorner && !KickActive && !Practice.ended && Practice.phase<=Yard::PassPractice::Reading &&
        !Game.committed && !Backfield.exchange && RunCall<0 && !DuelMoves[0].Kind)
     {
-        for(int I=0;I<(Backfield.spread?((ShowBack || Practice.script>=0)?4:3):1);++I)
+        for(int I=0;I<(Backfield.spread?((ShowBack || Practice.script>=0)?3:2):1);++I)
         {
             const auto P=Game.m[FieldPad::Slot[I]].p;
             const auto XY=Project({P.y*100,P.x*100,251});
@@ -52,7 +57,10 @@ void AYardHUD::DrawPlayerNames()
     }
     for(const auto& Icon:Buttons)
         if(FMath::Abs(X-Icon.X)<Half+22 && FMath::Abs(Y-Icon.Y)<34)
-            Y=Icon.Y+35<=Bottom?Icon.Y+35:Icon.Y-35;
+        {
+            if(Icon.Y+35>Bottom)return;
+            Y=Icon.Y+35;
+        }
     Panel(X-Half,Y-11,2*Half,22,Volt);
     Panel(X-Half,Y-11,4,22,ClubInk[Squads.brand(Club)]);
     Caption(Label,X+1,Y,18,Coal,true);
@@ -61,7 +69,8 @@ void AYardHUD::DrawPlayerNames()
 void AYardHUD::DrawRecap()
 {
     const auto& Player=Yard::Players[Recap.Player/10][Recap.Player%10];
-    const TCHAR* Actions[]={TEXT("RUN"),TEXT("CATCH"),TEXT("SACK"),TEXT("RETURN"),TEXT("RECOVERY")};
+    const TCHAR* Actions[]={TEXT("RUN"),TEXT("CATCH"),TEXT("SACK"),TEXT("RETURN"),TEXT("FUMBLE RECOVERED BY"),TEXT("INTERCEPTION BY"),TEXT("FUMBLE RECOVERED BY")};
+    const bool Turnover=Recap.Kind==FPlayRecap::Interception || Recap.Kind==FPlayRecap::Takeaway;
     const auto Tint=ClubInk[Squads.brand(Recap.Club)];
     const auto Accent=Recap.Yards<0?Gold:Volt;
     const FString Label=RosterName(Recap.Player).ToUpper();
@@ -69,7 +78,7 @@ void AYardHUD::DrawRecap()
     if(RepCall==Yard::Touchdown)Result+=MatchClock.tryPlay?TEXT("   /   TWO POINTS"):TEXT("   /   TOUCHDOWN");
     else if(Downs.result==Yard::PracticeSeries::Converted)Result+=TEXT("   /   FIRST DOWN");
     else if(Downs.result==Yard::PracticeSeries::Safety)Result+=TEXT("   /   SAFETY");
-    const FString Gain=Recap.Yards==0?FString(TEXT("NO GAIN")):
+    const FString Gain=Turnover?FString(Recap.Kind==FPlayRecap::Interception?TEXT("INT"):TEXT("FUMBLE")):Recap.Yards==0?FString(TEXT("NO GAIN")):
         FString::Printf(TEXT("%+d %s"),Recap.Yards,FMath::Abs(Recap.Yards)==1?TEXT("YD"):TEXT("YDS"));
     const float Y=740+12*(1-FMath::SmoothStep(0.f,.14f,WhistleTime));
     Slab(416,Y+5,754,114,19,FLinearColor(0,0,0,.35f));
@@ -80,5 +89,5 @@ void AYardHUD::DrawRecap()
     Caption(FString::Printf(TEXT("%s   #%02d     /     %s"),ID3[Squads.brand(Recap.Club)],Player.jersey,*Result),611,Y+30,19,Accent,true,false);
     Caption(Label,610,Y+75,FMath::Min(39.f,618.f/Label.Len()),White,true,false);
     Slab(973,Y,197,114,19,Accent);
-    Caption(Gain,1080,Y+57,Recap.Yards?38:33,Coal,true);
+    Caption(Gain,1080,Y+57,Turnover?28:Recap.Yards?38:33,Coal,true);
 }

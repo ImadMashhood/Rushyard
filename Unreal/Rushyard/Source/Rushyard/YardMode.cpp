@@ -352,6 +352,31 @@ void AYardHUD::Assemble()
         for(int J=0;J<3;++J)
             FieldGuide->CreateDynamicMaterialInstance(J,Material)->SetVectorParameterValue(TEXT("Color"),J==2?Paint("ffc034"):J?Paint("c0ff27"):Paint("17bdff"));
     }
+    // One depth-tested ground marker. Only its transform changes during a play.
+    PlayerRing=NewObject<UProceduralMeshComponent>(Rig);
+    PlayerRing->SetupAttachment(Base);
+    PlayerRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlayerRing->SetCastShadow(false);
+    PlayerRing->SetVisibility(false);
+    PlayerRing->RegisterComponent();
+    {
+        TArray<FVector> V,N;
+        TArray<int32> Tri;
+        constexpr int Sides=48;
+        for(int I=0;I<=Sides;++I)
+        {
+            const float A=2.f*PI*I/Sides;
+            const FVector D(FMath::Cos(A),FMath::Sin(A),0);
+            V.Add(D*55);V.Add(D*61);
+            if(I%12)for(int J:{0,1,2,1,3,2,2,1,0,2,3,1})Tri.Add(2*(I-1)+J);
+        }
+        int First=V.Num();
+        V.Add({68,-12,0});V.Add({85,0,0});V.Add({68,12,0});
+        for(int J:{0,1,2,2,1,0})Tri.Add(First+J);
+        N.Init(FVector::UpVector,V.Num());
+        PlayerRing->CreateMeshSection(0,V,Tri,N,{},{},{},false);
+        PlayerRing->CreateDynamicMaterialInstance(0,Material)->SetVectorParameterValue(TEXT("Color"),Paint("d5ff52"));
+    }
     ImpactSpray=NewObject<UProceduralMeshComponent>(Rig);
     ImpactSpray->SetupAttachment(Base);
     ImpactSpray->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -483,11 +508,34 @@ void AYardHUD::ClearSightline()
 void AYardHUD::Tick(float DT)
 {
     Super::Tick(DT);
+    ProfileContactFrame();
 #if PLATFORM_WINDOWS
     if(!Physical.CheckWorker())return;
 #endif
     if (!Follow || !PlayerOwner)
         return;
+    if(Physical.Contact.Pending)
+    {
+        // The process runs the full solver while Unreal presents the last
+        // completed pose. Only consume a complete pipe message. No spin-wait.
+        auto& D=DeferredDuel;
+        if(!Physical.ContactReady())
+        {
+            D.Elapsed+=DT;
+            return;
+        }
+        static const bool Timing=FParse::Param(FCommandLine::Get(),TEXT("DrillTiming"));
+        if(Timing)UE_LOG(LogTemp,Display,TEXT("PairCommit tick=%d latency=%.3f"),Physical.Tick+1,
+            (FPlatformTime::Seconds()-Physical.Contact.Started)*1000.);
+        Physical.FinishOne(Game);
+        if(Physical.Socket<0)return;
+        if(Physical.Tick>=0)for(int J:Physical.Actor)if(J>=0)Physical.Recovery[J]={};
+        FinishPairMotion(D.Playable,D.Contesting,D.WasHit);
+        PosePlayers(1.f/60,D.Ready,D.Dead,D.Reset,D.Huddling,D.TrialActive);
+        FinishDuel(D.Runner,D.Stopper,D.WasResumed,false);
+        DT+=D.Elapsed;
+        D={};
+    }
 #if !UE_BUILD_SHIPPING
     if(PassCheck && FParse::Param(FCommandLine::Get(),TEXT("FilmCatches")) &&
        FParse::Param(FCommandLine::Get(),TEXT("CatchGrid")) && FCString::Strifind(FCommandLine::Get(),TEXT("-UserDir=")))

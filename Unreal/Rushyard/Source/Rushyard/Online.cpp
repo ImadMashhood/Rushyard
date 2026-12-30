@@ -73,15 +73,15 @@ bool AYardHUD::RoomTick()
     auto Key=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     const bool Back=Key(EKeys::Escape)||Key(EKeys::Gamepad_Special_Right)||(!L.Active() && Key(EKeys::Gamepad_FaceButton_Right));
     const bool OK=Key(EKeys::Enter)||Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::SpaceBar);
-    int H=int(Key(EKeys::Right)||Key(EKeys::Gamepad_DPad_Right))-int(Key(EKeys::Left)||Key(EKeys::Gamepad_DPad_Left));
-    const int V=int(Key(EKeys::Down)||Key(EKeys::Gamepad_DPad_Down))-int(Key(EKeys::Up)||Key(EKeys::Gamepad_DPad_Up));
+    int H=int(Key(EKeys::Right)||Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_LeftStick_Right)||Key(EKeys::Gamepad_RightStick_Right))-int(Key(EKeys::Left)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftStick_Left)||Key(EKeys::Gamepad_RightStick_Left));
+    const int V=int(Key(EKeys::Down)||Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_LeftStick_Down)||Key(EKeys::Gamepad_RightStick_Down))-int(Key(EKeys::Up)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_LeftStick_Up)||Key(EKeys::Gamepad_RightStick_Up));
     if(Back)
     {
         if(L.Active()){L.Leaving=!L.Leaving;return true;}
         if(L.State==Room::Lobby && OnlineLineupUnit>=0)
         {
             if(EditingRole>=0){LineupInput(OnlineLineupUnit);return true;}
-            if(OnlineLineupUnit>0){OnlineLineupUnit=0;MenuRow=0;return true;}
+            
             OnlineLineupUnit=-1;
             return true;
         }
@@ -151,7 +151,7 @@ bool AYardHUD::RoomTick()
         if(!L.Active())
         {
             L.State=Room::Playing;FromHome=false;EnterOverlay(EOverlay::Off);
-            if(S.DraftMode)Squads.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool);
+            if(S.DraftMode)Squads.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool,S.Draft.Seed);
             else Squads.reset(S.Club[0],S.Club[1],false);
             Squads.active=true;Downs.home=Squads.clubs[0];
             for(int I=0;I<2;++I)Squads.applyLineup(I,S.Lineup[I]);
@@ -168,20 +168,21 @@ bool AYardHUD::RoomTick()
         auto& Draft=S.Draft;
         if(!L.Host && Received && PreviousDraftPhase!=Draft.Phase)
         {
-            if(Draft.Phase==D::Coin){PoolPage=S.Club[Me];MenuRow=0;}
+            if(Draft.Phase==D::Coin){PoolPage=0;MenuRow=0;}
             if(Draft.Phase==D::Lineups){L.Local.Ready=0;S.Locked[Me]=0;}
         }
         if(S.DraftMode && Draft.Phase!=D::Off && Draft.Phase!=D::Lineups)
         {
             if(Draft.turn()==Me && Draft.Phase==D::Picking)
             {
-                const int Id=DraftInput();
+                if(!L.Host)OnlineDraftSquads.deal(Draft.Seed);
+                const int Id=DraftInput(OnlineDraftSquads);
                 if(Id>=0)L.Local.DraftPick=Id;
 #if !UE_BUILD_SHIPPING
                 if(Audit && L.Local.DraftPick<0)
                 {
                     Yard::MatchSquads Pool;
-                    Pool.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool);
+                    Pool.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool,S.Draft.Seed);
                     L.Local.DraftPick=Pool.draftCpu(Me);
                 }
 #endif
@@ -217,13 +218,9 @@ bool AYardHUD::RoomTick()
             {
                 if(LineupInput(OnlineLineupUnit))
                 {
-                    if(OnlineLineupUnit==0){OnlineLineupUnit=1;MenuRow=0;}
-                    else
-                    {
-                        FMemory::Memcpy(L.Local.Lineup,PendingSquads.starter[0],sizeof(L.Local.Lineup));
-                        OnlineLineupUnit=-1;
-                        L.Local.Ready=1;
-                    }
+                    FMemory::Memcpy(L.Local.Lineup,PendingSquads.starter[0],sizeof(L.Local.Lineup));
+                    OnlineLineupUnit=-1;
+                    L.Local.Ready=1;
                 }
             }
             else
@@ -244,7 +241,7 @@ bool AYardHUD::RoomTick()
                 {
                     if(S.DraftMode)
                     {
-                        PendingSquads.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool);
+                        PendingSquads.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool,S.Draft.Seed);
                         if(Me)
                         {
                             for(int I=0;I<10;++I)Swap(PendingSquads.pool[0][I],PendingSquads.pool[1][I]);
@@ -272,9 +269,9 @@ bool AYardHUD::RoomTick()
                 {
                     if(S.DraftMode && Draft.Phase==D::Off)
                     {
-                        OnlineDraftSquads.reset(S.Club[0],S.Club[1],true);
-                        Draft.begin(int(FMath::RandBool()));++S.Stage;
-                        PoolPage=S.Club[0];MenuRow=0;DraftAudio(Draft);
+                        Draft.begin(int(FMath::RandBool()),FGuid::NewGuid().A);
+                        OnlineDraftSquads.reset(S.Club[0],S.Club[1],true,Draft.Seed);++S.Stage;
+                        PoolPage=0;MenuRow=0;DraftAudio(Draft);
                         L.Send();return true;
                     }
                     S.TossReceiver=int(FMath::RandBool()); S.TossAge=0;
@@ -391,6 +388,12 @@ void AYardHUD::RoomPublish()
     }
     S.KickStep=KickActive && Kicks.stage==Yard::SpecialTeams::Ready?KickPhase:-1;
     S.Power=int(KickPower*100);S.Accuracy=int(KickAccuracy*100);S.Aim=int(KickAim*100);
+    // The kick meter is unused on dead balls. Reuse its three integers
+    // for the recap so both ends keep the same frame size and layout.
+    if(Phase==Room::Dead)
+    {
+        S.Power=Recap.Player;S.Aim=Recap.Yards;S.Accuracy=int(Recap.Kind);
+    }
     S.Passing=Phase==Room::Live && Practice.phase==Trial::Reading && RunCall<0;
     S.Camera.Store(Follow->GetActorTransform());S.Fov=int(Follow->GetCameraComponent()->FieldOfView);
     S.Ball.Store(BallMesh->GetComponentTransform());

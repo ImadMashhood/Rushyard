@@ -97,7 +97,16 @@ struct FPhysicalPair
         if (Tick<0 && Flying) return Flight[I==Actor[1]] ? 1.f : 0.f;
         return I==Actor[1] && (Recovering || Resumed) ? OtherWeight : Weight; }
     FVector Shift=FVector::ZeroVector;
-    void OneStep(Yard::Drive& G,bool Playable,bool Covering=false);
+    void OneStep(Yard::Drive& G,bool Playable,bool Covering=false,bool Defer=false);
+    // The pipe is ordered. No other writer may use it while a pair owns the reply.
+    struct FContactRequest
+    {
+        bool Pending=false, Playable=false, Covering=false, Pressure=false, Triple=false;
+        float Limit=0, Load=0, PriorResume=0;
+        double Started=0;
+    } Contact;
+    bool ContactReady();
+    void FinishOne(Yard::Drive& G,bool Sent=true);
     void ResetOne(int Runner=3,int Defender=10,bool KeepSamples=false);
     Yard::WrapProgress Wrap;
     bool Stopped=false;

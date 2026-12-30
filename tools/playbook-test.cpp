@@ -27,15 +27,16 @@ int main()
         assert((align>10)==(flex && Calls::canFlex(i)));
         if(Calls::ground(i))assert(align<2);
         const auto& call=Calls::Off[i];
-        assert(call.first==1||call.first==2||call.first==6||call.first==3||(Calls::ground(i)&&call.first==0));
-        for(int j:{1,2,6,3})
+        assert(call.first==1||call.first==2||call.first==3||(Calls::ground(i)&&call.first==0));
+        for(int j:{1,2,3})
         {
             assert(p.conceptFor(j)>=0 && p.conceptFor(j)<8);
             auto prior=p.routeFor(j,0);
             for(int k=1;k<=420;++k)
             {
                 auto a=p.routeFor(j,k/60.f);
-                auto b=Calls::route(i,j,k/60.f,-side,spot,flex);
+                auto mirrored=p;mirrored.side=-side;
+                auto b=mirrored.routeFor(j,k/60.f);
                 assert(std::isfinite(a.x) && std::isfinite(a.y));
                 assert(mag(a.x)<=Sideline-.70f && a.y<=FieldLength+EndZone-.65f && a.y>=-EndZone);
                 assert(mag(a.x+b.x)<.001f && mag(a.y-b.y)<.001f);

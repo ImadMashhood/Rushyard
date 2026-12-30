@@ -23,7 +23,8 @@ int main()
     }
     assert(pace(true,false,true)==1 && pace(true,false,false)==1);
     assert(pace(false,false,false)<1 && pace(false,true,false)<pace(false,false,false));
-    for(int i=0;i<4;++i)for(int j=0;j<i;++j)assert(Target[i]!=Target[j] && Slot[i]!=Slot[j]);
+    for(int i=0;i<3;++i)for(int j=0;j<i;++j)assert(Target[i]!=Target[j] && Slot[i]!=Slot[j]);
+    assert(Slot[2]==3 && Slot[3]==3 && Target[2]!=Target[3]);
     using W=RushCatch::Window;
     using P=PassPractice;
     for(bool narrow:{false,true})for(int form:{W::Gather,W::Stride,W::Jump})
