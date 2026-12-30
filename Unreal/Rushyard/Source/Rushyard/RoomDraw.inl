@@ -78,11 +78,11 @@ void AYardHUD::RoomDraw()
         else
         {
             const bool Hosting=L.State==R::Waiting;
-            Caption(Hosting?TEXT("Share this one-use code privately. Keep this screen open."):TEXT("Copy the invitation and choose Paste."),800,308,27,White);
+            Caption(Hosting?TEXT("Share this 10-character code privately. Keep this screen open."):TEXT("Type or paste the 10-character code from your host."),800,308,27,White);
             Panel(302,365,996,151,Coal);
             const FString Code=L.Code();
             if(Code.IsEmpty())Caption(Hosting?TEXT("Creating your game..."):TEXT("Waiting for a code"),800,440,32,Dim);
-            else for(int I=0;I<2;++I)Caption(R::Format(Code.Mid(I*36,36)),800,410+I*57,27,Volt,true);
+            else Caption(Code,800,440,56,Volt,true);
             if(Hosting)Button(305,571,990,TEXT("C  /  A     COPY CODE"),Code.Len()==R::CodeLength);
             else
             {

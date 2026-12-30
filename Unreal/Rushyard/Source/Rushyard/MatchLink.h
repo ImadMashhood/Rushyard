@@ -11,8 +11,8 @@ class APlayerController;
 struct FMatchLink
 {
     static constexpr uint32 Version=0x52590104;
-    static constexpr int CodeLength=72;
-    static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
+    static constexpr int CodeLength=10;
+    static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
     struct Pad
     {
@@ -63,7 +63,8 @@ struct FMatchLink
     FProcHandle Bridge;
     bool Routed=false;
     void Launch(bool Hosting);
-    FString Entry,Notice;
+    FString Entry,Notice,BridgeTicket;
+    TSharedPtr<struct FRoomLookup> Lookup;
     double LastIn=0,LastOut=0,Start=0;
     FSocket *Server=nullptr,*Peer=nullptr;
     TArray<uint8> In,Out;
@@ -80,7 +81,10 @@ struct FMatchLink
     int Seat()const{return Host?0:1;}
     bool Active()const{return State==Playing;}
     FString Code()const;
-    static FString Format(const FString& Raw);
+#if !UE_BUILD_SHIPPING
+    static bool CheckInvites();
+#endif
+    static FString ParseCode(const FString& Raw);
     void Close(const FString& Info=FString());
     void Listen(bool Draft=false);
     void Join();

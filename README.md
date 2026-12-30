@@ -11,11 +11,11 @@ The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Micros
 ## Play online with a friend
 
 1. Use the **same Windows release** and field size on both PCs. Older builds use a different multiplayer protocol.
-2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Press **C** or controller **A** to copy the one-use invitation. Send it privately and stay on the invite screen.
-3. **Guest** — Open **Multiplayer → Join Game**. Paste with **Ctrl+V** or controller **Y** and confirm with **Enter** or **A**.
+2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Wait for the **10-character code**. Press **C** or controller **A** to copy it. Send it privately and stay on the invite screen.
+3. **Guest** — Open **Multiplayer → Join Game**. Type the code or paste it with **Ctrl+V** or controller **Y**. Confirm with **Enter** or **A**.
 4. Pick clubs and lock in. In Draft, a coin flip decides the first pick. Alternate until both teams have ten players, set your starters and confirm. A separate toss decides who receives the kickoff.
 
-The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
+Codes use letters and digits 2–9, skipping I and O. The game uses Iroh’s online lookup service to find the encrypted invitation. The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
 
 ## Play on Linux
 

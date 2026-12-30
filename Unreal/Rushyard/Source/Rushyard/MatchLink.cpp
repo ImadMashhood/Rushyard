@@ -1,4 +1,86 @@
 #include "MatchLink.h"
+#include "Async/Async.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
+THIRD_PARTY_INCLUDES_START
+#define UI OpenSSL_UI
+#include "LobbyRecord.h"
+#undef UI
+THIRD_PARTY_INCLUDES_END
+
+// No callbacks capture the HUD. Leaving the room cancels the HTTP request,
+// and the worker owns only its copy of the code or the bridge ticket.
+struct FRoomLookup
+{
+    using FRecord=TSharedPtr<RushLobby::Record,ESPMode::ThreadSafe>;
+    TFuture<FRecord> Worker;
+    FRecord Record;
+    FHttpRequestPtr Request;
+    bool Hosting;
+    double RetryAt=0;
+    int Attempts=0;
+
+    FRoomLookup(bool Host,const FString& Input):Hosting(Host)
+    {
+        Worker=Async(EAsyncExecution::ThreadPool,[Host,Value=std::string(TCHAR_TO_UTF8(*Input))]()->FRecord
+        {
+            auto Item=MakeShared<RushLobby::Record,ESPMode::ThreadSafe>();
+            if(!Item->Init(Host?RushLobby::NewCode():Value))return {};
+            if(Host && !Item->Publish(Value,FDateTime::UtcNow().ToUnixTimestamp()))return {};
+            return Item;
+        });
+    }
+    ~FRoomLookup(){if(Request)Request->CancelRequest();}
+
+    enum EResult { Pending,Ready,Failed };
+    EResult Poll(double Now,FString& Output)
+    {
+        if(!Record)
+        {
+            if(!Worker.IsReady())return Pending;
+            Record=Worker.Get();
+            if(!Record)return Failed;
+        }
+        if(!Request)
+        {
+            if(Now<RetryAt)return Pending;
+            ++Attempts;
+            Request=FHttpModule::Get().CreateRequest();
+            Request->SetURL(FString(TEXT("https://dns.iroh.link/pkarr/"))+UTF8_TO_TCHAR(Record->Name.c_str()));
+            Request->SetVerb(Hosting?TEXT("PUT"):TEXT("GET"));
+            Request->SetTimeout(8.f);
+            if(Hosting)
+            {
+                TArray<uint8> Payload;
+                Payload.Append(reinterpret_cast<const uint8*>(Record->Body.data()),int32(Record->Body.size()));
+                Request->SetHeader(TEXT("Content-Type"),TEXT("application/octet-stream"));
+                Request->SetContent(MoveTemp(Payload));
+            }
+            if(!Request->ProcessRequest())return Failed;
+            return Pending;
+        }
+        if(!EHttpRequestStatus::IsFinished(Request->GetStatus()))return Pending;
+        const auto Response=Request->GetResponse();
+        if(Request->GetStatus()==EHttpRequestStatus::Succeeded && Response && EHttpResponseCodes::IsOk(Response->GetResponseCode()))
+        {
+            if(Hosting)Output=UTF8_TO_TCHAR(Record->Code.c_str());
+            else
+            {
+                const auto& Bytes=Response->GetContent();
+                auto Ticket=Record->Resolve(Bytes.GetData(),Bytes.Num(),FDateTime::UtcNow().ToUnixTimestamp());
+                if(Ticket.empty())return Failed;
+                Output=UTF8_TO_TCHAR(Ticket.c_str());
+            }
+            return Ready;
+        }
+        if(Attempts>=2 || (Response && Response->GetResponseCode()==429))return Failed;
+        Request.Reset();
+        RetryAt=Now+1.;
+        return Pending;
+    }
+};
+
 #include "MatchSquads.h"
 #include "Sockets.h"
 #include "Misc/Compression.h"
@@ -75,12 +157,51 @@ FTransform FMatchLink::Pose::Load()const
     const auto R=FQuat(Q[0],Q[1],Q[2],Q[3]).GetNormalized();
     return FTransform(R,FVector(T[0],T[1],T[2])*.5,FVector(FMath::Clamp(S/4096.,0.,4.)));
 }
-FString FMatchLink::Format(const FString& Raw)
+FString FMatchLink::ParseCode(const FString& Raw)
 {
+    if(Raw.Len()>64)return {};
     FString Text;
-    for(int I=0;I<Raw.Len();++I){if(I && !(I%4))Text+=TEXT("-");Text.AppendChar(Raw[I]);}
-    return Text;
+    for(TCHAR C:Raw.ToUpper())
+    {
+        if(C=='-' || FChar::IsWhitespace(C))continue;
+        if(!C || !FCString::Strchr(Symbols,C) || Text.Len()==CodeLength)return {};
+        Text.AppendChar(C);
+    }
+    return Text.Len()==CodeLength?Text:FString();
 }
+#if !UE_BUILD_SHIPPING
+bool FMatchLink::CheckInvites()
+{
+    if(ParseCode(TEXT(" abcdE-2 3x89 " ))!=TEXT("ABCDE23X89") ||
+       !ParseCode(TEXT("ABCDE23X8")).IsEmpty() || !ParseCode(TEXT("ABCDE23X899")).IsEmpty() ||
+       !ParseCode(TEXT("ABCDE0O1IL")).IsEmpty() || !ParseCode(TEXT("ABCDE!23X89")).IsEmpty())return false;
+    TSet<FString> Codes;
+    for(int I=0;I<10000;++I)
+    {
+        const auto Raw=RushLobby::NewCode();
+        FString Value=UTF8_TO_TCHAR(Raw.c_str());
+        if(Value.Len()!=CodeLength || ParseCode(Value)!=Value || Codes.Contains(Value))return false;
+        Codes.Add(Value);
+    }
+    const int64 Now=FDateTime::UtcNow().ToUnixTimestamp();
+    const std::string Ticket(RushLobby::TicketSize,'A');
+    RushLobby::Record Owner,Guest,Other;
+    if(!Owner.Init(RushLobby::NewCode()) || !Guest.Init(Owner.Code) || !Other.Init(RushLobby::NewCode()) ||
+       !Owner.Publish(Ticket,Now) || Owner.Body.find(Ticket)!=std::string::npos)return false;
+    const uint8* Data=reinterpret_cast<const uint8*>(Owner.Body.data());
+    const size_t Size=Owner.Body.size();
+    if(Guest.Resolve(Data,Size,Now)!=Ticket || Guest.Resolve(Data,Size,Now+899)!=Ticket ||
+       !Guest.Resolve(Data,Size,Now+900).empty() || !Other.Resolve(Data,Size,Now).empty())return false;
+    for(size_t I=0;I<Size;++I)
+    {
+        if(!Guest.Resolve(Data,I,Now).empty())return false;
+        Owner.Body[I]^=1;
+        if(!Guest.Resolve(Data,Size,Now).empty())return false;
+        Owner.Body[I]^=1;
+    }
+    return true;
+}
+#endif
 FString FMatchLink::Code()const
 {
     return Entry;
@@ -105,15 +226,18 @@ void FMatchLink::Close(const FString& Info)
 void FMatchLink::Listen(bool Draft){Launch(true);View.DraftMode=int(Draft);}
 void FMatchLink::Join()
 {
-    if(Entry.Len()!=CodeLength){Notice=TEXT("Paste the full invitation from your host.");return;}
-    Launch(false);
+    const FString CodeText=ParseCode(Entry);
+    if(CodeText.IsEmpty()){Notice=TEXT("Enter all 10 characters from your host.");return;}
+    State=Connecting;
+    Notice.Reset();
+    Lookup=MakeShared<FRoomLookup>(false,CodeText);
 }
 void FMatchLink::Launch(bool Hosting)
 {
-    const FString Ticket=Entry;
+    const FString Ticket=BridgeTicket;
     Close();
     Host=Hosting;Local.Club=Host?0:1;State=Host?Waiting:Connecting;
-    if(!Host)Entry=Ticket;
+    if(!Host)BridgeTicket=Ticket;
     auto* SS=SystemSockets();
     auto Addr=SS->CreateInternetAddr(FNetworkProtocolTypes::IPv4);
     Addr->SetIp(0x7f000001u);Addr->SetPort(0);
@@ -139,6 +263,20 @@ bool FMatchLink::Poll()
         Close(Authenticated?TEXT("Opponent disconnected."):TEXT("Connection failed. Check your internet, field size and code."));
         return false;
     };
+    if(Lookup)
+    {
+        const auto Status=Lookup->Poll(Now,Host?Entry:BridgeTicket);
+        if(Status==FRoomLookup::Pending)return false;
+        Lookup.Reset();
+        if(Status==FRoomLookup::Failed)
+        {
+            if(Host)Close(TEXT("Could not register a code. Check your internet and host again."));
+            else {State=Enter;Entry.Reset();Notice=TEXT("Code unavailable or expired. Check the code and try again.");}
+            return false;
+        }
+        if(!Host)Launch(false);
+        LastIn=Now;
+    }
     if(!Bridge.IsValid())return false;
     if(!FPlatformProcess::IsProcRunning(Bridge))return Lost();
     if(Now-LastIn>(Authenticated?12.:Host && Entry.Len() && !Routed?900.:35.))return Lost();
@@ -152,7 +290,7 @@ bool FMatchLink::Poll()
             {
                 Peer->SetNonBlocking(true);Peer->SetNoDelay(true);ReleaseSocket(Server);
                 Out.Add(Host?0:1);
-                if(!Host)for(TCHAR C:Entry)Out.Add(uint8(C));
+                if(!Host)for(TCHAR C:BridgeTicket)Out.Add(uint8(C));
             }
         }
     }
@@ -172,8 +310,14 @@ bool FMatchLink::Poll()
                 if(!Host){Queue(Out,Hello{Version,Width});Flush();}
                 break;
             }
-            if(!Host || Entry.Len()>=CodeLength || !FCString::Strchr(Symbols,TCHAR(B)))return Lost();
-            Entry.AppendChar(TCHAR(B));
+            if(!Host || BridgeTicket.Len()>=RushLobby::TicketSize || !B ||
+               !FCString::Strchr(TEXT("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"),TCHAR(B)))return Lost();
+            BridgeTicket.AppendChar(TCHAR(B));
+            if(BridgeTicket.Len()==RushLobby::TicketSize)
+            {
+                Lookup=MakeShared<FRoomLookup>(true,BridgeTicket);
+                return false;
+            }
         }
         if(!Routed)return false;
     }
