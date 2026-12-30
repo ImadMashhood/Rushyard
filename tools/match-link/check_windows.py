@@ -1,5 +1,6 @@
 """Test private matchmaking, a 7v7 draft and an 8v8 kickoff against real relays."""
 import argparse
+import re
 import os
 from pathlib import Path
 import subprocess
@@ -22,8 +23,11 @@ def check(game, options):
                     while time.monotonic() < deadline:
                         if clients[0].poll() is not None:
                             raise RuntimeError("Host stopped before creating an invitation")
-                        if invite.exists() and invite.stat().st_size == 72:
-                            args.append("-RoomJoin=" + invite.read_text(encoding="ascii"))
+                        if invite.exists() and invite.stat().st_size:
+                            code = invite.read_text(encoding="ascii")
+                            if not re.fullmatch(r"[A-HJ-NP-Z2-9]{10}", code):
+                                raise RuntimeError("Expected a 10-character lobby code")
+                            args.append("-RoomJoin=" + code.lower())
                             break
                         time.sleep(.25)
                     else:

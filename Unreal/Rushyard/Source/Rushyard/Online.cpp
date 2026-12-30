@@ -122,17 +122,24 @@ bool AYardHUD::RoomTick()
         if((Key(EKeys::V) && (PlayerOwner->IsInputKeyDown(EKeys::LeftControl)||PlayerOwner->IsInputKeyDown(EKeys::RightControl))) ||
            Key(EKeys::Gamepad_FaceButton_Top) || (Click && X<800))
         {
-            FString Paste;FPlatformApplicationMisc::ClipboardPaste(Paste);L.Entry.Reset();
-            for(TCHAR C:Paste.Left(140).ToUpper())if(C && FCString::Strchr(Room::Symbols,C))L.Entry.AppendChar(C);
-            if(L.Entry.Len()!=Room::CodeLength){L.Entry.Reset();L.Notice=TEXT("Copy the complete code, then paste again.");}
-            else L.Notice.Reset();
+            FString Paste;FPlatformApplicationMisc::ClipboardPaste(Paste);
+            L.Entry=Room::ParseCode(Paste);
+            L.Notice=L.Entry.IsEmpty()?TEXT("Use the 10-character code from your host."):TEXT("");
         }
         else
         {
+            const int Before=L.Entry.Len();
             if(Key(EKeys::BackSpace))L.Entry.LeftChopInline(1);
-            const FKey Digits[]={EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven};
-            for(int I=0;I<32 && L.Entry.Len()<Room::CodeLength;++I)
-                if(Key(I<26?FKey(*FString::Chr(Room::Symbols[I])):Digits[I-26]))L.Entry.AppendChar(Room::Symbols[I]);
+            const FKey Digits[]={EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
+            const FKey PadDigits[]={EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,EKeys::NumPadFive,
+                                    EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight,EKeys::NumPadNine};
+            for(TCHAR Symbol:Room::Symbols)
+            {
+                if(!Symbol || L.Entry.Len()>=Room::CodeLength)break;
+                if(FChar::IsDigit(Symbol)?(Key(Digits[Symbol-'2'])||Key(PadDigits[Symbol-'2'])):Key(FKey(*FString::Chr(Symbol))))
+                    L.Entry.AppendChar(Symbol);
+            }
+            if(Before!=L.Entry.Len())L.Notice.Reset();
         }
         if(OK || (Click && X>=800))L.Join();
         return true;

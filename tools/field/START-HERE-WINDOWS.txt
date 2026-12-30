@@ -10,10 +10,11 @@ You still need a graphics driver and hardware capable of running the game.
 
 PLAY A FRIEND
 Both players need this same build, the same field size and internet access.
-In Multiplayer, choose Host Kickoff or Host Draft. Wait for the code, press
-C or controller A to copy, then send the invitation privately. Stay on the
-invite screen. Your friend chooses Join Game, pastes with Ctrl+V or Y and
-confirms with Enter or A. The game starts the online helper automatically.
+In Multiplayer, choose Host Kickoff or Host Draft. Wait for your 10-character
+code. Press C or controller A to copy it, send it privately and keep the
+invite screen open. Your friend chooses Join Game, types the code or pastes
+with Ctrl+V or Y, then confirms with Enter or A. The helper runs automatically.
+The game uses Iroh's online lookup service for encrypted invitations.
 
 No separate game server or router port forwarding is required. Keep both
 Rushyard.exe and rushyard-link.exe available to your firewall. If a code

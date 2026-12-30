@@ -14,6 +14,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
         if(!OK)++Failures;
         UE_LOG(LogTemp,Display,TEXT("FrontCheck %s %s frame=%d page=%d row=%d"),OK?TEXT("PASS"):TEXT("FAIL"),Label,F,int(Overlay),MenuRow);
     };
+    if(F==2)Test(FMatchLink::CheckInvites(),TEXT("10000 ten-character lobby codes, paste, guest lookup, expiry and tamper rejection"));
     auto Shot=[&](const TCHAR* Label)
     {
         if(!FParse::Param(FCommandLine::Get(),TEXT("nullrhi")))FScreenshotRequest::RequestScreenshot(FString(Label)+TEXT(".png"),true,false);
