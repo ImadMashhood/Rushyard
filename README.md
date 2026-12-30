@@ -2,18 +2,23 @@
 
 ## Install and play on Windows
 
-1. **[Download Rushyard-Kickoff.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-kickoff-1/Rushyard-Kickoff.zip)** (1.08 GiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-kickoff-1). GitHub’s **Code → Download ZIP** contains source files only.
+1. **[Download Rushyard-Rivals.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-rivals-1/Rushyard-Rivals.zip)** (1.08 GiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-rivals-1). GitHub’s **Code → Download ZIP** contains source files only.
 2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 3.5 GB for the download and extraction.
 3. Open the extracted folder and double-click **Rushyard.exe**. Leave **Engine**, **Rushyard** and **SOMA** together. Give the game a moment to load the motion model.
 
 The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Microsoft Visual C++ runtime DLLs and the multiplayer helper. No CUDA, NVIDIA card, separate SOMA installer, Unreal Editor or multiplayer app is required. You still need a graphics card and driver that can run the game.
 
+### PS5 DualSense over USB
+
+Connect the controller with a USB data cable and click the game window. Press **Cross** to select and **Circle** to go back. Some prompts use Xbox labels. A, B, X and Y correspond to Cross, Circle, Square and Triangle. LB and RB are L1 and R1. No controller mapper is required. If you already use a mapper that creates an Xbox controller, launch with `-NoSonyPad` to avoid double input.
+
 ## Play online with a friend
 
 1. Use the **same Windows release** and field size on both PCs. Older builds use a different multiplayer protocol.
-2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Wait for the **10-character code**. Press **C** or controller **A** to copy it. Send it privately and stay on the invite screen.
+2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Wait for the **10-character code**. Press **C**, **RB** or **R1** to copy it. Share it privately. You can edit your lineup while you wait.
 3. **Guest** — Open **Multiplayer → Join Game**. Type the code or paste it with **Ctrl+V** or controller **Y**. Confirm with **Enter** or **A**.
-4. Pick clubs and lock in. In Draft, both players see the same 40 candidates. A coin flip decides the first pick. Alternate until both teams have ten players, set your starters and confirm. A separate toss decides who receives the kickoff.
+4. In **Kickoff**, use left and right to switch clubs, **R / Y** for a random club and **X** to edit starters. Press **Enter / A** to ready up. In **Draft**, both players ready up without selecting teams. The game assigns two different uniforms and flips a coin for first pick.
+5. Draft ten players each from the same 40. Use left and right to filter by position and up and down to browse. **R / Y** highlights a random available player in that position. Press **Enter / A** to pick. Your opponent sees your highlight in real time. Set your starters and ready up for kickoff.
 
 Codes use letters and digits 2–9, skipping I and O. The game uses Iroh’s online lookup service to find the encrypted invitation. The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
 
@@ -82,11 +87,11 @@ Only the player you control has a lime name tag. **Settings → Player Names** t
 
 ## Start a game
 
-Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The Kickoff build shuffles 16 tracks, plays each once per round and avoids repeating a track across rounds. For source builds, copy the supplied 48 kHz stereo signed 16-bit little-endian PCM files to `Unreal/Rushyard/Content/League/MenuMusic` before packaging. The release includes the audio. Settings → Master Volume controls music and game sound together.
+Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The Rivals build shuffles 16 tracks, plays each once per round and avoids repeating a track across rounds. For source builds, copy the supplied 48 kHz stereo signed 16-bit little-endian PCM files to `Unreal/Rushyard/Content/League/MenuMusic` before packaging. The release includes the audio. Settings → Master Volume controls music and game sound together.
 
 ### Play a friend online
 
-Follow [Play online with a friend](#play-online-with-a-friend). During play selection, use up and down for plays and left and right for pages. Your opponent sees only whether you locked in.
+Follow [Play online with a friend](#play-online-with-a-friend). The Kickoff playbook uses **LB / RB** or **Q / E** for folders, up and down for pages and left and right for cards. **A / Enter** locks in. **B / Backspace** unlocks while the opponent is still choosing. Play selection stays private. Both players see the same field camera and each sees their own control ring.
 
 ### Local kickoff and draft
 
@@ -96,16 +101,16 @@ Press **X / R** for a random team while a club is selected. The ratings preview 
 
 The matchup helmets are club-colored renders of [Football helmet by Poly by Google](https://poly.pizza/m/8Htf9hrbXkE), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Run `node tools/kickoff-helmets.cjs` to regenerate them from the local GLB. Set `CHROME` if Chrome is installed outside `/usr/bin/google-chrome`.
 
-The current source and the Kickoff build use 16 clubs. A standard 7v7 offense has a quarterback, two receivers, a running back, two guards and a center. The defense has two tackles. The center can help a guard and then pick up a blitz.
+The current source and the Rivals build use 16 clubs. A standard 7v7 offense has a quarterback, two receivers, a running back, two guards and a center. The defense has two tackles. The center can help a guard and then pick up a blitz.
 
 | Screen | Controller | Keyboard |
 | --- | --- | --- |
-| Kickoff or Draft | LT selects away on the left. RT selects home on the right. Move either stick horizontally to change the highlighted team. Press A to continue. | Q / E choose a side, left / right change team, Enter continues. |
-| Draft | Move horizontally between four pages of ten. Move vertically and press A to draft. | Use the arrows and Enter. |
+| Kickoff | LT selects away on the left. RT selects home on the right. Move either stick horizontally to change the highlighted team. Press A to continue. | Q / E choose a side, left / right change team, Enter continues. |
+| Draft | Left / right changes position. Up / down selects a player. Y highlights a random available player in the group. A drafts. | Use the arrows, R and Enter. |
 | Set Lineup | LT opens offense, RT opens defense. Move either stick and press A to select a position, then A again to assign a player. | Q / E change tabs. Use arrows and Enter to assign. |
 | Kickoff | Choose Ready from either lineup tab. The camera starts behind the kicking team and cuts to the receiving end at contact. | Same view as controller. |
 
-To edit the CPU club, switch to its side, change the team and switch back to the side you want to play before continuing. Online, the host and guest keep their assigned sides. Each draft draws 40 unique players across the league. Both teams share the same board, alternate picks and take ten players each. Assigning another starter swaps positions. A player may start on both units.
+To edit the CPU club, switch to its side, change the team and switch back to the side you want to play before continuing. Online, the host and guest keep their assigned sides. Draft skips club selection and draws 4 QBs, 4 RBs, 6 WRs, 3 TEs, 7 offensive linemen, 6 defensive linemen, 4 linebackers and 6 defensive backs. Both teams share the same board, alternate picks and take ten players each. Assigning another starter swaps positions. A player may start on both units.
 
 ## Film room and personnel
 
