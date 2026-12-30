@@ -2,11 +2,21 @@
 
 ## Install and play on Windows
 
-1. **[Download Rushyard-Rivals.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-rivals-1/Rushyard-Rivals.zip)** (1.08 GiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-rivals-1). GitHub’s **Code → Download ZIP** contains source files only.
+1. **[Download Rushyard-Gridiron.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-gridiron-1/Rushyard-Gridiron.zip)** (1.08 GiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-gridiron-1). GitHub’s **Code → Download ZIP** contains source files only.
 2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 3.5 GB for the download and extraction.
 3. Open the extracted folder and double-click **Rushyard.exe**. Leave **Engine**, **Rushyard** and **SOMA** together. Give the game a moment to load the motion model.
 
 The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Microsoft Visual C++ runtime DLLs and the multiplayer helper. No CUDA, NVIDIA card, separate SOMA installer, Unreal Editor or multiplayer app is required. You still need a graphics card and driver that can run the game.
+
+### Gridiron gameplay update
+
+- **B / Circle** cycles through the defense. On offense it still throws to WR2 or spins with the ball.
+- **Passing** gets less accurate beyond 23 air yards. A planted QB can reach 51–68 air yards depending on rating. Running reduces range and precision.
+- **Pass protection** gets one 25% trip roll per half-second while the QB holds the ball on a pass play. A successful roll drops one available lineman. Designed runs get directional blocking.
+- **Blitzes** leave space behind the rush. Against the CPU, repeated pressure encourages screens and quicker reads. Human opponents choose their own answers.
+- **Quarterbacks** have three times their previous fumble chance on contact, capped at 100%. Protect the ball with **RB / R1** on a scramble.
+- Two-point tries start at the **5**. Field goal protection is tighter, kickoff coverage stays spread out and CPU returners look for open lanes.
+- CPU quick-time opponents vary their tapping speed. In multiplayer, both players supply their own taps.
 
 ### PS5 DualSense over USB
 
@@ -14,11 +24,15 @@ Connect the controller with a USB data cable and click the game window. Press **
 
 ## Play online with a friend
 
-1. Use the **same Windows release** and field size on both PCs. Older builds use a different multiplayer protocol.
+1. Use the **same Windows release** and field size on both PCs. Mixing builds can give players different controls or rules.
 2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Wait for the **10-character code**. Press **C**, **RB** or **R1** to copy it. Share it privately. You can edit your lineup while you wait.
 3. **Guest** — Open **Multiplayer → Join Game**. Type the code or paste it with **Ctrl+V** or controller **Y**. Confirm with **Enter** or **A**.
 4. In **Kickoff**, use left and right to switch clubs, **R / Y** for a random club and **X** to edit starters. Press **Enter / A** to ready up. In **Draft**, both players ready up without selecting teams. The game assigns two different uniforms and flips a coin for first pick.
 5. Draft ten players each from the same 40. Use left and right to filter by position and up and down to browse. **R / Y** highlights a random available player in that position. Press **Enter / A** to pick. Your opponent sees your highlight in real time. Set your starters and ready up for kickoff.
+
+[The Windows relay test](https://github.com/ImadMashhood/Rushyard/actions/runs/52848810668) downloaded the Gridiron release and verified 7v7 Draft and 8v8 Kickoff with two clients on one Windows runner. Both clients reached live play through the public relay. The test does not measure latency between cities.
+
+Online players stay on their own teams, choose plays independently and share the host's camera. Use the exit prompt to leave the match. The game continues while the prompt is open.
 
 Codes use letters and digits 2–9, skipping I and O. The game uses Iroh’s online lookup service to find the encrypted invitation. The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
 
@@ -87,7 +101,7 @@ Only the player you control has a lime name tag. **Settings → Player Names** t
 
 ## Start a game
 
-Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The Rivals build shuffles 16 tracks, plays each once per round and avoids repeating a track across rounds. For source builds, copy the supplied 48 kHz stereo signed 16-bit little-endian PCM files to `Unreal/Rushyard/Content/League/MenuMusic` before packaging. The release includes the audio. Settings → Master Volume controls music and game sound together.
+Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The Gridiron build shuffles 16 tracks, plays each once per round and avoids repeating a track across rounds. For source builds, copy the supplied 48 kHz stereo signed 16-bit little-endian PCM files to `Unreal/Rushyard/Content/League/MenuMusic` before packaging. The release includes the audio. Settings → Master Volume controls music and game sound together.
 
 ### Play a friend online
 
@@ -101,7 +115,7 @@ Press **X / R** for a random team while a club is selected. The ratings preview 
 
 The matchup helmets are club-colored renders of [Football helmet by Poly by Google](https://poly.pizza/m/8Htf9hrbXkE), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Run `node tools/kickoff-helmets.cjs` to regenerate them from the local GLB. Set `CHROME` if Chrome is installed outside `/usr/bin/google-chrome`.
 
-The current source and the Rivals build use 16 clubs. A standard 7v7 offense has a quarterback, two receivers, a running back, two guards and a center. The defense has two tackles. The center can help a guard and then pick up a blitz.
+The current source and the Gridiron build use 16 clubs. A standard 7v7 offense has a quarterback, two receivers, a running back, two guards and a center. The defense has two tackles. The center can help a guard and then pick up a blitz.
 
 | Screen | Controller | Keyboard |
 | --- | --- | --- |
@@ -125,7 +139,7 @@ During offensive play selection press **H / right stick up** or click **Personne
 ## Match rules
 
 - Play four three-minute quarters. The clock runs during scrimmage plays and punts or field goals, and on live kick returns. The playbook and conversion tries are untimed. An in-bounds play that keeps possession costs ten extra seconds between snaps. Use **T / LS** during the dead ball to cancel the runoff. If fewer than ten seconds remain, call timeout before leaving the whistle sequence. Each team gets three per half. The opening receiver kicks off after halftime.
-- A touchdown scores six. Press **Enter / A** to kick for one or **2 / Y** to run a play from the two for two points. A field goal scores three. A scoring team kicks from its 35 after the try or field goal unless the half, game or overtime rules take over.
+- A touchdown scores six. Press **Enter / A** to kick for one or **2 / Y** to run a play from the 5-yard line for two points. A field goal scores three. A scoring team kicks from its 35 after the try or field goal unless the half, game or overtime rules take over.
 - A tied fourth quarter starts overtime. Each team gets a possession from the opponent's 25 and one timeout per overtime period. The game compares scores after both possessions. A tie starts another pair with the order reversed. Press **Enter / A** at the final player stat sheet to choose a new matchup and lineups.
 - The game uses arcade special teams rules. A direct kickoff touchback starts on the 35. A kickoff that first touches the landing zone and then goes into the end zone starts on the 20 if downed there. A punt touchback starts on the 20. A kickoff out the side gives the better of the 40 or the exit spot. A clean missed field goal gives the better of the kick spot or the 20. A blocked extra point ends the try. The existing player in the QB slot handles kicks.
 
@@ -173,7 +187,7 @@ A gold and white ring marks the predicted first ground contact for passes and re
 
 ## Pause and settings
 
-Press **Escape** or the controller **Menu** button to pause. Choose **New game** to choose teams and set both lineups before the opening coin toss. Confirming the new game clears the score. Navigate with the mouse, arrow keys and Enter, or the D-pad and A. Escape or B goes back.
+Press **Escape** or the controller **Menu** button to pause. Choose **Quit Game → Quit to Menu** to end the current game. Choose **Exit to Desktop** from the main menu to close Rushyard. In multiplayer, confirm the exit prompt to leave the match. Navigate with the mouse, arrow keys and Enter, or the D-pad and A. Escape or B goes back.
 
 [Pause menu](docs/screenshots/Game/Pause.png) · [Matchup](docs/screenshots/Game/Matchup.png) · [Settings](docs/screenshots/Game/Settings.png) · [Controls](docs/screenshots/Game/Controls.png)
 
@@ -238,7 +252,7 @@ Each eligible Hit Stick approach has a 15% chance of triggering this mini-game. 
 
 **Contact.** Trailing defenders can launch for the runner’s heels when they can reach them before the goal line. Blocking teammates and pursuing defenders can knock each other down with enough closing speed and a clear leverage advantage. Tackle breaks weigh the runner’s security and strength against the defender’s strength, tackling and impact ratings, approach angle and speed. Every tackle attempts a wrap. Stronger defenders grip harder and hold on longer, including on diving tackles. A sustained wrap can end the play on stopped progress. Slipping the grip or continuing to gain ground resets that check.
 
-Use **F5** or **Y** on defense at the line to switch between the middle linebacker and safety. During a clean pass **Tab / B** selects the available defender nearest the intended receiver. Press **Y / G** for a two-handed interception attempt. Let go of the stick for tracking assistance. **X** uses the Hit Stick against the quarterback until release, then swats the ball in flight. Other switches follow the ball spot, projected catch point, runner or loose ball. It skips blocked, downed and committed players and keeps you in control of a possessed ball. A pulsing ring and direction marker identify the new selection.
+Use **F5** or **Y** on defense at the line to switch between the middle linebacker and safety. **B / Circle** cycles the defensive roster in order, including both linemen. **Tab** picks by distance and prioritizes the intended receiver during a pass. Press **Y / G** for a two-handed interception attempt. Let go of the stick for tracking assistance. **X** uses the Hit Stick against the quarterback until release, then swats the ball in flight. You can cycle onto a blocked defender and use **LB / L1** to shed the block. Players who are down, diving or finishing a tackle rejoin the rotation when available. A pulsing ring and direction marker identify the new selection.
 
 Review [position-specific controls](docs/control-map.md) before a snap. Use **M** for slot motion or defensive cushion, **B** to add a blitzer, **F** to throw away, swat or break a block, **G** for a pick attempt, **Left Ctrl** for ball security and **L** for a flourish. Change the context bindings in Pause → Controls.
 
