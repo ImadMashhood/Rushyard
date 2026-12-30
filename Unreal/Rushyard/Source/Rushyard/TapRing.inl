@@ -29,12 +29,31 @@
             auto Flash=Volt;Flash.A=Hit;
             Ring(104+(1-Hit)*21,1,2+Hit*3,Flash);
         }
-        Disc(X,Y,41+8*Hit,Result?(Won?Volt:Red):Blue);
-        Caption(TEXT("X"),X,Y,49+15*Hit,Coal,true);
+        // Use the local input device, independent of the attacking seat.
+        const bool Sony=YardSony::Active();
+        const bool Pad=Sony || UsingPad;
+        const auto Fill=Result?(Won?Volt:Red):Sony?Ink(TEXT("252737")):Pad?Blue:Paper;
+        if(Sony)
+        {
+            Disc(X,Y,41+8*Hit,Fill);
+            const float R=17+4*Hit;
+            const auto SquareColor=Result?Coal:Ink(TEXT("FFA7DA"));
+            for(float Side:{-1.f,1.f})
+            {
+                Stroke(X-R-2,Y+Side*R,X+R+2,Y+Side*R,SquareColor,5);
+                Stroke(X+Side*R,Y-R,X+Side*R,Y+R,SquareColor,5);
+            }
+        }
+        else
+        {
+            if(Pad)Disc(X,Y,41+8*Hit,Fill);
+            else Panel(X-33-4*Hit,Y-33-4*Hit,66+8*Hit,66+8*Hit,Fill);
+            Caption(TEXT("X"),X,Y,49+15*Hit,Coal,true);
+        }
         Slab(X-162,Y-144,315,34,9,Coal);
         Caption(Contest.Name(),X,Y-127,Contest.Style==FDuelContest::Double?16:21,Paper,true);
         Slab(X-95,Y+113,181,35,8,Coal);
-        Caption(Result?(Won?TEXT("WON"):TEXT("LOST")):TEXT("TAP  X"),X,Y+130,22,Result&&!Won?Red:Volt,true);
+        Caption(Result?(Won?TEXT("WON"):TEXT("LOST")):Sony?TEXT("TAP  SQUARE"):TEXT("TAP  X"),X,Y+130,22,Result&&!Won?Red:Volt,true);
         for(int K=0;K<2;++K)
         {
             const float Left=X+(K?128:-257);

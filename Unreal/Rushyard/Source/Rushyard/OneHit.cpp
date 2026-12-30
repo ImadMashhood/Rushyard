@@ -917,7 +917,8 @@ void AYardHUD::DriveRep(float H)
                     (Movers[N?StopperSlot:RunnerIndex].Step<.5f ? 1.f : -1.f) : N ? (Screen.x<-.15f ? -1.f : 1.f) : SpinDirection;
                 if(N && DuelRequests[N]==FDuelMove::HitStick)
                     M.BeginHit(DB,Carrier,Stick,FieldHeading(),Movers[StopperSlot].Yaw,Game.leverage(StopperSlot));
-                else M.Begin(DuelRequests[N],Stick,N ? DB.v : Carrier.v,FieldHeading(),Movers[N?StopperSlot:RunnerIndex].Yaw,Side);
+                else M.Begin(DuelRequests[N],Stick,N ? DB.v : Carrier.v,FieldHeading(),Movers[N?StopperSlot:RunnerIndex].Yaw,Side,
+                    PassLab?Game.ability(N?StopperSlot:RunnerIndex).agility:95);
                 if (PassCheck) UE_LOG(LogTemp,Display,TEXT("Pass move player=%d action=%d"),RunnerIndex,int(M.Kind));
                 if (!N && M.Diving())
                 {
@@ -1440,7 +1441,7 @@ void AYardHUD::DriveRep(float H)
         {
             const auto Kind=Read.move==Yard::RunnerRead::Hurdle ? FDuelMove::Hurdle : Read.move==Yard::RunnerRead::Spin ? FDuelMove::Spin :
                 Read.side<0 ? FDuelMove::CutLeft : FDuelMove::CutRight;
-            DuelMoves[0].Begin(Kind,Runner,RB.v,0,Movers[RunnerSlot].Yaw,Read.side);
+            DuelMoves[0].Begin(Kind,Runner,RB.v,0,Movers[RunnerSlot].Yaw,Read.side,PassLab?Game.ability(RunnerSlot).agility:95);
             if (OneCheck || OneFrames)
                 UE_LOG(LogTemp,Display,TEXT("RunnerMove frame=%d kind=%d side=%.0f seen=%d now=%d"),
                     DrillTick,int(Kind),Read.side,Read.seen,RunnerAI.tick-1);

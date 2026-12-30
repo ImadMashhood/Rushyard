@@ -15,6 +15,10 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
         if(F==At || F==At+Duration)PlayerOwner->InputKey(FInputKeyEventArgs(nullptr,
             FInputDeviceId::CreateFromInternalId(0),K,F==At?IE_Pressed:IE_Released,F==At?1.f:0.f,false,FPlatformTime::Cycles64()));
     };
+    const bool TapCheck=FParse::Param(FCommandLine::Get(),TEXT("TapCheck"));
+    const bool SonyTap=TapCheck && FParse::Param(FCommandLine::Get(),TEXT("SonyPadCheck"));
+    if(SonyTap)YardSony::TestFrame(1000+F+1);
+    if(TapCheck)UsingPad=SonyTap || FParse::Param(FCommandLine::Get(),TEXT("XboxTap"));
     const bool Shots=!FParse::Param(FCommandLine::Get(),TEXT("nullrhi"));
     if(Shots && (F==13 || F==26 || F==59 || F==127 || F==144 || F==156 || F==224 || F==310))
         FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Call-%d.png"),F),true,false);
@@ -58,9 +62,17 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
     Race(63,FDuelContest::Clothesline,1);
     if(F==64)Verify(Contest.Racing && Contest.Beat<0,TEXT("crossing Hit Stick waits for X before stomp"));
     Race(78,FDuelContest::Classic,0);
-    Send(EKeys::X,83,26);
+    const FKey TapButton=TapCheck && UsingPad?EKeys::Gamepad_FaceButton_Left:EKeys::X;
+    if(!SonyTap)Send(TapButton,83,26);
     if(F==107)Verify(Contest.Inputs==1 && Contest.Racing,TEXT("held X counts once"));
-    for(int N=0;N<9;++N)Send(EKeys::X,114+N*5);
+    if(!SonyTap)for(int N=0;N<9;++N)Send(TapButton,114+N*5);
+    if(F==127 && TapCheck)
+        Verify(Contest.Inputs==4 && YardSony::Active()==SonyTap,TEXT("local quick-time input and tap count"));
+    if(F==180 && TapCheck)
+    {
+        UE_LOG(LogTemp,Display,TEXT("TapCheck complete failures=%d"),Errors);
+        FPlatformMisc::RequestExit(false);
+    }
     if(F==174)Verify(!Contest.Racing && !Contest.DefenderWins,TEXT("carrier beat CPU"));
     Race(187,FDuelContest::Double,1);
     for(int N=0;N<9;++N)Send(EKeys::Gamepad_FaceButton_Left,192+N*5);

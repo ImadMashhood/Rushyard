@@ -57,7 +57,7 @@ Confirming the play, skipping the walk and snapping each require a separate pres
 
 Tap a target for a lob, briefly hold for touch or hold for a bullet. On a throwaway, the quarterback fires over the nearest sideline. A defender can still play the ball before it goes out. Crossing the line commits the quarterback to the run.
 
-After release, a fresh press requests a catch style for the targeted receiver. Holding a pass button through release will not trigger a catch command. Without a request the receiver chooses a gather, a catch in stride or a jump from the ball height, approach angle, speed and time to plant. You can keep running after the catch. The ball must reach a glove, and a clean two-hand grip improves the odds. A reachable airborne pass directs a dive to the predicted meeting point. A distant ball leaves aim with your movement.
+After release, a fresh press requests a catch style for the targeted receiver. Holding a pass button through release will not trigger a catch command. Without a request the receiver chooses a gather, a catch in stride or a jump from the ball height, approach angle, speed and time to plant. You can keep running after the catch. Online, the host checks the guest’s displayed frame and can allow up to 70 ms for travel time before contact. The ball must reach a glove, and a clean two-hand grip improves the odds. A tipped pass has 45% of the normal chance of being secured per contact, including interception attempts. A reachable airborne pass directs a dive to the predicted meeting point. A distant ball leaves aim with your movement.
 
 ## Running and defending
 
@@ -71,24 +71,26 @@ After release, a fresh press requests a catch style for the targeted receiver. H
 | Truck / stiff arm | — | Flick RS up / press A |
 | Hold to protect the ball | Left Ctrl | RB |
 | Flourish | L | LB |
-| Switch players | Tab for nearest | B to cycle on defense |
+| Switch players on defense during live play | Tab for nearest to the target | B for nearest to the ball |
 | Assisted pursuit / controlled wrap | Run into contact | Hold LB / hold A near runner |
 | Hard hit / low dive tackle | — | Flick RS up / down |
 | Strip attempt | — | RB near contact |
 | Shorten a block after engagement | F | LB |
 | Swat a pass in flight | F | X |
 | Attempt a two-handed interception | G | Y |
-| Hit Stick contest when prompted | Tap X | Tap X |
+| Hit Stick contest when prompted | Tap X | Tap X on Xbox or Square on DualSense |
 
 Release the right stick to center between moves. RT restores full field speed. A stiff arm or truck gives a short leverage advantage at actual contact. A hard hit commits the defender toward the carrier and adds leverage. A low tackle uses the existing dive. Strip attempts briefly increase the fumble chance on that defender's contact. None of these guarantees the outcome.
 
-Press **X** to dive at the QB before release. **B / Circle** cycles through every available defender in order, including the linemen. You can select a blocked player and press **LB / L1** to shed. Downed players and players committed to a dive or tackle rejoin the rotation when available. **Tab** selects by distance and can stay on the defender closest to the intended receiver. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
+Press **X** to dive at the QB before release. Before the snap, **B / Circle** cycles through the entire defense, including both linemen. Once the play starts, it selects the eligible defender closest to the ball. It keeps your current defender if you already have the closest one. Live switching skips blocked defenders. Use **LB / L1** to shed a block. Downed players and players committed to a dive or tackle rejoin the rotation when available. **Tab** selects by distance and can stay on the defender closest to the intended receiver. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
+
+Agility affects how far a runner cuts and how quickly they finish a spin. The rating follows the player across positions.
 
 Run into the carrier for a wrap. Hold **A** behind a fleeing runner to keep pursuit speed as you reach. Press **X** while chasing to launch toward the runner. A dive commits to the current line. A well-timed **X** just after rear contact tightens the wrap once. A swat tells the selected defender to bat the pass away. An interception attempt uses both hands and still needs actual glove contact. Protecting the ball trades speed for lower fumble risk. Use **L** or **LB** with room to run. The game chooses from 30 flourishes based on pace, steering, space and nearby teammates. They cost 10% of top speed while active. A cut, contact, another skill move or protecting the ball cancels the gesture.
 
 Move the mouse or right stick to look around on defense, including before the snap, during field goal defense and on kick returns. WASD or left stick moves relative to that view. During a live carry, hold LT to look with RS. In Broadcast the horizontal view stays fixed along the sideline. Standard looks downfield from behind the offense on both sides. Classic keeps the original defensive angle and pans on a switch after a catch. Fielding a kick resets the tilt and switches to the ball carrier’s camera preset. Kick coverage uses the defensive preset. A confirmed interception still gets its own return orbit.
 
-The gold and white ring shows where a pass, kickoff or punt would first touch the turf if untouched. Tips and loose balls clear the marker. The circular X contest appears on 15% of eligible Hit Stick approaches, including crossing hits and double teams.
+The gold and white ring shows where a pass, kickoff or punt would first touch the turf if untouched. Tips and loose balls clear the marker. The quick-time contest appears on 15% of eligible Hit Stick approaches, including crossing hits and double teams.
 
 After a touchdown, **Space**, **Enter** or **A** skips to the conversion decision. [See the movement catalog](phase-6-movement.md).
 
@@ -106,7 +108,7 @@ After a touchdown, **Space**, **Enter** or **A** skips to the conversion decisio
 | Start meter, set power, confirm accuracy | Space, Enter or left click | A |
 | Call a fair catch before landing | F | Y |
 | Take a touchback while still in the end zone after receiving a kickoff | F | Y |
-| Switch coverage / return player | Tab for nearest | B to cycle |
+| Switch coverage / return player | Tab for nearest | B to cycle before the snap, nearest to ball during play |
 | Return the ball | WASD | Left stick |
 
 The meter takes three presses. Aim first, press once to start, press near the desired power and press again when the accuracy indicator reaches the center. Aim locks when power is set.

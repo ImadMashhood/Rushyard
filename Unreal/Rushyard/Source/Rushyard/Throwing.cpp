@@ -719,9 +719,10 @@ void AYardHUD::PassInput(bool Snap)
     if(Modern && !PlayCorner && Practice.phase==P::Flight && Practice.airborne && UserSlot()==Game.receiver)
     {
         using W=RushCatch::Window;
-        if(Press(EKeys::Gamepad_FaceButton_Top))Practice.requestCatch(Game,W::Jump);
-        else if(Press(EKeys::Gamepad_FaceButton_Bottom))Practice.requestCatch(Game,W::Gather);
-        else if(Press(EKeys::Gamepad_FaceButton_Left))Practice.requestCatch(Game,W::Stride);
+        const float InputAge=MatchNet.Active() && RoomAttack()==1?MatchNet.GuestCatchAge(Practice.left(Game)):0.f;
+        if(Press(EKeys::Gamepad_FaceButton_Top))Practice.requestCatch(Game,W::Jump,InputAge);
+        else if(Press(EKeys::Gamepad_FaceButton_Bottom))Practice.requestCatch(Game,W::Gather,InputAge);
+        else if(Press(EKeys::Gamepad_FaceButton_Left))Practice.requestCatch(Game,W::Stride,InputAge);
     }
     if (Practice.phase==P::Flight && Practice.airborne &&
         !(PlayCorner && CoverFor(UserCorner).playIntent>0) &&

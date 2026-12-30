@@ -9,7 +9,8 @@ struct FDuelMove
     EKind Kind=Idle;
     int Frame=0, Windup=0;
     float Speed=0, SideSign=0, EntryYaw=0;
-    int SpinFrames=43;
+    int SpinFrames=43, ExtraFrames=0;
+    float Burst=1.f;
     float Momentum=0, CarryHeight=0;
     static constexpr float ChainMultiplier=1.25f; // +25% speed and clearance
     bool Boosted=false, Threat=false, Stretch=false, SoloRise=false;
@@ -46,10 +47,10 @@ struct FDuelMove
     float Rise() const { return FMath::SmoothStep(38.f,70.f,float(Frame-Windup)); }
     // Left/right measures span 20 and 21 source intervals at 29.97 Hz.
     // The retreat has a quicker brake than a full quarterback drop-back.
-    int CutFrames() const { return Kind==Retreat?47:Kind==CutLeft?40:42; }
+    int CutFrames() const { return (Kind==Retreat?47:Kind==CutLeft?40:42)+ExtraFrames; }
     float Cut() const { return FMath::Min(1.f,float(Frame)/CutFrames()); }
 
-    void Begin(EKind Request,Yard::V Stick,Yard::V Velocity,float ViewYaw,float StartYaw,float TurnSide=1.f)
+    void Begin(EKind Request,Yard::V Stick,Yard::V Velocity,float ViewYaw,float StartYaw,float TurnSide=1.f,int Agility=95)
     {
         const bool ChainDive=Request==Dive && Chain();
         const float Arc=AirPhase();
@@ -57,6 +58,14 @@ struct FDuelMove
         Boosted=ChainDive;
         if (Boosted) CarryHeight=65*4*Arc*(1-Arc);
         Kind=Request;
+        if(Spinning() || Kind==CutLeft || Kind==CutRight || Kind==Retreat)
+        {
+            // Make the plant slower AND shorter. A longer animation by itself
+            // would give the least agile runners the most lateral travel.
+            const float Cost=FMath::Clamp((95-Agility)/55.f,0.f,1.f);
+            ExtraFrames=FMath::RoundToInt(10.f*Cost);
+            Burst=1.f-.55f*Cost;
+        }
         Frame=0;
         Entry=Velocity;
         EntryYaw=StartYaw;
@@ -70,9 +79,9 @@ struct FDuelMove
             // Hold the actual entry heading even when coming off a diagonal.
             Momentum=FMath::Clamp(Entry.length()/6.6f,0.f,1.f);
             // Two support transfers plus the free leg crossing behind.
-            SpinFrames=44-FMath::RoundToInt(6.f*Momentum);
+            SpinFrames=44+ExtraFrames-FMath::RoundToInt(6.f*Momentum);
             Axis=Stick.length()>.2f ? Stick.unit() : Forward;
-            Speed=4.2f+2.4f*Momentum;
+            Speed=(4.2f+2.4f*Momentum)*Burst;
             ExitVelocity=Axis*Speed;
             return;
         }
@@ -171,12 +180,12 @@ struct FDuelMove
             const float Escape=FMath::Lerp(.95f,3.35f+.75f*Momentum,Push);
             const float Drift=Along*(1.1f+Momentum)+Carry*.2f-1.25f;
             const float Transfer=FMath::SmoothStep(0.f,.3f,T);
-            const Yard::V Plant=Entry*(.72f*(1-Transfer))+Outside*Escape+
+            const Yard::V Plant=Entry*(.72f*(1-Transfer))+Outside*(Escape*Burst)+
                 Forward*(Drift*Transfer);
             if (T>.25f)
             {
-                const Yard::V Change=Steering*6.6f-ExitVelocity;
-                ExitVelocity=ExitVelocity+Change.unit()*FMath::Min(Change.length(),Dt*44.f);
+                const Yard::V Change=Steering*(6.6f*FMath::Lerp(Burst,1.f,Exit*Exit))-ExitVelocity;
+                ExitVelocity=ExitVelocity+Change.unit()*FMath::Min(Change.length(),Dt*44.f*Burst);
             }
             Player.v=Plant*(1-Exit)+ExitVelocity*Exit;
             if (Player.v.length()>6.6f) Player.v=Player.v.unit()*6.6f;
@@ -212,7 +221,7 @@ struct FDuelMove
             const float Push=FMath::SmoothStep(.16f,.41f,T)*(1-FMath::SmoothStep(.61f,1.f,T));
             const auto Through=Entry-Axis*(Axis.x*Entry.x+Axis.y*Entry.y);
             const auto BreakStep=Entry*(1-Plant)+Through*(Back?0.f:.50f*Plant)
-                +Axis*((Back?4.45f:5.72f)*Push-.72f*FMath::Sin(PI*FMath::Min(T/.2f,1.f)));
+                +Axis*((Back?4.45f:5.72f)*Push*Burst-.72f*FMath::Sin(PI*FMath::Min(T/.2f,1.f)));
             // Drive off the final planted cleat into held steering. Let a
             // player who released the controls settle rather than coasting.
             const float Exit=FMath::SmoothStep(Back?.63f:.66f,1.f,T);

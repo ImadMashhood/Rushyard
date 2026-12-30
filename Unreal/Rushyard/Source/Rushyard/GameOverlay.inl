@@ -425,7 +425,7 @@ void AYardHUD::DrawOverlay()
             Binding(2,TEXT("PASS   WR1 / WR2 / BACK"),TEXT("1 / 2 / 3"),TEXT("X / B / Y"));
             Binding(3,TEXT("HANDOFF / THROW AWAY"),TEXT("H / Action"),TEXT("A / RS click"));
             Binding(4,TEXT("STRIDE / GATHER / JUMP"),TEXT("Automatic"),TEXT("X / A / Y"));
-            Binding(5,TEXT("DIVE FOR PASS / CYCLE"),TEXT("Click / Tab"),TEXT("RB / B"));
+            Binding(5,TEXT("DIVE FOR PASS / SWITCH"),TEXT("Click / Tab"),TEXT("RB / B"));
             Binding(6,TEXT("DIVE / SPIN / HURDLE"),JumpLayout?TEXT("LMB / RMB / Space"):TEXT("LMB / Space / RMB"),TEXT("X / B / Y"));
             Binding(7,TEXT("JUKE / STEP BACK"),TEXT("Q / E / X"),TEXT("RS sides / down"));
             Binding(8,TEXT("TRUCK / STIFF ARM"),TEXT("-"),TEXT("RS up / A"));

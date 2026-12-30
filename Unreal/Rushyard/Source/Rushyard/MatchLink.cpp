@@ -126,6 +126,11 @@ template<class T> void Queue(TArray<uint8>& Out,const T& Item)
 }
 }
 bool FMatchLink::Pad::Press(FKey K)const{return (Edge&Button(K))!=0;}
+bool FMatchLink::Pad::CatchPressed()const
+{
+    return Press(EKeys::Gamepad_FaceButton_Top) || Press(EKeys::Gamepad_FaceButton_Bottom) ||
+        Press(EKeys::Gamepad_FaceButton_Left);
+}
 bool FMatchLink::Pad::Down(FKey K)const{return (Held&Button(K))!=0;}
 float FMatchLink::Pad::Axis(FKey K)const
 {
@@ -361,12 +366,16 @@ bool FMatchLink::Poll()
         else if(Host)
         {
             const auto Edges=Remote.Keys.Edge;
+            const uint32 PreviousCatch=Remote.CatchFrame;
             FMemory::Memcpy(&Remote,In.GetData(),Size);
             if(Remote.Ack>Published || Remote.Club<0 || Remote.Club>=16 || Remote.Pick< -1 || Remote.Pick>=56 ||
                Remote.Highlight< -1 || Remote.Highlight>=160 || Remote.Flip<0 || Remote.Flip>1 ||
                Remote.Special<0 || Remote.Special>2 || Remote.Package<0 || Remote.Package>1 || Remote.DraftPick< -1 || Remote.DraftPick>=160 ||
                Remote.Ready<0 || Remote.Ready>1)return Lost();
             if(Remote.Stage!=View.Stage){Remote.Keys={};Remote.Pick=Remote.DraftPick=-1;Remote.Special=0;}
+            // Later stick updates in the same poll must not replace the
+            // displayed frame belonging to the button edge.
+            if(!Remote.Keys.CatchPressed())Remote.CatchFrame=PreviousCatch;
             Remote.Keys.Edge|=Edges;
         }
         else

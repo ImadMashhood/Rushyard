@@ -113,6 +113,9 @@ public:
         if(Simulated)
         {
             unsigned char D[64]={1,128,128,128,128,0,0,0,8};
+            // Synthetic USB Square hold and taps for the unattended contest check.
+            if((Simulated>=1083 && Simulated<1109) ||
+               (Simulated>=1114 && Simulated<=1154 && (Simulated-1114)%5==0))D[8]|=0x10;
             switch(Simulated)
             {
                 case 30:case 52:case 76:D[8]|=0x20;break;

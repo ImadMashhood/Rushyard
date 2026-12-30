@@ -286,7 +286,7 @@ struct Cornerback
         if(nearest>.146f || (!diving && (!playingBall() || wave<.44f))) return;
         const auto& ability=g.ability(slot);
         const bool caught=playIntent>=0 && (two || diving) && far<.17f && nearest<.134f &&
-            roll<limit(.57f+.008f*(ability.hands-70)+.004f*(ability.cover-70),.3f,.92f);
+            roll<p.gripChance(limit(.57f+.008f*(ability.hands-70)+.004f*(ability.cover-70),.3f,.92f));
         if(caught) pick(g,p);
         else
         {

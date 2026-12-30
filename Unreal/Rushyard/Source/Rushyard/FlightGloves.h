@@ -111,14 +111,14 @@ struct FlightGloves
         }
         return glove;
     }
-    bool roll(int glove,const Skill& player,float value)
+    bool roll(int glove,const Skill& player,float value,float grip=1.f)
     {
         if(glove<0 || (blocked & (1<<(glove/2))))return false;
         blocked|=1<<(glove/2);
         attempted=glove;
         const float t=entry(glove);
         both=(last[glove^1]*(1-t)+now[glove^1]*t).distance()<=.165f;
-        chance=odds(player,both);
+        chance=odds(player,both)*grip;
         if(value>=chance)return false;
         winner=glove;
         return true;
@@ -127,7 +127,7 @@ struct FlightGloves
     {
         if(!g.passing || !p.airborne || glove<0 || (blocked&(1<<(glove/2))) || entry(glove)>end) return false;
         const bool receiver=glove<2;
-        if(!roll(glove,g.ability(receiver?g.receiver:c.slot),value))
+        if(!roll(glove,g.ability(receiver?g.receiver:c.slot),value,p.gripChance(1.f)))
         {
             if(g.z>p.surface()) p.deflect(g,p.velocity*.23f,-.4f,!receiver);
             return false;

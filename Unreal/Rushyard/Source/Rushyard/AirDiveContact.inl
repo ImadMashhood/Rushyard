@@ -1,4 +1,4 @@
-        Yard::FlightGloves::Touch FirstDive;
+Yard::FlightGloves::Touch FirstDive;
         for(int J=0;J<Yard::lineupSize();++J)
         {
             if(!AirMoves[J].Diving())continue;
@@ -18,10 +18,10 @@
             const int J=FirstDive.player;
             auto& State=Gloves.diver[J];
             State.touched=true;
-            const bool Won=DrawRoll()<FirstDive.probability;
-            Practice.chance=FirstDive.probability;
+            Practice.chance=Practice.gripChance(FirstDive.probability);
+            const bool Won=DrawRoll()<Practice.chance;
             UE_LOG(LogTemp,Display,TEXT("Air dive contact slot=%d caught=%d two=%d chance=%.3f"),
-                J,int(Won),int(FirstDive.pocket),FirstDive.probability);
+                J,int(Won),int(FirstDive.pocket),Practice.chance);
             if(Won)
             {
                 Practice.catchTime=Game.travel;

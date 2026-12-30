@@ -99,6 +99,9 @@ struct PassPractice : BallMotion
         const float base=method==LayoutCatch?.78f:.89f;
         return limit(base+.0015f*(hands-85)-.48f*hi(0,gap-.10f),.30f,.995f);
     }
+    // A tipped spiral is tumbling. Keep the original skill and reach checks
+    // on every path, then discount the chance of securing that contact once.
+    float gripChance(float clean) const {return tipped?clean*.45f:clean;}
     float launchZ=0, targetZ=0, vz=0, catchTime=0;
     V velocity{}, correction{}, meet{}, approach{}, contactShift{};
     // A nonnegative grid index is used only by the isolated ball machine.
@@ -106,10 +109,10 @@ struct PassPractice : BallMotion
     int grid=-1;
     int requestedForm=-1;
     bool highPass=false;
-    void requestCatch(const Drive& g,int form)
+    void requestCatch(const Drive& g,int form,float inputAge=0.f)
     {
         if(phase!=Flight || !airborne || discard || loose || intent!=AutoCatch ||
-           grid>=0 || left(g)<.09f || form<0 || form>=RushCatch::Window::Forms)return;
+           tipped || hops || ended || !g.passing || grid>=0 || left(g)+limit(inputAge,0.f,.07f)<.09f || form<0 || form>=RushCatch::Window::Forms)return;
         requestedForm=form;
         planCatch(g);
     }
@@ -640,7 +643,7 @@ struct PassPractice : BallMotion
         const bool reachable=error<=(oneHand?.105f:tolerance) && mag(wr.p.x)<=Sideline;
         const auto& skill=g.ability(g.receiver);
         const float crowd=read.pressure*(.052f+.0015f*(100-skill.secure));
-        chance=reachable?limit(secureChance(intent,skill.hands,error)-crowd-(oneHand?.105f:0.f),.03f,.995f):0.f;
+        chance=reachable?gripChance(limit(secureChance(intent,skill.hands,error)-crowd-(oneHand?.105f:0.f),.03f,.995f)):0.f;
         dropped=reachable && roll>=chance;
         if (reachable && !dropped)
         {

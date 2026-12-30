@@ -4,7 +4,7 @@
 #include "Engine/Canvas.h"
 #include "ProceduralMeshComponent.h"
 
-int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool Cycle) const
+int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch) const
 {
     unsigned Unavailable=0;
     for(int J=0;J<Yard::lineupSize();++J)
@@ -16,12 +16,24 @@ int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool C
         if((!KickActive && !PracticeActive(J)) || Locked || Committed || Physical.Recovery[J].Active())
             Unavailable|=1u<<J;
     }
-    if(Cycle)return Yard::Selection::cycle(Game,Current,Defensive,Unavailable);
+    // B/Circle cycles only while the defense is lining up. Share this
+    // decision between local play, both network seats and special teams.
+    if(PadSwitch)
+    {
+        const bool PreSnap=KickActive?Kicks.stage==Yard::SpecialTeams::Ready:
+            Practice.phase==Yard::PassPractice::Ready && !Backfield.fumbled;
+        if(PreSnap && Defensive)return Yard::Selection::cycle(Game,Current,true,Unavailable);
+        // Use the current ball position rather than the projected catch point.
+        // Keep control when the closest eligible player is already selected.
+        const Yard::V Ball=KickActive?Game.ball:Backfield.fumbled?Backfield.spill:
+            Game.passing && Practice.airborne?Game.ball:Game.m[Game.carrier].p;
+        return Yard::Selection::closest(Game,Ball,Current,Defensive,Unavailable,true);
+    }
     const bool Targeted=Defensive && Game.passing && Practice.airborne && !Practice.loose && !Practice.tipped && !Backfield.fumbled;
     return Yard::Selection::closest(Game,Targeted?Game.m[Game.receiver].p:Target,Current,Defensive,Unavailable,Targeted);
 }
 
-void AYardHUD::SelectNearest(bool Cycle)
+void AYardHUD::SelectNearest(bool PadSwitch)
 {
     if(KickActive || Practice.ended || Contest.Racing || Contest.Special())return;
     const bool Return=HasPick();
@@ -31,7 +43,7 @@ void AYardHUD::SelectNearest(bool Cycle)
     if(!Backfield.fumbled && !Flight && PlayCorner==Return)return;
     const int Old=UserSlot();
     const auto Focus=Yard::Selection::target(Game,Practice,Backfield.fumbled,Backfield.spill);
-    const int Next=NearestSelectable(Focus,Old,PlayCorner,Cycle && (PlayCorner || Return));
+    const int Next=NearestSelectable(Focus,Old,PlayCorner,PadSwitch && (PlayCorner || Return || Backfield.fumbled));
     if(Next==Old)return;
     if(CoverMove.Kind)
     {

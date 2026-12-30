@@ -2056,29 +2056,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
             }
         if (OneHit || Seven)
         {
-            // Match blender_pro.py's shirt skinning. Rigid chest lettering
-            // cuts through the lower jersey when the spine folds.
-            const FTransform Chest=Relative(14), Lower=Relative(13), PrintBelt=Relative(12), Collar=Relative(0);
-            const FTransform Shoulder[]={Relative(16),Relative(17)};
-            for (int Section=0;Section<6;++Section)
-            {
-                auto& Patch=Shirt[I][Section];
-                for (int V=0;V<Patch.Bind.Num();++V)
-                {
-                    const FVector Point=Patch.Bind[V];
-                    FVector Out=Chest.TransformPosition(Point);
-                    if (Point.Z<120) Out=FMath::Lerp(PrintBelt.TransformPosition(Point),Lower.TransformPosition(Point),Ease(104,120,Point.Z));
-                    else if (Point.Z<141) Out=FMath::Lerp(Lower.TransformPosition(Point),Out,Ease(120,141,Point.Z));
-                    else if (Point.Z>=156 && FMath::Abs(Point.Y)<=11)
-                        Out=FMath::Lerp(Out,Collar.TransformPosition(Point),Ease(157,164,Point.Z));
-                    else if (FMath::Abs(Point.Y)>11)
-                        Out=FMath::Lerp(Out,Shoulder[Point.Y>0].TransformPosition(Point),
-                            .55f*Ease(137,157,Point.Z)*Ease(11,30,FMath::Abs(Point.Y)));
-                    Patch.Deformed[V]=Out;
-                }
-                Print[I]->UpdateMeshSection(Section,Patch.Deformed,{}, {}, {}, {});
-            }
-            Print[I]->SetRelativeTransform(FTransform::Identity);
+            SkinShirt(I,CS);
         }
         else Print[I]->SetRelativeTransform(Relative(14));
         if(Equipment.Active)
@@ -2465,6 +2443,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
                 Practice.chance=OffBalance?Yard::FlightGloves::odds(Game.ability(J),true):
                     PassDrill::secureChance(PassDrill::AutoCatch,Game.ability(J).hands,
                     FMath::Min(NearGrip,FarGrip)*.01f);
+                Practice.chance=Practice.gripChance(Practice.chance);
                 if(DrawRoll()<Practice.chance)
                 {
                     LiveRun(J);Gloves.winner=-1;Practice.loose=false;
@@ -2658,4 +2637,37 @@ void AYardHUD::PoseEquipment(int I)
     const auto Attachment=Helmet.GetRelativeTransform(Mesh->GetComponentTransform());
     HelmetMark[I]->SetRelativeTransform((RefLocal[1]*ParentBind[1]).Inverse()*Attachment);
     Mesh->RefreshBoneTransforms();
+}
+
+// Both locally animated players and received poses must skin the print
+// against the same torso bones. No extra network data is required.
+void AYardHUD::SkinShirt(int I,TConstArrayView<FTransform> PoseBones)
+{
+    const auto Relative=[&](int J)
+    {
+        return (RefLocal[J]*ParentBind[J]).Inverse()*PoseBones[JointIndex[J]];
+    };
+    // Match blender_pro.py's shirt skinning. Rigid chest lettering
+    // cuts through the lower jersey when the spine folds.
+    const FTransform Chest=Relative(14), Lower=Relative(13), PrintBelt=Relative(12), Collar=Relative(0);
+    const FTransform Shoulder[]={Relative(16),Relative(17)};
+    for (int Section=0;Section<6;++Section)
+    {
+        auto& Patch=Shirt[I][Section];
+        for (int V=0;V<Patch.Bind.Num();++V)
+        {
+            const FVector Point=Patch.Bind[V];
+            FVector Out=Chest.TransformPosition(Point);
+            if (Point.Z<120) Out=FMath::Lerp(PrintBelt.TransformPosition(Point),Lower.TransformPosition(Point),Ease(104,120,Point.Z));
+            else if (Point.Z<141) Out=FMath::Lerp(Lower.TransformPosition(Point),Out,Ease(120,141,Point.Z));
+            else if (Point.Z>=156 && FMath::Abs(Point.Y)<=11)
+                Out=FMath::Lerp(Out,Collar.TransformPosition(Point),Ease(157,164,Point.Z));
+            else if (FMath::Abs(Point.Y)>11)
+                Out=FMath::Lerp(Out,Shoulder[Point.Y>0].TransformPosition(Point),
+                    .55f*Ease(137,157,Point.Z)*Ease(11,30,FMath::Abs(Point.Y)));
+            Patch.Deformed[V]=Out;
+        }
+        Print[I]->UpdateMeshSection(Section,Patch.Deformed,{}, {}, {}, {});
+    }
+    Print[I]->SetRelativeTransform(FTransform::Identity);
 }

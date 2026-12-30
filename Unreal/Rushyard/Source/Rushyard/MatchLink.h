@@ -10,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590106;
+    static constexpr uint32 Version=0x52590107;
     static constexpr int CodeLength=10;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
@@ -19,6 +19,7 @@ struct FMatchLink
         uint64 Edge=0,Held=0;
         int16 X=0,Y=0,RX=0,RY=0;
         bool Press(FKey K) const;
+        bool CatchPressed() const;
         bool Down(FKey K) const;
         float Axis(FKey K) const;
         void Read(APlayerController* PC);
@@ -26,7 +27,7 @@ struct FMatchLink
     struct Command
     {
         Pad Keys{};
-        uint32 Stage=0,Ack=0;
+        uint32 Stage=0,Ack=0,CatchFrame=0;
         int32 Club=1,Pick=-1,Ready=0,DraftPick=-1;
         int32 Highlight=-1,Flip=0,Package=0,Special=0;
         int32 Lineup[2][8]{};
@@ -88,6 +89,21 @@ struct FMatchLink
     int32 LastSignal=0;
     Frame View{},Baseline{};
     uint32 Published=0,Payload=0;
+    // Only the host records the remaining simulation time in each sent pass.
+    // Guest commands identify the frame on screen before polling new data.
+    struct FlightStamp {uint32 Number=0,Stage=0; float Left=0;};
+    FlightStamp Flights[8]{};
+    void RecordFlight(float Left)
+    {
+        Flights[Published%8]={Published,View.Stage,Left};
+    }
+    float GuestCatchAge(float Left)const
+    {
+        const auto& Stamp=Flights[Remote.CatchFrame%8];
+        if(!Active() || !Host || View.Role!=1 || !Remote.CatchFrame || Remote.CatchFrame>Remote.Ack ||
+           Stamp.Number!=Remote.CatchFrame || Stamp.Stage!=View.Stage || Stamp.Left<.09f)return 0;
+        return FMath::Clamp(Stamp.Left-Left,0.f,.07f);
+    }
     int Seat()const{return Host?0:1;}
     bool Active()const{return State==Playing;}
     FString Code()const;

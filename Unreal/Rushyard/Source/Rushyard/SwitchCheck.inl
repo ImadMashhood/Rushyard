@@ -56,8 +56,14 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
     }
     Tap(EKeys::Tab,27);
     if(F==30)CheckSlot(7,TEXT("closest to intended receiver"));
+    if(F==31)
+    {
+        // Receiver, next roster slot and ball are deliberately separated.
+        for(int J:Yard::Scrimmage::Defense)Game.m[J].p=Game.ball+Yard::V{float(J)-10,12.f};
+        Game.m[13].p=Game.ball+Yard::V{1.6f,0};
+    }
     Tap(EKeys::Gamepad_FaceButton_Right,31);
-    if(F==34)CheckSlot(8,TEXT("cycle during flight"));
+    if(F==34)CheckSlot(13,TEXT("B tracks the live pass instead of cycling"));
     if(F==36)
     {
         ResetSide(false);Practice.snap(Game);
@@ -97,8 +103,12 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
     {
         ResetSide(true);Practice.snap(Game);LiveRun(3);
         Game.m[3].p={0,Game.spot+28};
+        Game.m[12].p={0,Game.spot+20};
     }
     Tap(EKeys::Gamepad_FaceButton_Right,95);
+    if(F==97)CheckSlot(12,TEXT("B selects nearest after handoff"));
+    Tap(EKeys::Gamepad_FaceButton_Right,98);
+    if(F==101)CheckSlot(12,TEXT("B retains closest defender"));
     if(F==101)TestCamera(!ChaseView && FMath::Abs(ViewYaw)<.1f,TEXT("normal handoff holds angle"));
     // Exercise real input edges through the field dispatcher, with a clean
     // play for each press. A wrong phase can fire two actions on one button.
@@ -287,7 +297,99 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
                 TestCamera(UserCorner==Expected && MatchNet.View.Slot[1-Attack]==Expected &&
                     MatchNet.View.Slot[Attack]==0,TEXT("network B rotates defender only"));
             }
+            Practice.snap(Game);
+            for(int J:Yard::Scrimmage::Defense)Game.m[J].p=Game.m[0].p+Yard::V{float(J)-10,12.f};
+            Game.m[11].p=Game.m[0].p+Yard::V{1.f,0};
+            RoomDefense();RoomPublish();
+            TestCamera(UserCorner==11 && MatchNet.View.Slot[1-Attack]==11,TEXT("network B finds nearest after snap"));
+            RoomDefense();
+            TestCamera(UserCorner==11,TEXT("network B holds nearest"));
+            Game.block[11].other=4;
+            Game.m[12].p=Game.m[0].p+Yard::V{2.f,0};
+            RoomDefense();
+            TestCamera(UserCorner==12,TEXT("network B skips engaged defender"));
+            Game.block[11].other=-1;
+            Practice.fire(Game);
+            Game.travel=Yard::PassPractice::Release;
+            Practice.launch(Game,Game.m[0].p,1.8f);
+            Game.ball=Game.m[7].p+Yard::V{0,1.f};
+            RoomDefense();RoomPublish();
+            TestCamera(UserCorner==7 && MatchNet.View.Slot[1-Attack]==7,TEXT("network B follows live ball"));
             Pad.Edge=0;
+            // Same catch request with 120 ms on screen. The guest's command
+            // reaches the host 70 ms later, still before actual glove contact.
+            auto TryForm=[&](float Seen,float Remaining,bool Compensate,bool Stale=false)
+            {
+                auto TrialPass=Practice;
+                TrialPass.requestedForm=-1;
+                ++MatchNet.Published;
+                MatchNet.RecordFlight(Seen);
+                MatchNet.Remote.Ack=MatchNet.Remote.CatchFrame=MatchNet.Published;
+                if(Stale)++MatchNet.View.Stage;
+                Game.travel=TrialPass.catchTime-Remaining;
+                const float Allowance=Compensate?MatchNet.GuestCatchAge(TrialPass.left(Game)):0.f;
+                TrialPass.requestCatch(Game,RushCatch::Window::Gather,Allowance);
+                if(Stale)--MatchNet.View.Stage;
+                return TrialPass.requestedForm==RushCatch::Window::Gather;
+            };
+            TestCamera(TryForm(.12f,.12f,true) && !TryForm(.12f,.05f,false) &&
+                TryForm(.12f,.05f,true)==bool(Attack),TEXT("catch request 120ms with 70ms guest delay"));
+            TestCamera(!TryForm(.07f,.05f,true) && !TryForm(.12f,.05f,true,true) &&
+                !TryForm(.19f,.01f,true) && !TryForm(.12f,-.01f,true),TEXT("late, stale and post-contact catches rejected"));
+            Game.travel=Practice.catchTime;
+            Practice.read={};
+            auto Clean=Practice;
+            Clean.resolve(Game,.06f,.08f,.99f);
+            Game.passing=true;
+            auto Tipped=Practice;
+            Tipped.tipped=true;
+            Tipped.resolve(Game,.06f,.08f,.99f);
+            TestCamera(Clean.chance>.7f && FMath::IsNearlyEqual(Tipped.chance,.45f*Clean.chance),
+                TEXT("deflected two-hand contact discount"));
+            UE_LOG(LogTemp,Display,TEXT("CatchTrial seat=%d clean=%.3f tip=%.3f"),Attack,Clean.chance,Tipped.chance);
+            ResetSide(false);
+        }
+        for(const auto ActionKind:{FDuelMove::CutRight,FDuelMove::Spin})
+        {
+            auto DistanceFor=[&](int Agility)
+            {
+                Yard::Man Athlete{};
+                FDuelMove Attempt;
+                Attempt.Begin(ActionKind,{0,1},{0,6},0,0,1.f,Agility);
+                while(Attempt.Kind && Attempt.Frame<90)Attempt.Advance(Athlete,1.f/60.f,{0,1});
+                return FMath::Abs(Athlete.p.x);
+            };
+            const float Pocket=DistanceFor(Yard::Scouting[0][3].agility);
+            const float Mobile=DistanceFor(Yard::Scouting[8][0].agility);
+            const float Heavy=DistanceFor(Yard::Scouting[0][9].agility);
+            TestCamera(Heavy<Pocket && Pocket<.85f*Mobile,TEXT("agility scales lateral travel"));
+            UE_LOG(LogTemp,Display,TEXT("AgilityTrial move=%d OL=%.3f HOU_QB=%.3f BAL_QB=%.3f"),int(ActionKind),Heavy,Pocket,Mobile);
+        }
+        // Render the transmitted pose, including a new player's kit. Moving
+        // the spine must also move all six mesh sections on the guest.
+        RoomPublish();
+        MatchNet.Host=false;
+        auto& Replica=MatchNet.View.Players[0];
+        Replica.Visible=0;
+        RoomApply();
+        TestCamera(!Print[0]->IsVisible(),TEXT("guest hides jersey with player"));
+        Replica.Visible=1;
+        Replica.Id=(Replica.Id+1)%10;
+        RoomApply();
+        TestCamera(Print[0]->IsVisible() && KitIDs[0]==Replica.Id,TEXT("guest restores new player's jersey"));
+        FVector PreviousInk[6]{};
+        for(int S=0;S<6;++S)
+            if(Shirt[0][S].Deformed.Num())PreviousInk[S]=Shirt[0][S].Deformed[0];
+        auto Spine=Replica.Bones[12].Load();
+        Spine.AddToTranslation(FVector(8,0,0));
+        Replica.Bones[12].Store(Spine);
+        RoomApply();
+        for(int S=0;S<6;++S)
+        {
+            const auto* Section=Print[0]->GetProcMeshSection(S);
+            TestCamera(Section && Section->ProcVertexBuffer.Num()>0 &&
+                FVector::Dist(Section->ProcVertexBuffer[0].Position,PreviousInk[S])>5.f,
+                TEXT("guest jersey section follows spine"));
         }
         MatchNet.State=FMatchLink::Offline;MatchNet.Host=false;
         UE_LOG(LogTemp,Display,TEXT("SwitchCheck complete failures=%d"),Errors);

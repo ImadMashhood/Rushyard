@@ -226,6 +226,7 @@ class AYardHUD : public AHUD
         TArray<FVector> Bind, Deformed;
     };
     FShirtPatch Shirt[16][6];
+    void SkinShirt(int I,TConstArrayView<FTransform> PoseBones);
     TArray<uint8> Letters, Badges;
     UProceduralMeshComponent *HelmetMark[16]{};
     int64 Records[Yard::PoolCount]{};
@@ -314,8 +315,8 @@ class AYardHUD : public AHUD
         return PassLab && (Backfield.run || ((Coverage.active || Practice.intent==Yard::PassPractice::LayoutCatch) && Practice.phase==Yard::PassPractice::Complete &&
             (!Practice.downOnCatch() || Practice.intent==Yard::PassPractice::LayoutCatch || PassImpact())));
     }
-    int NearestSelectable(Yard::V Target,int Current,bool Defensive,bool Cycle=false) const;
-    void SelectNearest(bool Cycle=false);
+    int NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch=false) const;
+    void SelectNearest(bool PadSwitch=false);
     bool RingRequested=false;
     void DrawSelection();
     void DrawPlayerNames();

@@ -75,6 +75,7 @@ bool AYardHUD::RoomTick()
     const bool WasPlaying=L.Active();
     const int PreviousDraftPhase=L.View.Draft.Phase;
     if(L.Host)L.Remote.Keys.Edge=0;
+    const uint32 DisplayedFrame=L.Local.Ack;
     const bool Received=L.Poll();
     if(WasPlaying && !L.Active()){RoomExit();return true;}
     if(L.State==Room::Menu)OnlineLineupUnit=-1;
@@ -318,7 +319,12 @@ bool AYardHUD::RoomTick()
         L.Send();return true;
     }
     if(L.Host)L.Local.Keys.Edge=0;
-    if(!L.Leaving)L.Local.Keys.Read(PlayerOwner);
+    if(!L.Leaving)
+    {
+        const bool PendingCatch=L.Local.Keys.CatchPressed();
+        L.Local.Keys.Read(PlayerOwner);
+        if(!L.Host && !PendingCatch && L.Local.Keys.CatchPressed())L.Local.CatchFrame=DisplayedFrame;
+    }
     else L.Local.Keys={};
     if(S.PhaseId==Room::Book && !L.Leaving)BrowseCalls(S.Role!=L.Seat());
 #if !UE_BUILD_SHIPPING
@@ -483,7 +489,10 @@ void AYardHUD::RoomPublish()
         for(int J=0;J<JointCount;++J)A.Bones[J].Store(Bones[JointIndex[J]]);
         if(Equipment.Active)for(int J=0;J<FImpactKit::Parts;++J)A.Bones[JointCount+J].Store(Bones[Equipment.Indices[J]]);
     }
+    const uint32 PreviousFrame=MatchNet.Published;
     MatchNet.Send();
+    if(MatchNet.Published!=PreviousFrame)
+        MatchNet.RecordFlight(Phase==Room::Live && !KickActive && Landing?Practice.left(Game):0.f);
 }
 
 void AYardHUD::RoomApply()
@@ -558,7 +567,12 @@ void AYardHUD::RoomApply()
         auto& Bones=Body->BoneSpaceTransforms;
         for(int J=0;J<JointCount;++J)Bones[JointIndex[J]]=A.Bones[J].Load();
         if(Equipment.Active)for(int J=0;J<FImpactKit::Parts;++J)Bones[Equipment.Indices[J]]=A.Bones[JointCount+J].Load();
-        HelmetMark[I]->SetRelativeTransform(A.Mark.Load());Body->RefreshBoneTransforms();
+        HelmetMark[I]->SetRelativeTransform(A.Mark.Load());
+        Body->RefreshBoneTransforms();
+        // The guest bypasses AnimatePlayers. Update the six jersey sections
+        // only after the received local transforms have been composed.
+        if(Print[I]->IsVisible()!=bool(A.Visible))Print[I]->SetVisibility(A.Visible!=0);
+        if(A.Visible)SkinShirt(I,Body->GetComponentSpaceTransforms());
     }
     if(Repaint)RoutePaint();
     BallMesh->SetVisibility(true);BallMesh->SetWorldTransform(S.Ball.Load());
