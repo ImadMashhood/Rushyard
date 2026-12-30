@@ -1,21 +1,37 @@
 name: Multiplayer relay
 on:
   push:
-    branches: [rushyard/windows-soma-cpu-online-20261230]
     paths: ['tools/match-link/**', '.github/workflows/relay-test.yml']
   workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 jobs:
   relay:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: tools/match-link
-      - name: Build the Windows game bridge
+      - name: Build the online helper
+        if: github.event_name != 'release'
         run: cargo build --locked --release --manifest-path tools/match-link/Cargo.toml --target-dir tools/match-link/target
-      - name: Verify host and guest through the public relay without direct IP
+      - name: Test the helper through the public relay
+        if: github.event_name != 'release'
         run: python tools/match-link/check.py
+      - name: Verify the packaged Windows game through relays
+        if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'windows-cpu-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$env:RELEASE_TAG" -p Rushyard-Windows-CPU.zip
+          if ($LASTEXITCODE) { throw 'Missing game package' }
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\game" | Out-Null
+          tar -xf Rushyard-Windows-CPU.zip -C "$env:RUNNER_TEMP\game"
+          if ($LASTEXITCODE) { throw 'Game extraction failed' }
+          Remove-Item Env:GH_TOKEN
+          python tools/match-link/check_windows.py "$env:RUNNER_TEMP\game"
