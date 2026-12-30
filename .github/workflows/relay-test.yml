@@ -3,6 +3,11 @@ on:
   push:
     paths: ['tools/match-link/**', '.github/workflows/relay-test.yml']
   workflow_dispatch:
+    inputs:
+      windows_tag:
+        description: 'Windows release tag to test (leave empty for a helper build)'
+        type: string
+        required: false
   release:
     types: [published]
 permissions:
@@ -11,27 +16,40 @@ jobs:
   relay:
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.windows_tag || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: tools/match-link
       - name: Build the online helper
-        if: github.event_name != 'release'
+        if: env.RELEASE_TAG == ''
         run: cargo build --locked --release --manifest-path tools/match-link/Cargo.toml --target-dir tools/match-link/target
       - name: Test the helper through the public relay
-        if: github.event_name != 'release'
+        if: env.RELEASE_TAG == ''
         run: python tools/match-link/check.py
       - name: Verify the packaged Windows game through relays
-        if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'windows-cpu-')
+        if: env.RELEASE_TAG != '' && (github.event_name == 'workflow_dispatch' || startsWith(env.RELEASE_TAG, 'windows-'))
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release download "$env:RELEASE_TAG" -p Rushyard-Windows-CPU.zip
+          if ($env:RELEASE_TAG -notmatch '^windows-[A-Za-z0-9._-]+$') { throw 'Expected a windows- release tag' }
+          $release = gh release view "$env:RELEASE_TAG" --json assets | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Cannot read Windows release' }
+          $packages = @($release.assets | Where-Object {
+            $_.name -match '^Rushyard-[A-Za-z0-9._-]+\.zip$' -and $_.name -notmatch '-Source\.zip$'
+          })
+          if ($packages.Count -ne 1) { throw 'Expected one Rushyard Windows game ZIP' }
+          $package = $packages[0]
+          Write-Host "Testing $($package.name) from $env:RELEASE_TAG"
+          gh release download "$env:RELEASE_TAG" --pattern "$($package.name)" --output game.zip
           if ($LASTEXITCODE) { throw 'Missing game package' }
+          if ($package.digest -and $package.digest -ne "sha256:$((Get-FileHash game.zip).Hash)") {
+            throw 'Downloaded release checksum mismatch'
+          }
           New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\game" | Out-Null
-          tar -xf Rushyard-Windows-CPU.zip -C "$env:RUNNER_TEMP\game"
+          tar -xf game.zip -C "$env:RUNNER_TEMP\game"
           if ($LASTEXITCODE) { throw 'Game extraction failed' }
           Remove-Item Env:GH_TOKEN
           python tools/match-link/check_windows.py "$env:RUNNER_TEMP\game"
