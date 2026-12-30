@@ -61,12 +61,23 @@ void AYardHUD::ChooseCard()
         const bool Ground=FMath::FRand()<RunOdds;
         const int First=Ground?48:0,Last=Ground?int(UE_ARRAY_COUNT(Sheet::Off))-1:47;
         Attack=FMath::RandRange(First,Last);
-        if(Attack==LastCpuPlay)Attack=Attack==Last?First:Attack+1;
+        // Adapt only to completed snaps. Screens and quick routes punish
+        // repeated pressure without reading this snap's defensive card.
+        if(!Ground && BlitzTrend>=2 && FMath::FRand()<(BlitzTrend>=3?.72f:.50f))
+        {
+            constexpr int Quick[]={0,2,4,5,6,7,16,24,25,26};
+            int Index=FMath::RandRange(0,int(UE_ARRAY_COUNT(Quick))-1);
+            if(Quick[Index]==LastCpuPlay)Index=(Index+1)%int(UE_ARRAY_COUNT(Quick));
+            Attack=Quick[Index];
+        }
+        else if(Attack==LastCpuPlay)Attack=Attack==Last?First:Attack+1;
         LastCpuPlay=Attack;
     }
     // PassReset clears the prior scheme. Preserve this snap's committed call.
-    const int SelectedDefense=DefenseCall;
-    CoverageMode=MatchNet.Active()?Sheet::Def[SelectedDefense].shade:PlayCorner?Sheet::Def[Pick].shade:FMath::RandRange(1,3);
+    const int SelectedDefense=MatchNet.Active()?DefenseCall:PlayCorner?Pick:
+        Yard::Scrimmage::defenseFor(Downs.down,Yard::yards(Downs.target-Downs.spot),FMath::RandRange(0,99));
+    if(!MatchNet.Active() && !PlayCorner)RoomFlipDefense=FMath::RandBool();
+    CoverageMode=Sheet::Def[SelectedDefense].shade;
     Practice.pattern=Sheet::token(Attack,1);
     Practice.side=PlayCorner?(FMath::RandBool()?1.f:-1.f):(Flipped?-1.f:1.f);
     PassReset(true);
@@ -74,7 +85,7 @@ void AYardHUD::ChooseCard()
     Practice.splitBack=Sheet::canFlex(Attack) && (PlayCorner?FMath::FRand()<.31f:bool(PackageIndex&1));
     for(int J:{1,2,3})Game.m[J].p=Practice.routeFor(J,0);
     if(Sheet::ground(Attack))RunCall=Attack>=48?Attack-48:8;
-    SetScheme(MatchNet.Active()?SelectedDefense:PlayCorner?Pick:CoverageMode-1);
+    SetScheme(SelectedDefense);
     RoutePaint();
     for(int I=0;I<Yard::lineupSize();++I)
     {
@@ -377,7 +388,7 @@ void AYardHUD::AlignDefender(Yard::V Stick,float Dt)
 }
 
 // Return -2 while reading coverage and -1 when the QB commits to a run.
-int AYardHUD::ReadPocket() const
+int AYardHUD::ReadPocket(bool Hot) const
 {
     int Open=-1;float Best=-100;
     const auto& QB=Game.m[0];
@@ -393,11 +404,13 @@ int AYardHUD::ReadPocket() const
             const auto& D=Game.m[K];
             Space=FMath::Min(Space,(Goal-D.p-D.v*Flight).length());
         }
+        if(Hot && (Space<2.65f || Flight>1.04f || Goal.y<Game.spot-3.5f))continue;
         if(Space<(J==3?2.3f:1.72f) || (Goal-A.p).length()>Flight*9+.5f)continue;
-        const float Value=Space+(Practice.script>=0 && Sheet::Off[Practice.script].first==J?1.5f:0.f)+.15f*(Goal.y-Game.spot)+(J==3?-3.f:0.f);
+        const float Value=Hot?Space-Flight*4.f:Space+(Practice.script>=0 && Sheet::Off[Practice.script].first==J?1.5f:0.f)+.15f*(Goal.y-Game.spot)+(J==3?-3.f:0.f);
         if(Value>Best){Best=Value;Open=J;}
     }
     if(Open>=0)return Open;
+    if(Hot)return -2;
     const bool Pressure=Game.clock<Backfield.autoRelease;
     return Pressure || Game.clock>=Backfield.autoRelease+.5f?-1:-2;
 }

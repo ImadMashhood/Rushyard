@@ -384,7 +384,7 @@ void AYardHUD::RoomDefense()
     const auto& K=RoomPad(true);
     if((K.Press(EKeys::Tab)||K.Press(EKeys::Gamepad_FaceButton_Right)) && !CoverMove.Kind)
     {
-        const int Next=NearestSelectable(Game.ball,UserCorner,!HasPick());
+        const int Next=NearestSelectable(Game.ball,UserCorner,!HasPick(),K.Press(EKeys::Gamepad_FaceButton_Right));
         if(Next>=0)UserCorner=Next;
     }
     ReadContextControls(true);
@@ -418,7 +418,7 @@ void AYardHUD::RoomPublish()
     S.PhaseId=Phase;S.PlayingNow=1;
     S.Role=RoomAttack();S.Possession=Squads.team(Choice[0]);
     S.Slot[S.Role]=FMath::Clamp(UserSlot(),0,15);
-    S.Slot[1-S.Role]=FMath::Clamp(int(KickActive?Kicks.returner:UserCorner),0,15);
+    S.Slot[1-S.Role]=FMath::Clamp(int(KickActive?KickOther:UserCorner),0,15);
     S.Down=Downs.down;S.Need=FMath::Max(1,FMath::CeilToInt(Yard::yards(Downs.target-Downs.spot)-.001f));
     S.Period=MatchClock.period;S.Clock=FMath::CeilToInt(MatchClock.seconds);
     for(int I=0;I<2;++I)

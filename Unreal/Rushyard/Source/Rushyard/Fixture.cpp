@@ -10,6 +10,7 @@ using Chain=Yard::PracticeSeries;
 
 void AYardHUD::StartFixture()
 {
+    BlitzTrend=0;SawRush=false;
     Equipment.ResetMatch();
     if(Tracks)TurfWear.Reset();
     MatchClock.start(Choice[0],Choice[1]);
@@ -111,7 +112,7 @@ bool AYardHUD::FixtureTick(float Dt)
             const bool Two=Cpu?(Margin==-2 || Margin==1 || Margin==5) && M.period>=4:Key(EKeys::Two)||Key(EKeys::Gamepad_FaceButton_Top);
             if(Cpu?KickWait<1.f:!OK && !Two)return true;
             M.screen=Rules::Field;M.tryPlay=true;
-            PutUnit(M.scoring,Yard::FieldLength-(Two?2:15)*Yard::YardMetres,true);
+            PutUnit(M.scoring,Yard::FieldLength-(Two?5:15)*Yard::YardMetres,true);
             if(Two)OpenBook();else StartKick(ST::ExtraPoint);
             return true;
         }
@@ -171,7 +172,8 @@ void AYardHUD::StartKick(ST::Kind Type)
     Kicks.setup(Game,Type,Type==ST::Kickoff?(MatchClock.safetyKick?20:35)*Yard::YardMetres:Downs.spot,FMath::Rand());
     MatchClock.safetyKick=false;
     KickPower=Kicks.cpuPower();
-    KickUser=PlayCorner?(Kicks.goal()?10:Kicks.returner):Kicks.kicker;
+    KickOther=Kicks.goal()?10:Kicks.returner;
+    KickUser=PlayCorner?KickOther:Kicks.kicker;
     Game.ctrl=KickUser;
     ViewYaw=Kicks.goal()?0.f:180.f;
     ViewPitch=Kicks.goal()?22.f:31.f;
@@ -189,6 +191,7 @@ void AYardHUD::FinishKick()
     {
         KickActive=false;
         M.kickRun=true;
+        Backfield.laneTicks=0;Backfield.returnPath={};
         RepCall=0;RepTime=0;DrillTick=1;FieldControl=true;
         Backfield.exchange=false;Backfield.fumbled=false;
         DuelMoves[0]=DuelMoves[1]=CoverMove={};Contest={};BigHit={};
@@ -281,6 +284,20 @@ void AYardHUD::TickKick(float Dt)
         if(Tap || KickWait>2.15f){FinishKick();return;}
         K.coast(Game,Dt);
     }
+    if(!WasDone)
+    {
+        const bool CycleKick=Key(EKeys::Gamepad_FaceButton_Right);
+        if((PlayCorner || K.stage!=ST::Ready) && (Key(EKeys::Tab)||CycleKick||(!FootballPad() && Key(EKeys::Gamepad_RightThumbstick))))
+            KickUser=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickUser,PlayCorner,CycleKick);
+        if(MatchNet.Active())
+        {
+            const auto& Other=RoomPad(true);
+            const bool CycleOther=Other.Press(EKeys::Gamepad_FaceButton_Right);
+            if(CycleOther || Other.Press(EKeys::Tab))
+                KickOther=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickOther,true,CycleOther);
+        }
+        Game.ctrl=KickUser;
+    }
     if(K.stage==ST::Ready)
     {
         if(PlayCorner)
@@ -329,9 +346,6 @@ void AYardHUD::TickKick(float Dt)
         if(Stick.length()<=.19f)Stick={};
         if(Stick.length()>1)Stick=Stick.unit();
         Stick=ViewToField(Stick);
-        if(Key(EKeys::Tab)||Key(FootballPad()?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_RightThumbstick))
-            KickUser=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickUser,PlayCorner);
-        Game.ctrl=KickUser;
         if(PlayCorner && !K.goal() && K.stage!=ST::Loose && (Key(EKeys::F)||Key(EKeys::Gamepad_FaceButton_Top)))K.fair=true;
         KickDebt+=Dt;
         while(KickDebt>=1.f/60 && K.stage!=ST::Done)
@@ -343,7 +357,7 @@ void AYardHUD::TickKick(float Dt)
             {
                 const auto& Other=RoomPad(true);
                 if(Other.Press(EKeys::F)||Other.Press(EKeys::Gamepad_FaceButton_Top))K.fair=true;
-                K.step(Game,1.f/60,Manual,Stick,K.fair,K.returner,RoomStick(true));
+                K.step(Game,1.f/60,Manual,Stick,K.fair,KickOther,RoomStick(true));
             }
             else K.step(Game,1.f/60,Manual,Stick,K.fair);
             if(FakeChoice && K.stage==ST::Approach){HolderPlay(FakeChoice==2);return;}

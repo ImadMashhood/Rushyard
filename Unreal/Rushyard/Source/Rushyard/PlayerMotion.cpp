@@ -2180,7 +2180,9 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
         {
             const FVector LaunchHand=ThrowGrip;
             Practice.plant=FMath::Frac(Movers[Game.receiver].Step)<.5f?1.f:-1.f;
-            Practice.launch(Game,{float(LaunchHand.Y*.01),float(LaunchHand.X*.01)},float(LaunchHand.Z*.01));
+            const float Across=FMath::FRandRange(-1.f,1.f);
+            const float Along=FMath::FRandRange(-1.f,1.f);
+            Practice.launch(Game,{float(LaunchHand.Y*.01),float(LaunchHand.X*.01)},float(LaunchHand.Z*.01),Across,Along);
             Game.ctrl=UserSlot();
             UE_LOG(LogTemp,Display,TEXT("Throwing release type=%d flight=%.3f height=%.2f speed=%.2f grade=%.1f"),int(Practice.type),Game.duration-Release,Game.z,Practice.releaseSpeed,Practice.releaseGrade);
         }

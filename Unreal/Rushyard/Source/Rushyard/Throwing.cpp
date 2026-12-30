@@ -7,6 +7,8 @@
 void AYardHUD::SpotPlay()
 {
     if(Training.active() || !DrivePractice() || !Practice.ended || Downs.result!=Yard::PracticeSeries::Pending)return;
+    if(PlayCorner && GameFlow && !MatchNet.Active() && !MatchClock.kickRun && Practice.script>=0)
+        BlitzTrend=FMath::Clamp(BlitzTrend+(SawRush?1:-1),0,3);
     const bool Incomplete=Practice.phase==Yard::PassPractice::Miss && !HasPick();
     const bool Takeaway=!Incomplete && Yard::defense(Game.carrier);
     const bool Touch=(MatchClock.kickRun?Kicks.insideGoal:Backfield.pickInGoal) &&
@@ -246,6 +248,7 @@ void AYardHUD::PassReset(bool Repeat)
     Personality.reset();CutLive=false;CutAngle=0;
     BallCover=StyleBeat=NextShed=SlotMotion=0;ProtectHeld=false;ExtraBlitz=-1;
     WhistleTime=0;
+    SawRush=false;
     RelayStep=0; ExchangeTime=0; RunCall=-1; DefenseCall=0; EscapeLane={};
     Physical.ClearRecoveries();
     Physical.ResetOne(0,1);
@@ -309,9 +312,9 @@ void AYardHUD::PassInput(bool Snap)
     }
     const bool CanSwitch=Backfield.fumbled || (Practice.phase==P::Flight && Practice.airborne) ||
         (PassDuel()?ControlSeat==1:PlayCorner);
-    const bool SwitchBall=PlayCorner && Practice.airborne && Game.passing && !HasPick();
-    if(Press(EKeys::Tab) || ((FootballPad()?CanSwitch:SwitchBall) && Press(EKeys::Gamepad_FaceButton_Right)) ||
-        (!FootballPad() && Press(EKeys::Gamepad_RightThumbstick)))SelectNearest();
+    const bool Cycle=Press(EKeys::Gamepad_FaceButton_Right) && CanSwitch &&
+        (FootballPad() || (PlayCorner && GameFlow));
+    if(Press(EKeys::Tab) || Cycle || (!FootballPad() && Press(EKeys::Gamepad_RightThumbstick)))SelectNearest(Cycle);
     ReadContextControls();
     const bool Modern=FootballPad();
     const bool RelayPending=Yard::Calls::relay(Practice.script) && RelayStep>=0;
@@ -725,10 +728,18 @@ void AYardHUD::PassInput(bool Snap)
         (Press(EKeys::LeftMouseButton) || Press(EKeys::Gamepad_RightShoulder)))AirDivePressed=true;
     if(PlayCorner)
     {
-        if (Practice.phase==P::Reading && !Backfield.exchange && RunCall<0 && Backfield.readyToPass(Game,DrivePractice()))
+        if(Practice.phase==P::Reading && !Backfield.exchange && RunCall<0)
         {
-            const int TargetSlot=GameFlow?ReadPocket():Backfield.spread?Backfield.readField(Game):1;
-            if(TargetSlot>=0)Deliver(TargetSlot);
+            const bool Ready=Backfield.readyToPass(Game,DrivePractice());
+            const bool Hot=GameFlow && Practice.script>=0 && SawRush && Game.clock>=(BlitzTrend>=2?.63f:.93f) &&
+                !Yard::Calls::relay(Practice.script);
+            if(!Ready && !Hot)return;
+            const int TargetSlot=GameFlow?ReadPocket(Hot && !Ready):Backfield.spread?Backfield.readField(Game):1;
+            if(TargetSlot>=0)
+            {
+                if(Hot)Backfield.hold=.32f;
+                Deliver(TargetSlot);
+            }
             else if(TargetSlot==-1)
             {
                 // Commit to an open gap at the line. Evaluate only once so

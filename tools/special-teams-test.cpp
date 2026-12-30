@@ -6,7 +6,7 @@ using K=SpecialTeams;
 static bool near(float a,float b){return mag(a-b)<.001f;}
 
 static K simulate(K::Kind kind,float line,float power,float aim=0,bool fair=false,unsigned seed=17,
-                  bool dodge=false,int rusher=-1)
+                  bool dodge=false,int rusher=-1,bool beatenEdge=false)
 {
     Drive g{};configure(g,0,1);
     K k;
@@ -16,6 +16,8 @@ static K simulate(K::Kind kind,float line,float power,float aim=0,bool fair=fals
     const V target=k.preview(aim,power);
     k.step(g,Step);
     assert(k.elapsed==0);
+    // Isolate block physics with a rusher that already won his first step.
+    if(beatenEdge)g.m[rusher].p.y=k.spot+2.6f;
     k.kick(g,aim,power,0);
     bool sealed=false;
     for(int i=0;i<1100 && k.stage!=K::Done;++i)
@@ -118,9 +120,9 @@ int main()
         auto shortKick=simulate(K::FieldGoal,65,.4f);
         assert(shortKick.outcome==K::Miss && near(yards(shortKick.nextSpot),42));
         assert(simulate(K::ExtraPoint,85,.7f).outcome==K::Good);
-        auto swat=simulate(K::FieldGoal,65,.9f,0,false,17,false,10);
+        auto swat=simulate(K::FieldGoal,65,.9f,0,false,17,false,10,true);
         assert(swat.blocked && (swat.outcome==K::Recovered || swat.outcome==K::Return));
-        auto xp=simulate(K::ExtraPoint,85,.7f,0,false,17,false,10);
+        auto xp=simulate(K::ExtraPoint,85,.7f,0,false,17,false,10,true);
         assert(xp.blocked && xp.outcome==K::Miss);
         // A rusher has beaten the edge seal. Confirm the ascending punt
         // can't pass through him or end in a fair catch after the block.

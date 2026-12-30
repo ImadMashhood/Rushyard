@@ -14,11 +14,11 @@ int main()
         Drive g; configure(g,club,(club+1)%4);
         P p;
         p.setup(g,P::Go,side);p.script=2;
-        V start=p.routeFor(6,0);
-        const V other=p.routeFor(2,0);
-        p.motionOffset=-2.15f*side;
-        assert((p.routeFor(2,0)-other).length()==0);
-        assert(std::abs((p.routeFor(6,0)-start).length()-2.15f)<.001f);
+        V start=p.routeFor(2,0);
+        const V other=p.routeFor(1,0);
+        p.motionOffset=start.x>0?-2.15f:2.15f;
+        assert((p.routeFor(1,0)-other).length()==0);
+        assert(std::abs((p.routeFor(2,0)-start).length()-2.15f)<.001f);
         p.snap(g);
         p.discard=true;p.fire(g);
         for(int i=0;i<20;++i)p.step(g,Step);

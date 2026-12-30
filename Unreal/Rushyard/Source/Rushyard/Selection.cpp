@@ -4,7 +4,7 @@
 #include "Engine/Canvas.h"
 #include "ProceduralMeshComponent.h"
 
-int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive) const
+int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool Cycle) const
 {
     unsigned Unavailable=0;
     for(int J=0;J<Yard::lineupSize();++J)
@@ -13,14 +13,15 @@ int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive) const
             (J==Physical.Helper || J==Physical.Actor[1] || (J==Physical.Actor[0] && !Physical.Resumed));
         const bool Committed=AirMoves[J].Diving() || (PassDuel() && Physical.Actor[1]==J &&
             (DuelMoves[1].Kind || Physical.ProneFrames || Contest.Stunned()));
-        if(!PracticeActive(J) || Locked || Committed || Physical.Recovery[J].Active())
+        if((!KickActive && !PracticeActive(J)) || Locked || Committed || Physical.Recovery[J].Active())
             Unavailable|=1u<<J;
     }
+    if(Cycle)return Yard::Selection::cycle(Game,Current,Defensive,Unavailable);
     const bool Targeted=Defensive && Game.passing && Practice.airborne && !Practice.loose && !Practice.tipped && !Backfield.fumbled;
     return Yard::Selection::closest(Game,Targeted?Game.m[Game.receiver].p:Target,Current,Defensive,Unavailable,Targeted);
 }
 
-void AYardHUD::SelectNearest()
+void AYardHUD::SelectNearest(bool Cycle)
 {
     if(KickActive || Practice.ended || Contest.Racing || Contest.Special())return;
     const bool Return=HasPick();
@@ -30,7 +31,7 @@ void AYardHUD::SelectNearest()
     if(!Backfield.fumbled && !Flight && PlayCorner==Return)return;
     const int Old=UserSlot();
     const auto Focus=Yard::Selection::target(Game,Practice,Backfield.fumbled,Backfield.spill);
-    const int Next=NearestSelectable(Focus,Old,PlayCorner);
+    const int Next=NearestSelectable(Focus,Old,PlayCorner,Cycle && (PlayCorner || Return));
     if(Next==Old)return;
     if(CoverMove.Kind)
     {

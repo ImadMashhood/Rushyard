@@ -98,12 +98,14 @@ struct SpecialTeams
                 else if(j==holder)a.p=goal()?place+V{.68f,0}:V{-.8f,spot-3.1f};
                 else if(j==center)a.p={0,spot-.48f};
                 else if(j==returner)a.p={0,goal()?lo(spot+7,GoalLine-.8f):limit(landing.y,spot+1,FieldLength-1)};
-                else if(j==1 || j==2)a.p={sign*(goal()?2.5f:Sideline*.66f),spot-.86f};
-                else if(j==4 || j==5)a.p={sign*1.19f,spot-.58f};
+                else if(j==1 || j==2)a.p={sign*(goal()?1.85f:Sideline*.66f),spot-.86f};
+                else if(j==4 || j==5)a.p={sign*(goal()?.93f:1.19f),spot-.58f};
                 else if(j==6)a.p={1.35f,spot-2.6f};
                 else if(j==11 || j==12)a.p={1.38f*sign,spot+.65f};
                 else if(j==7 || j==8)a.p={sign*(goal()?3.1f:Sideline*.64f),spot+1.f};
                 else if(j==DeepSlot)a.p={0,lo(spot+8,GoalLine-.5f)};
+                else if(goal() && (j==10 || j==13))
+                    a.p={sign*3.f,spot+(lineupSize()==16?4.30f:4.50f)};
                 else a.p={sign*3.f,spot+(goal()?2.6f:j==13?1.75f:4.f)};
             }
         }
@@ -200,6 +202,22 @@ struct SpecialTeams
                     else if(kind==Punt && (j==7 || j==8))
                         jog(a,g.m[j-6].p+V{0,1.6f},6,dt);
                 }
+                else if(goal() && j==center)
+                {
+                    // Keep the long snapper between the uprights of the pocket.
+                    V stop={0,spot-.64f};
+                    float nearest=4.2f;
+                    for(int k:{11,12,10,13,7,8})
+                    {
+                        if(g.block[k].other>=0 || g.m[k].down>0)continue;
+                        const V threat=g.m[k].p+g.m[k].v*.10f;
+                        const float gap=(threat-a.p).length();
+                        if(mag(threat.x)>1.55f || gap>=nearest)continue;
+                        nearest=gap;
+                        stop={limit(threat.x,-.78f,.78f),limit(threat.y-.68f,spot-2.f,spot-.48f)};
+                    }
+                    jog(a,stop,5.5f,dt);
+                }
                 else if(!goal() && (j==1 || j==2))
                     jog(a,{a.p.x,FieldLength},pace,dt);
                 else
@@ -227,8 +245,10 @@ struct SpecialTeams
             {
                 static constexpr float lane[]={0,-1.f,1.f,-.36f,-.68f,.68f,.36f,0,0,0,0,0,0,0,0};
                 const float spread=limit((chase.y-a.p.y)*.42f,1.2f,Sideline*.82f);
-                const float x=limit(chase.x+lane[j]*spread,-Sideline+.5f,Sideline-.5f);
-                jog(a,{x,chase.y-(j==kicker?10.f:0.f)},j==kicker?6:pace+.54f,dt);
+                const bool wide=kind==Kickoff && (j==1 || j==2);
+                const float x=limit(chase.x+lane[j]*(wide?hi(5.f,spread):spread),-Sideline+.5f,Sideline-.5f);
+                const float cushion=j==kicker?10.f:wide?3.5f:0.f;
+                jog(a,{x,chase.y-cushion},j==kicker?6:pace+.54f,dt);
             }
             else
             {

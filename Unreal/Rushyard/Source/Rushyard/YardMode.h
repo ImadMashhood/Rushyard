@@ -314,8 +314,8 @@ class AYardHUD : public AHUD
         return PassLab && (Backfield.run || ((Coverage.active || Practice.intent==Yard::PassPractice::LayoutCatch) && Practice.phase==Yard::PassPractice::Complete &&
             (!Practice.downOnCatch() || Practice.intent==Yard::PassPractice::LayoutCatch || PassImpact())));
     }
-    int NearestSelectable(Yard::V Target,int Current,bool Defensive) const;
-    void SelectNearest();
+    int NearestSelectable(Yard::V Target,int Current,bool Defensive,bool Cycle=false) const;
+    void SelectNearest(bool Cycle=false);
     bool RingRequested=false;
     void DrawSelection();
     void DrawPlayerNames();
@@ -351,7 +351,7 @@ class AYardHUD : public AHUD
     Yard::MatchRules MatchClock;
     Yard::SpecialTeams Kicks;
     bool KickActive=false,OpeningDefense=false,NextKick=false;
-    int KickUser=0,KickPhase=0,LocalClub=0,NextOffense=0;
+    int KickUser=0,KickOther=9,KickPhase=0,LocalClub=0,NextOffense=0;
     float KickAim=0,KickPower=0,KickAccuracy=0,KickTime=0,KickWait=0,KickDebt=0;
     float BreakNotice=0;
     FVector KickEye{},KickLook{};
@@ -392,6 +392,8 @@ class AYardHUD : public AHUD
     void SupportPlay(float Dt);
     int CallPage=0,Card=0,RunCall=-1,DefenseCall=0;
     int LastCpuPlay=-1;
+    int BlitzTrend=0;
+    bool SawRush=false;
     float CpuCadence=0;
     float CallTime=0,BreakTime=0,WhistleTime=0;
     Yard::V HuddleCenter[2]{},Circle[16]{},Lineup[16]{};
@@ -409,8 +411,8 @@ class AYardHUD : public AHUD
     bool CallTick(float Dt);
     void StageTeam(float Dt);
     void AlignDefender(Yard::V Stick,float Dt);
-    int ReadPocket() const;
-    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit, Drills, CoinToss };
+    int ReadPocket(bool Hot=false) const;
+    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Quit, Home, Teams, Draft, AttackUnit, StopUnit, Drills, CoinToss };
     Yard::TrainingSet Training{};
     bool DrillDefense=false;
     void StartTraining(Yard::TrainingSet::Kind Kind);

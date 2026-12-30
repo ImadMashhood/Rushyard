@@ -288,7 +288,27 @@ struct PassPractice : BallMotion
         const float speed=type==Bullet ? 24.f : type==Touch ? 21.f-1.5f*deep : 18.f-3.f*deep;
         return limit(range/(speed*(.80f+.00225f*releaseGrade)),.23f,3.25f);
     }
-    void launch(Drive& g,V hand,float height)
+    // The passing grade sets usable air yards. Imbalanced releases lose
+    // some carry even for quarterbacks with good moving accuracy.
+    float carryLimit() const
+    {
+        return YardMetres*(51.f+17.f*limit((releaseGrade-50.f)/50.f,0,1)
+            -5.f*limit(releaseSpeed/6.6f,0,1));
+    }
+    void deepPlacement(V hand,V& aim,float& secondsInAir,float across,float along) const
+    {
+        const V delta=aim-hand;
+        const float distance=delta.length(), cap=carryLimit();
+        const float stretch=limit((distance-23*YardMetres)/(cap-23*YardMetres),0,1);
+        if(stretch<=0)return;
+        const float scatter=stretch*stretch*(2.f+.043f*(100-releaseGrade)+.21f*releaseSpeed);
+        const V line=delta.unit();
+        V offset=line*(lo(distance,cap)+along*scatter*1.35f)+V{line.y,-line.x}*(across*scatter);
+        const float actual=lo(offset.length(),cap);
+        aim=hand+offset.unit()*actual;
+        secondsInAir=std::ceil(60.f*hi(seconds(actual),actual/24.f))/60.f;
+    }
+    void launch(Drive& g,V hand,float height,float across=0,float along=0)
     {
         if (airborne || phase!=Flight) return;
         airborne=true; charging=false;
@@ -311,6 +331,7 @@ struct PassPractice : BallMotion
         // Calculate drift exactly once, before release. No midair homing.
         const float drift=limit(releaseSpeed/6.6f,0,1)*(100-releaseGrade)*.021f;
         g.aim=g.aim+g.m[0].v.unit()*(drift*limit((g.aim-hand).length()/18.f,.22f,1.f));
+        if(grid<0 && !discard)deepPlacement(hand,g.aim,t,across,along);
         if (grid>=0)
         {
             // Diagnostic ball machine. The origin is on the same side as

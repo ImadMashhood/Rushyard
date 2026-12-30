@@ -5,7 +5,7 @@ void AYardHUD::SetScheme(int Index)
 {
     DefenseCall=Index;
     const auto& D=Scheme::Def[Index];
-    const float Side=MatchNet.Active()?(RoomFlipDefense?-1.f:1.f):PlayCorner?(Flipped?-1.f:1.f):Practice.side;
+    const float Side=(MatchNet.Active() || !PlayCorner?RoomFlipDefense:Flipped)?-1.f:1.f;
     for(int J:Yard::Scrimmage::Defense)if(PracticeActive(J))
     {
         auto& Cover=CoverFor(J);
@@ -50,7 +50,7 @@ void AYardHUD::SetScheme(int Index)
 
 bool AYardHUD::SchemeStep(int Slot,float Dt)
 {
-    if((!PlayCorner && !MatchNet.Active()) || !GameFlow || Slot==UserCorner || Yard::Scrimmage::line(Slot) ||
+    if(!GameFlow || ((PlayCorner || MatchNet.Active()) && Slot==UserCorner) || Yard::Scrimmage::line(Slot) ||
        Game.block[Slot].other>=0 || Game.m[Slot].down>0 || Physical.Recovery[Slot].Active())return false;
     const int Plan=DefenseCall;
     const auto& D=Scheme::Def[Plan];
@@ -58,16 +58,20 @@ bool AYardHUD::SchemeStep(int Slot,float Dt)
     const auto& QB=Game.m[0];
     auto& CoverageState=CoverFor(Slot);
     Yard::V Goal;
-    const float Side=(MatchNet.Active()?RoomFlipDefense:Flipped)?-1.f:1.f;
+    const float Side=(MatchNet.Active() || !PlayCorner?RoomFlipDefense:Flipped)?-1.f:1.f;
     if(D.rush==Slot || Slot==ExtraBlitz || (Plan==15 && Slot==10))
     {
         Goal=QB.p+QB.v*.15f;
         if(Game.clock<D.delay)Goal=Lineup[Slot]+Yard::V{0,.8f};
-        else if(Plan==14 && A.p.y>Game.spot-.4f)Goal.x+=3.f*Side;
+        else if((Plan==9 || Plan==14) && A.p.y>Game.spot-1.1f && QB.p.y<Game.spot-1.f)
+            Goal={Side*(Plan==9?4.15f:3.35f),Game.spot-1.65f};
         else if(Plan==15 && A.p.y>Game.spot-.2f)Goal.x+=(Slot==9?1.7f:-1.7f)*Side;
     }
     else if(Slot==10 && Plan==6)
-        Goal={QB.p.x+QB.v.x*.37f,FMath::Max(Game.spot+1.2f,QB.p.y+4.6f)};
+    {
+        const bool Break=QB.p.y>Game.spot-1.55f || (QB.v.y>2.f && FMath::Abs(QB.p.x)>2.5f);
+        Goal=Break?QB.p+QB.v*.26f:Yard::V{QB.p.x+QB.v.x*.37f,Game.spot+1.2f};
+    }
     else if(Plan==7 && (Slot==10||Slot==13))
         Goal={QB.p.x*.55f+Side*(Slot==10?5.9f:-5.9f),Game.spot+.72f};
     else if(Plan==3 || Plan==4 || Plan==5 || Plan==11)

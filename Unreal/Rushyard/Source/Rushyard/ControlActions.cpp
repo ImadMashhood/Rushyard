@@ -18,7 +18,7 @@ void AYardHUD::AdjustControl(int Delta)
         for(int I=0;I<3;++I)ContextKeys[I]=I;
         PadLayout=0;JumpLayout=false;
     }
-    else {EnterOverlay(EOverlay::Pause,3);return;}
+    else {EnterOverlay(EOverlay::Pause,2);return;}
     CueField(TEXT("Choose"),.45f);
 }
 
@@ -32,7 +32,7 @@ void AYardHUD::ReadContextControls(bool Second)
     const FKey Bindings[]={EKeys::F,EKeys::G,EKeys::LeftControl,EKeys::Z,EKeys::U,EKeys::MiddleMouseButton};
     const bool Modern=FootballPad();
     const bool Keyboard=Edge(Bindings[ContextKeys[0]]);
-    const bool LegacyAction=!Modern && Edge(SwapPad()?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_LeftShoulder);
+    const bool LegacyAction=!Modern && Edge(SwapPad() && !Defending?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_LeftShoulder);
     const bool ThrowAway=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_RightThumbstick));
     const bool Swat=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_FaceButton_Left));
     const bool PlayBall=Edge(Bindings[ContextKeys[1]]) || Edge(EKeys::Gamepad_FaceButton_Top) || (!Modern && Edge(EKeys::Gamepad_RightTrigger));

@@ -178,6 +178,8 @@ void AYardHUD::Pursuit(float Dt)
         }
         int Fallen=-1;
         const int Joined=Backfield.escortStep(Game,Guard,Busy,Pace,Dt,&Claimed,&Fallen);
+        if(GameFlow && !Return && RunCall>=0 && Practice.script>=0 && !Backfield.spills && Practice.since<1.15f)
+            Backfield.sealLane(Game,Guard,Yard::Calls::lane(Practice.script)*Practice.side,Dt);
         if(Fallen>=0)
         {
             Busy|=1<<Fallen;
@@ -285,6 +287,16 @@ void AYardHUD::Pursuit(float Dt)
                     const float Blend=1.f-FMath::SmoothStep(4.f,10.f,Gap.length());
                     Aim=Aim*(1-Blend)+(Carrier.p+Carrier.v*.23f+Yard::V{Across,Up})*Blend;
                     Aim.x=FMath::Clamp(Aim.x,-Yard::Sideline+.4f,Yard::Sideline-.4f);
+                }
+                if(Return && MatchClock.kickRun && Kicks.kind==Yard::SpecialTeams::Kickoff &&
+                   Gap.y>3.f && Rank[J] && (J==0 || J==1 || J==2))
+                {
+                    // Maintain two outside shoulders and a deeper safety until closing.
+                    const float Weight=FMath::SmoothStep(3.f,8.f,Gap.y);
+                    const float Edge=J==0?0.f:J==1?-4.3f:4.3f;
+                    const Yard::V Lane{Yard::limit(Carrier.p.x+Carrier.v.x*.55f+Edge,-Yard::Sideline+.5f,Yard::Sideline-.5f),
+                        Carrier.p.y-(J==0?6.f:3.5f)};
+                    Aim=Aim*(1-Weight)+Lane*Weight;
                 }
                 if(Training.running() && Gap.length()>6.f)
                 {
@@ -581,9 +593,9 @@ void AYardHUD::SpillCheck(float Dt)
         B.velocityChange=FMath::Max(B.velocityChange,(B.entrySpeed-Game.m[Runner].v).length());
         B.chance=B.fumbleRisk(Game.ability(Runner),Game.ability(Other),Runner==0,B.burst,B.closing,B.velocityChange);
         if((GameFlow || FootballPad()) && Runner==UserSlot())B.chance*=1.f-.50f*BallCover;
-        if(FootballPad() && Other==UserSlot() && Other==StripSlot && Game.clock<StripUntil)
+        if(FootballPad() && Other==CoverSlot() && Other==StripSlot && Game.clock<StripUntil)
             B.chance=FMath::Min(1.f,B.chance*1.45f);
-        if(Runner==0)B.chance=FMath::Min(1.f,2.f*B.chance);
+        B.chance=B.contactChance(B.chance,Runner==0);
         if(Physical.Tick==1 || Physical.Tick==6 || B.draw<B.chance)
             UE_LOG(LogTemp,Display,TEXT("Spill check risk=%.4f big=%d roll=%.3f closing=%.2f change=%.2f"),
                    B.chance,int(B.burst),B.draw,B.closing,B.velocityChange);

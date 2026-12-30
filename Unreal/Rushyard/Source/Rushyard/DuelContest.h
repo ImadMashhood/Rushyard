@@ -34,7 +34,14 @@ struct FDuelContest
     float Pulse[2]{},Shown[2]{},HoldResult=0;
     bool WasHeld=false;
     int Inputs=0;
-    static constexpr float CpuTapsPerSecond=3.f; // Contest difficulty, independent of frame rate.
+    float CpuTapsPerSecond=4.f;
+    void CpuTempo()
+    {
+        // Pick a pace before the race starts. No adjustment to player input.
+        const float Roll=FMath::FRand();
+        CpuTapsPerSecond=Roll<.28f?FMath::FRandRange(6.6f,8.f):FMath::FRandRange(3.4f,5.6f);
+        NextPress=FMath::FRandRange(.21f,.39f);
+    }
     Yard::V Start[2]{}, Line{};
     static constexpr int Impact=36, Release=24;
     static constexpr int FallEnd=50, FallRelease=Impact+2;
@@ -97,7 +104,7 @@ struct FDuelContest
         Style=Move;Actors[0]=Runner;Actors[1]=Defender;Actors[2]=Help;
         Entry=Game.m[Runner].v;
         Racing=true;
-        Beat=-1;Time=HoldResult=0;NextPress=.4f;
+        Beat=-1;Time=HoldResult=0;CpuTempo();
         Progress[0]=Progress[1]=Pulse[0]=Pulse[1]=Shown[0]=Shown[1]=0;
         Round=Inputs=0;HighWon=LowWon=Released=DefenderWins=WasHeld=false;
         Start[0]=Game.m[Runner].p; Start[1]=Game.m[Defender].p;
@@ -167,7 +174,7 @@ struct FDuelContest
         {
             HighWon=DefenderWins;
             Round=1;Time=0;Progress[0]=Progress[1]=Shown[0]=Shown[1]=0;Pulse[0]=Pulse[1]=0;
-            Gain[1]=LowGain; NextPress=.4f;
+            Gain[1]=LowGain; CpuTempo();
             return;
         }
         if(Style==Double){ LowWon=DefenderWins; DefenderWins=HighWon || LowWon; }

@@ -71,7 +71,7 @@ bool AYardHUD::FrontInput()
         if(Picking){MenuRow=EditingRole;EditingRole=-1;CueField(TEXT("Back"),.5f);}
         else if(Home)
         {
-            if(CanResume){FromHome=false;EnterOverlay(Page::Pause,1);}
+            if(CanResume){FromHome=false;EnterOverlay(Page::Pause,0);}
             else EnterOverlay(Page::Quit);
         }
         else if(Drills)EnterOverlay(Page::Home,2);
@@ -602,7 +602,7 @@ void AYardHUD::DrawFront()
     {
         Caption(TEXT("RUSHYARD"),80,185,133,White,true,false);
         Caption(TEXT("GAME MODE"),91,276,19,Volt,true,false);
-        const TCHAR* Labels[]={TEXT("KICKOFF"),TEXT("DRAFT"),TEXT("TRAINING"),TEXT("MULTIPLAYER"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("QUIT GAME")};
+        const TCHAR* Labels[]={TEXT("KICKOFF"),TEXT("DRAFT"),TEXT("TRAINING"),TEXT("MULTIPLAYER"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("EXIT TO DESKTOP")};
         for(int I=0;I<7;++I)Row(I,313,68,541,Labels[I]);
         const int Club=PendingTeams[0];
         const int Frame[]={1,3,0,2};

@@ -32,7 +32,7 @@ void AYardHUD::DrawCallExtras()
         Caption(FString::Printf(TEXT("%s   FIELD GOAL    /    %d YDS"),UsingPad?TEXT("RS"):TEXT("K"),FMath::RoundToInt(Yds)),
             1292,400,22,Yds>62?Dim:Volt,true);
     }
-    if(MatchClock.tryPlay){Slab(409,375,250,50,10,Coal);Caption(TEXT("TWO-POINT TRY"),539,400,23,Volt,true);}
+    if(MatchClock.tryPlay){Slab(409,375,250,50,10,Coal);Caption(TEXT("2 PT FROM 5"),539,400,23,Volt,true);}
     else if(MatchClock.breaks[LocalClub]>0)
     {
         Slab(404,375,344,50,10,Coal);
@@ -94,7 +94,7 @@ void AYardHUD::DrawFixture()
         }
         const int Y=Top+(Final?660:214);
         Slab(294,Y,994,66,16,Coal);
-        const FString Tip=Final && MatchNet.Active()?TEXT("ENTER / A    EXIT MATCH"):Final?(UsingPad?TEXT("A    NEW GAME               MENU    OPTIONS"):TEXT("ENTER    NEW GAME              ESC    OPTIONS")):
+        const FString Tip=Final && MatchNet.Active()?TEXT("ENTER / A    EXIT MATCH"):Final?(UsingPad?TEXT("A    MAIN MENU               MENU    OPTIONS"):TEXT("ENTER    MAIN MENU              ESC    OPTIONS")):
             Try?(LocalClub!=M.scoring?TEXT("OPPONENT CHOOSING TRY"):UsingPad?TEXT("A   EXTRA POINT             Y   GO FOR TWO"):TEXT("ENTER   EXTRA POINT             2   GO FOR TWO")):
             UsingPad?TEXT("A    CONTINUE"):TEXT("ENTER    CONTINUE");
         Caption(Tip,800,Y+33,23,Paper,true);

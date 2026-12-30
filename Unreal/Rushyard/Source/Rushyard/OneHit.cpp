@@ -1143,9 +1143,19 @@ void AYardHUD::DriveRep(float H)
                 if((PlayCorner || MatchNet.Active()) && (CoverMove.AirTick()>0 || CoverMove.Driving() || DuelRequests[1]==FDuelMove::HitStick || DuelRequests[1]==FDuelMove::Dive ||
                     DuelRequests[1]==FDuelMove::Hurdle) && Game.block[UserCorner].other<0)
                     Protected|=1<<UserCorner;
+                if(GameFlow && Before==P::Reading && !Practice.ended && !Game.committed &&
+                   !Backfield.exchange && !Backfield.fumbled && RunCall<0 && Game.carrier==0)
+                {
+                    const int Fallen=Backfield.tripProtection(Game,Protected,[](int Count){return FMath::RandRange(0,Count-1);});
+                    if(Fallen>=0)
+                    {
+                        Protected|=1<<Fallen;
+                        Physical.Detach(Fallen,51);
+                    }
+                }
                 // After release, a free nose plays the ball through Cover.advance.
                 // Do not also move him a second time in the pocket.
-                Backfield.pocket(Game,H,Practice.airborne?11:(PlayCorner || MatchNet.Active())?UserCorner:-1,Protected,Practice.airborne,PlayCorner && DrivePractice());
+                Backfield.pocket(Game,H,Practice.airborne?11:(PlayCorner || MatchNet.Active())?UserCorner:-1,Protected,Practice.airborne,PlayCorner && DrivePractice() && !GameFlow);
                 Backfield.protectMiddle(Game,H,Protected,Practice.airborne);
             }
         }
@@ -1158,7 +1168,25 @@ void AYardHUD::DriveRep(float H)
                 Secondary.length()<.18f && Game.block[Index].other<0;
             const bool Moving=Selected && !Assist && MoveCover(UserCorner,Secondary);
             if(Physical.Tick>=0 && Physical.Actor[1]==Cover->slot) continue;
+            // A DB who actually charges into the box gives up his coverage
+            // cushion. Observe the rush from movement, including manual rushes.
+            const auto& Stop=Game.m[Index];
+            if(GameFlow && Before==P::Reading && !Yard::Scrimmage::line(Index) &&
+               Stop.p.y<Game.spot+1.f && Stop.v.y<-3.f && FMath::Abs(Stop.p.x-Game.m[0].p.x)<5.5f)
+                SawRush=true;
             if(!Selected && Before==P::Reading && SchemeStep(Index,H))continue;
+            // A committed rusher has to brake before turning upfield.
+            // Preserve user control when switching onto that player.
+            if(GameFlow && !Selected && Before==P::Flight && !Practice.loose &&
+               (Yard::Calls::Def[DefenseCall].rush==Index || Index==ExtraBlitz || (DefenseCall==15 && Index==10)) &&
+               !Physical.Recovery[Index].Active() && Stop.down<=0 && Stop.v.y<-2.f && Stop.p.y<Game.spot+1.f && Game.block[Index].other<0 &&
+               Game.travel<Yard::PassPractice::Release+.18f)
+            {
+                auto& Rusher=Game.m[Index];
+                Rusher.v=Rusher.v*FMath::Max(0.f,1.f-4.f*H);
+                Rusher.p=Rusher.p+Rusher.v*H;
+                continue;
+            }
             if(Cover->active && Game.m[Cover->slot].down>0)
             {
                 auto& Fallen=Game.m[Cover->slot];
@@ -1398,6 +1426,10 @@ void AYardHUD::DriveRep(float H)
     {
         // The runner attacks upfield, independent of the defender's camera.
         Runner=Yard::V{FMath::Clamp(-RB.p.x*.055f,-.35f,.35f),PassLab && HasPick()?-1.f:1.f}.unit();
+        if(GameFlow && MatchClock.kickRun && HasPick() && Kicks.kind==Yard::SpecialTeams::Kickoff)
+            Runner=Backfield.readReturn(Game);
+        else if(GameFlow && RunCall>=0 && Practice.script>=0 && Practice.since<.65f && !HasPick())
+            Runner=(Yard::V{Yard::Calls::lane(Practice.script)*Practice.side,Game.spot+1.5f}-RB.p).unit();
         if(Training.kind==Yard::TrainingSet::Stop)
             Runner=Yard::V{.43f*FMath::Sin(.8f*Training.rep+1.65f*RepTime)-RB.p.x*.055f,1.f}.unit();
         if(GameFlow && PlayCorner && RunnerSlot==0 && EscapeLane.y>RB.p.y+.5f && !HasPick())
@@ -1953,4 +1985,3 @@ void AYardHUD::RunOut(float Dt)
         UE_LOG(LogTemp,Display,TEXT("Runout call=%d y=%.2f contacts=%d friendly=%d pile=%d"),
             RepCall,Game.m[Carrier].p.y,B.impacts,B.friendly,B.pile);
 }
-

@@ -77,7 +77,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
         Test(MatchClock.screen==R::Conversion,TEXT("conversion choice"));
     }
     Tap(EKeys::Two,1525);
-    if(F==1533)Test(MatchClock.tryPlay && CallingPlay && FMath::Abs(Yard::yards(Downs.spot)-98)<.01,TEXT("two-point placement"));
+    if(F==1533)Test(MatchClock.tryPlay && CallingPlay && FMath::Abs(Yard::yards(Downs.spot)-95)<.01,TEXT("two-point placement"));
     if(F==1540)
     {
         CallingPlay=false;Practice.snap(Game);LiveRun(3);
@@ -103,7 +103,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
     Tap(EKeys::Enter,1772);
     if(F==1780)
     {
-        Test(Overlay==EOverlay::Home && !CanResume,TEXT("new game returns to lineup flow"));
+        Test(Overlay==EOverlay::Home && !CanResume,TEXT("final exits to main menu"));
         FromHome=false;EnterOverlay(EOverlay::Off);
         Choice[0]=MatchClock.openingReceiver;Choice[1]=MatchClock.other;PlayCorner=OpeningDefense;
         StartFixture();
@@ -160,7 +160,12 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
     {
         Test(CallingPlay && PackageIndex==1,TEXT("flex personnel key"));
         Folder=Card=CallPage=0;ChooseCard();
-        Test(Practice.splitBack && FMath::Abs(Lineup[3].x)>10 && FMath::Abs(Lineup[10].x)>10,TEXT("split back and coverage"));
+        Test(Practice.splitBack && FMath::Abs(Lineup[3].x)>10,TEXT("split back alignment"));
+        // A spy, zone defender or blitzer should not automatically follow
+        // the back outside. Test man coverage independently of the CPU draw.
+        for(int J=0;J<Yard::lineupSize();++J)Game.m[J].p=Lineup[J];
+        SetScheme(0);
+        Test(FMath::Abs(Game.m[10].p.x)>10 && CoverFor(10).mark==3,TEXT("split back man coverage"));
         PassReset(false);OpenBook();
     }
     Tap(EKeys::Gamepad_RightStick_Up,1910);

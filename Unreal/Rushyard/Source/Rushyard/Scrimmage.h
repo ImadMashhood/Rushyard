@@ -23,6 +23,75 @@ struct Scrimmage
     }
     int inactive=0;
     int seals=0;
+    // One opportunity per half-second at the 60 Hz simulation rate.
+    int protectionTicks=0;
+    template<class Draw> int tripProtection(Drive& g,int busy,Draw draw)
+    {
+        if(++protectionTicks<30)return -1;
+        protectionTicks=0;
+        if(draw(4)!=0)return -1;
+        int eligible[3],count=0;
+        for(int j:{4,5,6})
+            if(enabled(j) && !(busy&(1<<j)) && g.m[j].down<=0)eligible[count++]=j;
+        if(!count)return -1;
+        const int j=eligible[draw(count)];
+        g.detach(j,.18f);
+        g.m[j].down=.85f;
+        g.m[j].v={};
+        return j;
+    }
+    // Do not use the offense's play or flip. The three rows sum to 100.
+    static int defenseFor(int down,float need,int roll)
+    {
+        static constexpr int calls[][16]={
+            {14,11,9,10,12,9,7,7,4,5,2,3,3,1,2,1},
+            {10,9,4,15,5,3,12,14,8,6,2,3,3,1,3,2},
+            {9,8,12,6,19,15,6,4,3,4,2,5,3,1,2,1}};
+        const int row=need<=3.1f?1:down>=3 && need>=7?2:0;
+        for(int j=0;j<16;++j)if((roll-=calls[row][j])<0)return j;
+        return 0;
+    }
+    void sealLane(Drive& g,int guard,float lane,float dt) const
+    {
+        const int mark=g.block[guard].other;
+        if(mark<0 || !line(guard))return;
+        auto& a=g.m[guard];auto& b=g.m[mark];
+        if(a.p.y<g.m[g.carrier].p.y-.5f || mag(a.p.y-g.spot)>3.f)return;
+        const float side=a.p.x<lane?-1.f:1.f;
+        const float room=lo(side*(a.p.x-lane),side*(b.p.x-lane));
+        const float shift=side*limit(1.42f-room,0,dt*1.85f);
+        a.p.x+=shift;b.p.x+=shift;
+    }
+    int laneTicks=0;
+    V returnPath{};
+    V readReturn(const Drive& g)
+    {
+        if(laneTicks>0){--laneTicks;return returnPath;}
+        laneTicks=8;
+        const auto& runner=g.m[g.carrier];
+        float best=-1.e9f;
+        V bestPath{0,-1};
+        for(int cut=-3;cut<=3;++cut)
+        {
+            const V path=V{cut*.39f,-1.f}.unit();
+            float score=3.f*(-path.y)+1.25f*Drive::dot(path,returnPath);
+            for(int k=1;k<=4;++k)
+            {
+                const float t=k*.30f;
+                const V point=runner.p+path*(8.f*t);
+                score-=3.f*hi(0,mag(point.x)-Sideline+1.7f);
+                for(int j:Offense)
+                {
+                    if(!enabled(j) || g.m[j].down>t)continue;
+                    const auto& chaser=g.m[j];
+                    const float room=(point-(chaser.p+chaser.v*lo(t,.65f))).length();
+                    score-=hi(0,4.4f-room)*(g.block[j].other<0?1.f:.23f)/(1+t);
+                }
+            }
+            if(score>best){best=score;bestPath=path;}
+        }
+        return returnPath=bestPath;
+    }
     float lunge[16]{};
     int escortTarget[16]{};
     // Two guards and one nose tackle. The old eighth center slot is a
@@ -39,6 +108,7 @@ struct Scrimmage
     void pocket(Drive& g,float dt,int user,int busy,bool released,bool cpuPocket=false)
     {
         const auto& qb=g.m[0];
+        for(int j:{4,5,6})g.m[j].down=hi(0,g.m[j].down-dt);
         auto blockSide=[&](int j,int end)
         {
             auto& guard=g.m[j];auto& rush=g.m[end];
@@ -439,6 +509,12 @@ struct Scrimmage
     V spill{}, velocity{};
     float height=0,up=0,age=0;
     int hops=0,recovered=-1;
+    static float contactChance(float adjusted,bool quarterback)
+    {
+        // Live QBs previously used 2x. Triple that final chance after
+        // contact, ball protection and strip modifiers, with one draw.
+        return quarterback?lo(1.f,6.f*adjusted):adjusted;
+    }
     static float fumbleRisk(const Skill& carrier,const Skill& opponent,bool qb,bool big,float approachSpeed=0,float change=0)
     {
         const float protection=qb?carrier.pocket:carrier.secure;
@@ -516,4 +592,3 @@ struct Scrimmage
 
 };
 }
-

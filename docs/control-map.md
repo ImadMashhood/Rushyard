@@ -28,7 +28,7 @@ Choose **Training** on the home screen. Highlight **Running Back** and use left 
 | Skip the walk to the line | Space or Enter | A |
 | Reopen playbook for an audible | N | X |
 | Move defender | WASD | Left stick |
-| Switch defender | Tab | B |
+| Switch defender | Tab for nearest | B to cycle |
 | Toggle linebacker / safety | F5 | Y |
 | Move slot inside or reset on a standard pass | M | D-pad left |
 | Change defensive cushion | M | D-pad left |
@@ -71,7 +71,7 @@ After release, a fresh press requests a catch style for the targeted receiver. H
 | Truck / stiff arm | — | Flick RS up / press A |
 | Hold to protect the ball | Left Ctrl | RB |
 | Flourish | L | LB |
-| Switch to nearest eligible teammate | Tab | B |
+| Switch players | Tab for nearest | B to cycle on defense |
 | Assisted pursuit / controlled wrap | Run into contact | Hold LB / hold A near runner |
 | Hard hit / low dive tackle | — | Flick RS up / down |
 | Strip attempt | — | RB near contact |
@@ -82,7 +82,7 @@ After release, a fresh press requests a catch style for the targeted receiver. H
 
 Release the right stick to center between moves. RT restores full field speed. A stiff arm or truck gives a short leverage advantage at actual contact. A hard hit commits the defender toward the carrier and adds leverage. A low tackle uses the existing dive. Strip attempts briefly increase the fumble chance on that defender's contact. None of these guarantees the outcome.
 
-Press **X** to dive at the QB before release. Once the pass is in the air, **B / Tab** selects the available defender nearest the targeted receiver. If you already control that defender, you stay with them. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
+Press **X** to dive at the QB before release. **B / Circle** cycles through every available defender in order, including the linemen. You can select a blocked player and press **LB / L1** to shed. Downed players and players committed to a dive or tackle rejoin the rotation when available. **Tab** selects by distance and can stay on the defender closest to the intended receiver. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
 
 Run into the carrier for a wrap. Hold **A** behind a fleeing runner to keep pursuit speed as you reach. Press **X** while chasing to launch toward the runner. A dive commits to the current line. A well-timed **X** just after rear contact tightens the wrap once. A swat tells the selected defender to bat the pass away. An interception attempt uses both hands and still needs actual glove contact. Protecting the ball trades speed for lower fumble risk. Use **L** or **LB** with room to run. The game chooses from 30 flourishes based on pace, steering, space and nearby teammates. They cost 10% of top speed while active. A cut, contact, another skill move or protecting the ball cancels the gesture.
 
@@ -106,7 +106,7 @@ After a touchdown, **Space**, **Enter** or **A** skips to the conversion decisio
 | Start meter, set power, confirm accuracy | Space, Enter or left click | A |
 | Call a fair catch before landing | F | Y |
 | Take a touchback while still in the end zone after receiving a kickoff | F | Y |
-| Switch coverage / return player | Tab | B |
+| Switch coverage / return player | Tab for nearest | B to cycle |
 | Return the ball | WASD | Left stick |
 
 The meter takes three presses. Aim first, press once to start, press near the desired power and press again when the accuracy indicator reaches the center. Aim locks when power is set.

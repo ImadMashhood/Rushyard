@@ -44,7 +44,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
         Game.m[13].p={-.35f,Game.spot+.5f};
     }
     Tap(EKeys::Gamepad_FaceButton_Right,18);
-    if(F==22)CheckSlot(13,TEXT("pad nearest"));
+    if(F==22)CheckSlot(9,TEXT("pad cycles past down defender"));
     if(F==26)
     {
         ResetSide(true);Practice.snap(Game);Practice.fire(Game);
@@ -57,7 +57,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
     Tap(EKeys::Tab,27);
     if(F==30)CheckSlot(7,TEXT("closest to intended receiver"));
     Tap(EKeys::Gamepad_FaceButton_Right,31);
-    if(F==34)CheckSlot(7,TEXT("retain closest defender"));
+    if(F==34)CheckSlot(8,TEXT("cycle during flight"));
     if(F==36)
     {
         ResetSide(false);Practice.snap(Game);
@@ -225,8 +225,71 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
         TestCamera(Hit.Driving() && Hit.PowerHit()==(F==327),
             F==327?TEXT("X running shoulder drive"):TEXT("X planted wrap"));
     }
-    if(F==354)
+    if(F==350)ResetSide(true);
+    for(int I=0;I<(Backfield.eight?8:7);++I)
     {
+        const int At=353+I*4;
+        Tap(EKeys::Gamepad_FaceButton_Right,At);
+        if(F==At+2)
+        {
+            constexpr int Order7[]={10,11,12,13,7,8,9};
+            constexpr int Order8[]={10,11,12,13,15,7,8,9};
+            CheckSlot(Backfield.eight?Order8[I]:Order7[I],TEXT("full defensive rotation"));
+        }
+    }
+    if(F==389)
+    {
+        for(int Seat:{0,1,2})
+        {
+            int CpuWins=0;
+            for(int N=0;N<300;++N)
+            {
+                FDuelContest Race;
+                Race.StartRace(Game);
+                for(int Tick=0;Tick<180 && Race.Racing;++Tick)
+                    Race.Tap(1.f/60,Seat,Tick%10==9,false);
+                if(Race.Racing)++Errors;
+                CpuWins+=Race.DefenderWins==(Seat!=1);
+            }
+            UE_LOG(LogTemp,Display,TEXT("SwitchCheck QTE seat=%d opposing wins=%d / 300"),Seat,CpuWins);
+            if(Seat==2?CpuWins!=0:CpuWins==0 || CpuWins==300)++Errors;
+        }
+        ResetSide(true);
+        Practice.script=0;Practice.snap(Game);Game.clock=.98f;
+        for(int J:{1,2,3})Game.m[J].p=Practice.routeFor(J,Game.clock);
+        for(int J:Yard::Scrimmage::Defense)Game.m[J].p={0,Game.spot+23.f};
+        TestCamera(ReadPocket(true)>0,TEXT("open hot outlet"));
+        for(int J:{1,2,3})
+        {
+            const float Air=FMath::Clamp((Game.m[J].p-Game.m[0].p).length()/25.f+.21f,.34f,1.15f);
+            Game.m[J+6].p=Practice.routeFor(J,Game.clock+Air);Game.m[J+6].v={};
+        }
+        TestCamera(ReadPocket(true)==-2,TEXT("covered hot outlet holds ball"));
+        // Exercise the real network pad decoder, role routing and snapshot
+        // without needing a socket in unattended test environments.
+        ResetSide(false);
+        MatchClock.screen=Yard::MatchRules::Field;
+        MatchNet.State=FMatchLink::Playing;MatchNet.Host=true;
+        for(int Attack:{0,1})
+        {
+            Squads.reset(0,1,false);
+            Choice[0]=Attack;Choice[1]=1-Attack;
+            UserCorner=9;
+            auto& Pad=Attack?MatchNet.Local.Keys:MatchNet.Remote.Keys;
+            Pad.Edge=1ull<<31; // face right in MatchLink.cpp
+            TestCamera(Pad.Press(EKeys::Gamepad_FaceButton_Right),TEXT("network B mapping"));
+            for(int I=0;I<(Backfield.eight?8:7);++I)
+            {
+                RoomDefense();
+                RoomPublish();
+                constexpr int Rotation[]={10,11,12,13,15,7,8,9};
+                const int Expected=Rotation[I+int(!Backfield.eight && I>=4)];
+                TestCamera(UserCorner==Expected && MatchNet.View.Slot[1-Attack]==Expected &&
+                    MatchNet.View.Slot[Attack]==0,TEXT("network B rotates defender only"));
+            }
+            Pad.Edge=0;
+        }
+        MatchNet.State=FMatchLink::Offline;MatchNet.Host=false;
         UE_LOG(LogTemp,Display,TEXT("SwitchCheck complete failures=%d"),Errors);
         FPlatformMisc::RequestExit(false);
     }

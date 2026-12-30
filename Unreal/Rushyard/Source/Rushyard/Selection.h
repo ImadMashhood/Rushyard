@@ -14,6 +14,19 @@ inline V target(const Drive& g,const PassPractice& p,bool spilled,V spill)
     return g.m[g.carrier].p;
 }
 
+// A block limits movement, not selection. Keep cycling in roster
+// order even when the ball, coverage assignments or proximity change.
+inline int cycle(const Drive& g,int current,bool defensive,unsigned unavailable)
+{
+    const int count=lineupSize();
+    for(int step=1;step<=count;++step)
+    {
+        const int j=(current+step+count)%count;
+        if(defense(j)==defensive && !(unavailable&(1u<<j)) && g.m[j].down<=0)return j;
+    }
+    return current;
+}
+
 // Resolve ties by slot, independent of receiver group, player ID or the
 // current controller assignment. Do not release a player for an empty slot.
 inline int closest(const Drive& g,V focus,int current,bool defensive,unsigned unavailable,bool includeCurrent=false)

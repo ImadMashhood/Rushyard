@@ -49,11 +49,14 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
         Test(KickActive && Squads.active && !Squads.draft && LocalClub==Yard::ClubCount-1 && MatchClock.openingReceiver==Squads.clubs[int(OpeningDefense)],TEXT("coin toss determines opening receiver"));
         Test(Game.m[Yard::MatchSquads::Positions[0][0]].id==Squads.starter[Squads.team(Choice[0])][0][0],TEXT("standard starter"));
     }
-    Tap(EKeys::Escape,85);Tap(Down,88);
-    if(F==91 && Overlay==EOverlay::Pause)MenuRow=1;
-    Tap(A,91);
-    Tap(Down,94);
-    if(F==97 && Overlay==EOverlay::Home)MenuRow=1;
+    Tap(EKeys::Escape,85);
+    if(F==88 && Overlay==EOverlay::Pause)MenuRow=3;
+    Tap(A,88);Tap(Down,91);Tap(A,94);
+    if(F==97)
+    {
+        Test(Overlay==EOverlay::Home && !CanResume,TEXT("quit ends match and returns to menu"));
+        MenuRow=1;
+    }
     Tap(A,97);
     if(F==103)Test(Overlay==EOverlay::Draft && PendingTeams[0]!=PendingTeams[1],TEXT("draft skips team selection"));
     if(F==106)
