@@ -197,6 +197,11 @@ bool AYardHUD::RoomTick()
         {
             Training={};Contest={};Backfield.fumbled=false;CallingPlay=false;KickActive=false;
             L.State=Room::Playing;FromHome=false;EnterOverlay(EOverlay::Off);
+            // Guests never call StartFixture. Reset once per match, not per
+            // play. A rematch can enter with the overlay already closed.
+            if(InMenu)SetMenu(false);
+            L.LastWearTime=0;
+            if(Tracks)TurfWear.Reset();
             if(S.DraftMode)Squads.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool,S.Draft.Seed);
             else Squads.reset(S.Club[0],S.Club[1],false);
             Squads.active=true;Downs.home=Squads.clubs[0];
@@ -553,6 +558,9 @@ void AYardHUD::RoomPublish()
     {
         auto& A=S.Players[I];auto* Body=Bodies[I];
         A.Id=FMath::Clamp(int(Game.m[I].id),0,9);A.Visible=Body->IsVisible();
+        const auto& Contact=TurfWear.State[I];
+        S.Wear[I]=Tracks && A.Visible && !InMenu && !Portrait &&
+            Contact.Serial==Game.serial && Contact.Player==WearPlayer(I)?Contact.SampleFlags:0;
         A.Body.Store(Body->GetComponentTransform());A.Mark.Store(HelmetMark[I]->GetRelativeTransform());
         const auto& Bones=Body->BoneSpaceTransforms;
         for(int J=0;J<JointCount;++J)A.Bones[J].Store(Bones[JointIndex[J]]);
@@ -624,6 +632,12 @@ void AYardHUD::RoomApply()
     }
     if(FieldGuide)FieldGuide->SetVisibility(S.PhaseId==Room::Ready || S.PhaseId==Room::Live);
     RefreshStadium();
+    // RoomApply runs once for the newest received pose. Measure the interval
+    // between snapshots, not the client's render delta or the host tick rate.
+    const double WearNow=FPlatformTime::Seconds();
+    const float WearDt=MatchNet.LastWearTime>0?
+        FMath::Clamp(float(WearNow-MatchNet.LastWearTime),1.f/120.f,.25f):1.f/32.f;
+    MatchNet.LastWearTime=WearNow;
     for(int I=0;I<Yard::lineupSize();++I)
     {
         auto* Body=Bodies[I];const auto& A=S.Players[I];
@@ -641,8 +655,20 @@ void AYardHUD::RoomApply()
         // The guest bypasses AnimatePlayers. Update the six jersey sections
         // only after the received local transforms have been composed.
         if(Print[I]->IsVisible()!=bool(A.Visible))Print[I]->SetVisibility(A.Visible!=0);
-        if(A.Visible)SkinShirt(I,Body->GetComponentSpaceTransforms());
+        const auto& PoseBones=Body->GetComponentSpaceTransforms();
+        if(A.Visible)SkinShirt(I,PoseBones);
+        const uint8 WearFlags=S.Wear[I];
+        if(Tracks && A.Visible && !InMenu && !Portrait && (WearFlags&FTurfWear::Sampled))
+        {
+            TGuardValue<float> SurfaceWetness(TurfWear.Wetness,(WearFlags&FTurfWear::WetField)?1.f:.40f);
+            SampleWear(I,PoseBones,T,(WearFlags&FTurfWear::Moving)?1.f:0.f,int(S.Stage),WearDt,
+                (WearFlags&FTurfWear::Pivoting)!=0,(WearFlags&FTurfWear::DivingPose)!=0,
+                (WearFlags&FTurfWear::HurdlingPose)!=0);
+        }
+        else TurfWear.State[I]={}; // Never connect a slide through a hidden or replaced player.
     }
+    // Guest ticks return before the normal field upload in YardMode.cpp.
+    if(Tracks)FlushTracks(WearDt);
     if(Repaint)RoutePaint();
     BallMesh->SetVisibility(true);BallMesh->SetWorldTransform(S.Ball.Load());
     auto Camera=S.Camera.Load();

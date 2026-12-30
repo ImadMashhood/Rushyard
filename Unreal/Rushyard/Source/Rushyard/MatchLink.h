@@ -10,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590108;
+    static constexpr uint32 Version=0x52590109;
     static constexpr int CodeLength=10;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
@@ -74,6 +74,8 @@ struct FMatchLink
         Pose Camera,Ball;
         int32 Fov;
         Actor Players[16];
+        // One byte per pose. The guest paints its own textures.
+        uint8 Wear[16];
     };
     enum Display {TryPlay=1,Return=2,Flag=4,Loose=8,Picked=16,Incomplete=32,Fair=64,Blocked=128,
         Muff=256,InGoal=512,Landing=1024,Split=2048,Open=4096,DefenderWon=8192,HideRing=16384,Wide=32768};
@@ -85,7 +87,7 @@ struct FMatchLink
     void Launch(bool Hosting);
     FString Entry,Notice,BridgeTicket;
     TSharedPtr<struct FRoomLookup> Lookup;
-    double LastIn=0,LastOut=0,Start=0;
+    double LastIn=0,LastOut=0,Start=0,LastWearTime=0;
     FSocket *Server=nullptr,*Peer=nullptr;
     TArray<uint8> In,Out;
     int Sent=0;

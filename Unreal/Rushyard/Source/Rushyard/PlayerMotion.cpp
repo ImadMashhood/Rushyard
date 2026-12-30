@@ -1981,22 +1981,9 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
         Other[I] = World.TransformPosition(GripPoint(0));
         if(Tracks && Dt>0 && !Hide && !InMenu && !Portrait && !Lab && !KitCheck && !ArenaStudy)
         {
-            // Sample the same final pose as the renderer, including the physics blend.
-            // Each bind-to-world transform is also used to locate the stain on the kit.
-            FVector Contacts[FTurfWear::Count]={Sole(0,false),Sole(1,false),Sole(0,true),Sole(1,true)};
-            FTransform SkinToWorld[FTurfWear::Count];
-            constexpr int Parts[]={8,9,6,7,2,3,4,5,14,13};
-            static_assert(UE_ARRAY_COUNT(Parts)==FTurfWear::Count-FTurfWear::KneeL);
-            for(int N=FTurfWear::KneeL;N<FTurfWear::Count;++N)
-            {
-                const int J=Parts[N-FTurfWear::KneeL];
-                Contacts[N]=World.TransformPosition(Bone(J).GetLocation());
-                SkinToWorld[N]=Relative(J)*World;
-            }
-            TurfWear.Step(I,(DrivePractice()?int(Choice[Yard::offense(I)?0:1]!=Downs.home):(Yard::offense(I)?Game.side:1-Game.side))*10+P.id,Contacts,SkinToWorld,
-                          P.v.length(),Game.serial,Dt,
-                          Skill.Spinning() || (Skill.Kind>=FDuelMove::CutLeft && Skill.Kind<=FDuelMove::CutRight),
-                          Skill.Diving() || M.Dive>.45f || DiveCatch || Physical.Recovery[I].Active(),Skill.Hurdling());
+            SampleWear(I,CS,World,P.v.length(),Game.serial,Dt,
+                Skill.Spinning() || (Skill.Kind>=FDuelMove::CutLeft && Skill.Kind<=FDuelMove::CutRight),
+                Skill.Diving() || M.Dive>.45f || DiveCatch || Physical.Recovery[I].Active(),Skill.Hurdling());
         }
         if (Swinging && !Elbow && !Punting)
         {

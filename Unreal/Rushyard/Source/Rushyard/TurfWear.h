@@ -17,10 +17,12 @@ struct FTurfWear
         bool Planted=false,Valid=false;
         float Run=0;
     };
+    enum ESample : uint8 { Sampled=1, Moving=2, Pivoting=4, DivingPose=8, HurdlingPose=16, WetField=32 };
     struct FContact
     {
         FProbe Probes[Count];
         int Player=-1, Serial=-1;
+        uint8 SampleFlags=0;
         float DiveWindow=0, HurdleWindow=0;
         bool PivotMark=false, LandingMark=false, HurdleMark=false;
     } State[16];

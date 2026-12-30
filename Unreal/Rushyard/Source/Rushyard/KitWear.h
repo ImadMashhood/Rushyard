@@ -15,6 +15,9 @@ struct FKitWear
     void Splash(int Player,int Foot,float Slip,float Impact,float Wetness);
     void Upload();
     void Bind(int Slot,int Player,UMaterialInstanceDynamic** Materials);
+#if !UE_BUILD_SHIPPING
+    int BoundPlayer(int Slot) const {return Bound[Slot];}
+#endif
 private:
     static constexpr int Players=20,Columns=4;
     static constexpr int Width=Columns*GarmentRub::Width, Height=(Players/Columns)*GarmentRub::Height;

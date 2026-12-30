@@ -520,6 +520,9 @@ class AYardHUD : public AHUD
     void BuildStadium(AActor *Rig, USceneComponent *Base);
     FTurfWear TurfWear;
     void BindTracks(UProceduralMeshComponent* Surface);
+    int WearPlayer(int Slot) const;
+    void SampleWear(int Slot,TConstArrayView<FTransform> PoseBones,const FTransform& World,
+                    float Speed,int Serial,float Dt,bool Pivot,bool Diving,bool Hurdling);
     void FlushTracks(float Dt);
     int StadiumKey=-1;
     void RefreshStadium();

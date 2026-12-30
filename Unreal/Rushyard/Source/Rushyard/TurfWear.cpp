@@ -111,6 +111,10 @@ void FTurfWear::Step(int Slot,int Player,const FVector* Points,const FTransform*
     if(Player<0 || Player>=20 || Slot<0 || Slot>=16 || Dt<=0)return;
     auto& S=State[Slot];
     if(S.Player!=Player || S.Serial!=Serial) {S={}; S.Player=Player; S.Serial=Serial;}
+    // Only the stationary threshold matters for cleat contacts. Keep the
+    // move flags from this pose, including dives during physical recovery.
+    S.SampleFlags=Sampled | (Speed>=.2f?Moving:0) | (Pivot?Pivoting:0) |
+        (Diving?DivingPose:0) | (Hurdling?HurdlingPose:0) | (Wetness>.5f?WetField:0);
     if(!Pivot)S.PivotMark=false;
     S.DiveWindow=Diving?.42f:FMath::Max(0.f,S.DiveWindow-Dt);
     if(S.DiveWindow<=0) S.LandingMark=false;
@@ -282,9 +286,43 @@ void FTurfWear::Upload(UTexture2D* Texture,float Dt)
         D={};
     }
 }
+int AYardHUD::WearPlayer(int Slot) const
+{
+    // Slots change sides on turnovers. The atlas stays indexed by original
+    // team and roster id, including when both seats picked the same club.
+    const bool Attack=Yard::offense(Slot);
+    const int Team=MatchNet.Active() && !MatchNet.Host ? (MatchNet.View.Possession^int(!Attack)) :
+        DrivePractice()?int(Choice[Attack?0:1]!=Downs.home):(Attack?Game.side:1-Game.side);
+    return Team*10+Game.m[Slot].id;
+}
+
+void AYardHUD::SampleWear(int Slot,TConstArrayView<FTransform> PoseBones,const FTransform& World,
+                          float Speed,int Serial,float Dt,bool Pivot,bool Diving,bool Hurdling)
+{
+    // Both the animated host and the guest use the final component-space
+    // skeleton. Keep marks on the impacted part as the jersey deforms.
+    auto Relative=[&](int J){return (RefLocal[J]*ParentBind[J]).Inverse()*PoseBones[JointIndex[J]];};
+    auto Sole=[&](int K,bool Front)
+    {
+        const FVector Pos(Front?21.5:-6.,K?22.:-22.,.3);
+        return World.TransformPosition(Relative((Front?22:10)+K).TransformPosition(Pos));
+    };
+    FVector Contacts[FTurfWear::Count]={Sole(0,false),Sole(1,false),Sole(0,true),Sole(1,true)};
+    FTransform SkinToWorld[FTurfWear::Count];
+    constexpr int Parts[]={8,9,6,7,2,3,4,5,14,13};
+    static_assert(UE_ARRAY_COUNT(Parts)==FTurfWear::Count-FTurfWear::KneeL);
+    for(int N=FTurfWear::KneeL;N<FTurfWear::Count;++N)
+    {
+        const int J=Parts[N-FTurfWear::KneeL];
+        Contacts[N]=World.TransformPosition(PoseBones[JointIndex[J]].GetLocation());
+        SkinToWorld[N]=Relative(J)*World;
+    }
+    TurfWear.Step(Slot,WearPlayer(Slot),Contacts,SkinToWorld,Speed,Serial,Dt,Pivot,Diving,Hurdling);
+}
+
 void AYardHUD::FlushTracks(float Dt)
 {
     TurfWear.Upload(Tracks,Dt);
     for(int I=0;I<Yard::lineupSize();I++)
-        TurfWear.Kit.Bind(I,InMenu||Portrait?-1:(DrivePractice()?int(Choice[Yard::offense(I)?0:1]!=Downs.home):(Yard::offense(I)?Game.side:1-Game.side))*10+Game.m[I].id,Dye[I]);
+        TurfWear.Kit.Bind(I,InMenu||Portrait?-1:WearPlayer(I),Dye[I]);
 }

@@ -413,6 +413,35 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
                 FVector::Dist(Section->ProcVertexBuffer[0].Position,PreviousInk[S])>5.f,
                 TEXT("guest jersey section follows spine"));
         }
+        if(Tracks)
+        {
+            // Place the received chest at ground level. A real guest only
+            // gets the pose and contact flags, never the host's wear maps.
+            TurfWear.Reset();
+            SetMenu(false);
+            auto& Snapshot=MatchNet.View;
+            for(auto& Bits:Snapshot.Wear)Bits=0;
+            const int DirtyPlayer=Snapshot.Possession*10+Replica.Id;
+            const auto ChestLocal=Bodies[0]->GetComponentSpaceTransforms()[JointIndex[14]].GetLocation();
+            auto GroundPose=Replica.Body.Load();
+            GroundPose.AddToTranslation(FVector(4500,0,19)-GroundPose.TransformPosition(ChestLocal));
+            Replica.Body.Store(GroundPose);
+            Snapshot.Wear[0]=FTurfWear::Sampled|FTurfWear::DivingPose|FTurfWear::WetField;
+            RoomApply();
+            TestCamera(TurfWear.Marked && TurfWear.State[0].LandingMark &&
+                TurfWear.Kit.BoundPlayer(0)==DirtyPlayer,TEXT("guest landing marks turf and binds jersey mud"));
+            Snapshot.Wear[0]=0;
+            Snapshot.Possession^=1;
+            RoomApply();
+            TestCamera(TurfWear.State[0].Player<0 && TurfWear.Kit.BoundPlayer(0)==-1,
+                TEXT("guest opposing roster stays clean after possession change"));
+            Snapshot.Possession^=1;
+            RoomApply();
+            TestCamera(TurfWear.Kit.BoundPlayer(0)==DirtyPlayer,TEXT("guest mud survives possession changes"));
+            TurfWear.Reset();
+            RoomApply();
+            TestCamera(!TurfWear.Marked && TurfWear.Kit.BoundPlayer(0)==-1,TEXT("guest resets mud between matches"));
+        }
         MatchNet.Host=true;MatchNet.View.PlayingNow=1;
         MatchNet.View.DraftMode=1;MatchNet.View.TossReceiver=0;
         MatchNet.View.Locked[0]=MatchNet.View.Locked[1]=1;
