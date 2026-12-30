@@ -16,13 +16,13 @@ inline V target(const Drive& g,const PassPractice& p,bool spilled,V spill)
 
 // Resolve ties by slot, independent of receiver group, player ID or the
 // current controller assignment. Do not release a player for an empty slot.
-inline int closest(const Drive& g,V focus,int current,bool defensive,unsigned unavailable)
+inline int closest(const Drive& g,V focus,int current,bool defensive,unsigned unavailable,bool includeCurrent=false)
 {
     int result=current;
     float best=1.e12f;
     for(int j=0;j<lineupSize();++j)
     {
-        if(j==current || defense(j)!=defensive || (unavailable&(1u<<j)) ||
+        if((j==current && !includeCurrent) || defense(j)!=defensive || (unavailable&(1u<<j)) ||
            g.m[j].down>0 || g.block[j].other>=0)continue;
         const auto gap=g.m[j].p-focus;
         const float square=gap.x*gap.x+gap.y*gap.y;

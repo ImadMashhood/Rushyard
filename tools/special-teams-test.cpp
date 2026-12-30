@@ -50,6 +50,23 @@ int main()
     for(bool narrow:{false,true})
     {
         selectField(narrow);
+        // Sample clean catches across the random stream, away from coverage.
+        for(auto kind:{K::Kickoff,K::Punt})
+        {
+            Drive g{};configure(g,0,1);
+            g.ball=g.m[9].p={0,55};
+            for(int i=0;i<lineupSize();++i)if(offense(i))g.m[i].p={0,10};
+            int caught=0;
+            for(unsigned j=0;j<10000;++j)
+            {
+                K kick; kick.kind=kind;kick.stage=K::Flight;
+                kick.seed=j*2654435761u;g.z=1.3f;
+                kick.receive(g);
+                caught+=kick.outcome==K::Return;
+            }
+            assert(caught>=9480 && caught<=9520);
+            std::printf("%dv%d clean %s receptions %d / 10000\n",narrow?8:7,narrow?8:7,kind==K::Kickoff?"kickoff":"punt",caught);
+        }
         auto kickoff=simulate(K::Kickoff,35,.8f);
         assert(kickoff.outcome==K::Return && kickoff.winner==9 && !kickoff.bounced);
         assert(simulate(K::Kickoff,35,.8f,0,true).outcome==K::FairCatch);

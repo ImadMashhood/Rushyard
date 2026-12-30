@@ -118,7 +118,7 @@ void AYardHUD::TickFieldSound(float Dt)
     N.menu=InMenu && !Fourth && !ArenaStudy;
     N.paused=Halted;
     N.book=Book;
-    N.selection=Choice[0]+4*Choice[1];
+    N.selection=Choice[0]+Yard::ClubCount*Choice[1];
     N.role=PassLab?int(PlayCorner)*16+UserCorner:OneHit?ControlSeat:Game.ctrl;
     N.play=Game.play;
     N.intent=Practice.intent;

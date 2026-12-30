@@ -3,12 +3,14 @@ from athlete_base import *
 import argparse, bpy, math
 cli=argparse.ArgumentParser(description=__doc__)
 cli.add_argument('--pro',action='store_true')
+cli.add_argument('--impact',action='store_true',help='Build the articulated match equipment')
 cli.add_argument('--team',type=int,choices=range(4),help='0 Houston, 1 Indianapolis, 2 Jacksonville, 3 Tennessee')
 cli.add_argument('--build',type=int,choices=range(4),help='0 field general, 1 speed, 2 explosive, 3 power')
 cli.add_argument('--output',type=Path,help='Directory for the Blender, FBX and optional skeleton files')
 opts=cli.parse_args()
 PRO=opts.pro
 team=opts.team
+if opts.impact and team is None: cli.error('--impact requires a dressed pro athlete')
 if (team is None)!=(opts.build is None) or (team is not None and not PRO):
  cli.error("provide --pro --team N --build N together for the South kit")
 asset = "FieldAthletePro" if PRO else "FieldAthlete"
@@ -20,7 +22,7 @@ from mathutils import Vector,Quaternion
 from collections import defaultdict
 bpy.ops.wm.read_factory_settings(use_empty=True)
 out=root/'art/pro'
-dest=(opts.output or (out/'south' if team is not None else out)).resolve()
+dest=(opts.output or (out/'impact' if opts.impact else out/'south' if team is not None else out)).resolve()
 dest.mkdir(parents=True,exist_ok=True)
 s=bpy.context.scene
 s.unit_settings.system='METRIC'
@@ -188,9 +190,12 @@ bpy.ops.import_scene.gltf(filepath=str(root/'art/helmet.glb'))
 for o in list(bpy.context.scene.objects):
  if o.type!='MESH' or o.name in ('back_soft','Top_soft','Front_soft'):continue
  mat={'main_helmet':'Shell','Top_strip':'Gold','Face_guard_holder':'Ice','Sweep':'Mask'}.get(o.name,'Carbon')
- inds=[vertex((o.matrix_world@a.co+Vector((8,-1,-78)))*.00174+Vector((.048,0,1.761)),'Helmet') for a in o.data.vertices]
+ part='Faceguard' if opts.impact and mat=='Mask' else 'Helmet'
+ inds=[vertex((o.matrix_world@a.co+Vector((8,-1,-78)))*.00174+Vector((.048,0,1.761)),part) for a in o.data.vertices]
  for p in o.data.polygons:face([inds[i] for i in p.vertices],mat)
-egg('Helmet','Lens',(.119,0,1.782),(.108,.137,.058),44)
+egg('Visor' if opts.impact else 'Helmet','Lens',(.119,0,1.782),(.108,.137,.058),44)
+# Keep the continuous skin mesh exposed when the shell separates.
+# An additional rigid cap intersects the forehead during head rotation.
 if team is None:egg('Helmet','Ice',(.186,0,1.666),(.043,.063,.034))
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete()
 bpy.ops.import_scene.gltf(filepath=str(root/'art/player-study/mint/football-cleats.glb'))
@@ -206,6 +211,19 @@ if team is not None:
  from field_gear import equip
  equip(globals(),team,opts.build)
  fit_build(verts,bind,opts.build,team)
+ if opts.impact:
+  for tag,sign in [('A',1),('B',-1)]:
+   bones['Pad'+tag]=(np.array([.015,.258*sign,1.518]),'Clavicle'+tag)
+   # The inner layer stays attached to the arm as the outer crown lifts.
+   egg('Bicep'+tag,'Carbon',(.013,.271*sign,1.502),(.106,.097,.115),32)
+  for k in cap_vertices:
+   arm=next(iter(bind[k]))
+   z=verts[k][2]
+   u=float(np.clip((z-139)/14,0,1))
+   w=u*u*(3-2*u)
+   bind[k]={arm:1-w,'Pad'+arm[-1]:w}
+  bones['Faceguard']=(np.array([.182,0,1.71]),'Helmet')
+  bones['Visor']=(np.array([.119,0,1.782]),'Helmet')
 if PRO:
  from motion.blender_pro import fit_anatomy
  fit_anatomy(dest,bones,verts,bind,pts,weights,idx,asset)

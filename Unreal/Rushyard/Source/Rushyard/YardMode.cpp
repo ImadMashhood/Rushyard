@@ -9,7 +9,9 @@
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
-#include "Rosters.h"
+#include "ClubCodes.h"
+#include "ClubArtwork.h"
+#include "PortraitUV.h"
 #include "SouthUniforms.h"
 
 #include "ImageUtils.h"
@@ -57,6 +59,8 @@ AYardMode::AYardMode()
     HUDClass = AYardHUD::StaticClass();
     DefaultPawnClass = nullptr;
 }
+#include "ClubNames.inl"
+
 AYardHUD::AYardHUD()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -67,7 +71,7 @@ void AYardHUD::BeginPlay()
     Super::BeginPlay();
     Physical.Connect();
     SetActorTickEnabled(true);
-    for (int T = 0; T < 4; T++)
+    for (int T = 0; T < Yard::ClubCount; T++)
     {
         int K = 0;
         for (int Id : Yard::Slots[T])
@@ -89,10 +93,13 @@ void AYardHUD::BeginPlay()
     PlayerOwner->SetViewTarget(Follow);
     PlayerOwner->SetInputMode(FInputModeGameOnly());
     for (const TCHAR *File :
-         {TEXT("stadium.png"), TEXT("home.png"), TEXT("away.png"), TEXT("crests.png"), TEXT("cougars.png")})
+         {TEXT("stadium.png"), TEXT("home.png"), TEXT("away.png")})
     {
         Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir() / TEXT("Data") / File));
     }
+    for(const auto* Division:Yard::Divisions)
+        Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("League/Marks")/(FString(Division)+TEXT(".png"))));
+    ReadRoster();
     StartFieldSound();
     for (auto Face : {TEXT("Anton.ttf"), TEXT("Barlow.ttf")})
     {
@@ -137,9 +144,12 @@ void AYardHUD::BeginPlay()
     if(GameFlow)
     {
         if(FParse::Param(FCommandLine::Get(),TEXT("CallCheck")) || FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) ||
-           (FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
+           ((FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) || FParse::Param(FCommandLine::Get(),TEXT("FieldCameraCheck"))) &&
             FParse::Param(FCommandLine::Get(),TEXT("unattended")) && FCString::Strifind(FCommandLine::Get(),TEXT("-UserDir=")))) OpenBook();
-        else StartFixture();
+        else if(FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("EmotionCheck")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("MotionReview")))StartFixture();
+        else OpenHome();
     }
     UE_LOG(LogTemp, Display, TEXT("Rushyard ready"));
 }
@@ -182,6 +192,7 @@ void AYardHUD::Assemble()
     auto *Material = LoadObject<UMaterial>(nullptr, TEXT("/Game/Yard/M_Kit.M_Kit"));
     if(!FParse::Param(FCommandLine::Get(),TEXT("CleanField")))
         Tracks=TurfWear.Create();
+    Stains=Equipment.CreateStains();
     BuildStadium(Rig, Base);
     auto& Post=Follow->GetCameraComponent()->PostProcessSettings;
     Post.bOverride_BloomIntensity=true;
@@ -190,7 +201,11 @@ void AYardHUD::Assemble()
     Post.VignetteIntensity=.33f;
     Post.bOverride_ColorContrast=true;
     Post.ColorContrast=FVector4(1.03,1.04,1.035,1.04);
-    auto *PlayerMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Yard/Pro/SK_AthletePro.SK_AthletePro"));
+    auto *PlayerMesh = FParse::Param(FCommandLine::Get(),TEXT("ClassicKit")) ? nullptr :
+        LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Yard/Pro/Impact/SK_Impact_0_0.SK_Impact_0_0"));
+    Equipment.Active=PlayerMesh!=nullptr;
+    Equipment.Trace=FParse::Param(FCommandLine::Get(),TEXT("GearTrace"));
+    if(!PlayerMesh)PlayerMesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Yard/Pro/SK_AthletePro.SK_AthletePro"));
     auto *Cloth = LoadObject<UMaterialInterface>(nullptr, Tracks ? TEXT("/Game/Yard/Foundry/M_GameKit.M_GameKit") : TEXT("/Game/Yard/Pro/M_Textile.M_Textile"));
     auto *Plastic = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Yard/Pro/M_Armor.M_Armor"));
     auto *Skin = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Yard/Pro/M_Skin.M_Skin"));
@@ -205,7 +220,8 @@ void AYardHUD::Assemble()
     const auto& OriginalRig=PlayerMesh->GetRefSkeleton();
     for(int T=0;T<4;++T)for(int Shape=0;Shape<4;++Shape)
     {
-        const auto Name=FString::Printf(TEXT("/Game/Yard/Pro/South/SK_South_%d_%d.SK_South_%d_%d"),T,Shape,T,Shape);
+        const TCHAR* Set=Equipment.Active?TEXT("Impact"):TEXT("South");
+        const auto Name=FString::Printf(TEXT("/Game/Yard/Pro/%s/SK_%s_%d_%d.SK_%s_%d_%d"),Set,Set,T,Shape,Set,T,Shape);
         auto* Mesh=LoadObject<USkeletalMesh>(nullptr,*Name);
         bool Valid=Mesh && Mesh->GetRefSkeleton().GetNum()==OriginalRig.GetNum();
         for(int J=0;Valid && J<OriginalRig.GetNum();++J)
@@ -231,6 +247,16 @@ void AYardHUD::Assemble()
         if (!I)
         {
             auto &Skel = PlayerMesh->GetRefSkeleton();
+            if(Equipment.Active)
+            {
+                const FName Parts[]={"PadA","PadB","Helmet","Faceguard","Visor"};
+                for(int K=0;K<FImpactKit::Parts;++K)
+                {
+                    Equipment.Indices[K]=Skel.FindBoneIndex(Parts[K]);
+                    if(!ensure(Equipment.Indices[K]!=INDEX_NONE)) Equipment.Active=false;
+                }
+                UE_LOG(LogTemp,Display,TEXT("Impact equipment rig active=%d"),Equipment.Active);
+            }
             TArray<FName> Joints = {"Head", "Helmet", "BicepA", "BicepB", "ForeA", "ForeB",
                                     "ThighA", "ThighB", "ShinA", "ShinB", "ShoeA", "ShoeB",
                                     "Pelvis", "Lumbar", "Chest", "Neck", "ClavicleA", "ClavicleB",
@@ -286,11 +312,22 @@ void AYardHUD::Assemble()
     }
     if (!FFileHelper::LoadFileToArray(Letters, *(FPaths::ProjectContentDir() / TEXT("Data/Lettering.bin"))))
         return;
+    TArray<uint8> Expansion;
+    if (!FFileHelper::LoadFileToArray(Expansion, *(FPaths::ProjectContentDir() / TEXT("League/Expansion.bin"))))
+    {
+        UE_LOG(LogTemp,Error,TEXT("Missing league lettering. Stage Content/League with the build."));
+        return;
+    }
+    Letters.Append(Expansion);
     if (!FFileHelper::LoadFileToArray(Badges, *(FPaths::ProjectContentDir() / TEXT("Data/Badges.bin"))))
         return;
-    MarkMaterials.Add(
-        LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Yard/Pro/M_BadgeLeague.M_BadgeLeague")));
-    MarkMaterials.Add(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Yard/Pro/M_BadgeJax.M_BadgeJax")));
+    auto* Badge=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Yard/Pro/M_ClubBadge.M_ClubBadge"));
+    if(Badge)for(int D=0;D<UE_ARRAY_COUNT(Yard::Divisions);++D)
+    {
+        auto* Decal=UMaterialInstanceDynamic::Create(Badge,this);
+        Decal->SetTextureParameterValue(TEXT("ClubSheet"),Art[3+D]);
+        MarkMaterials.Add(Decal);
+    }
     FMemoryReader Atlas(Letters);
     for (auto &Offset : Records)
     {
@@ -311,6 +348,17 @@ void AYardHUD::Assemble()
         for(int J=0;J<3;++J)
             FieldGuide->CreateDynamicMaterialInstance(J,Material)->SetVectorParameterValue(TEXT("Color"),J==2?Paint("ffc034"):J?Paint("c0ff27"):Paint("17bdff"));
     }
+    ImpactSpray=NewObject<UProceduralMeshComponent>(Rig);
+    ImpactSpray->SetupAttachment(Base);
+    ImpactSpray->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ImpactSpray->SetCastShadow(false);
+    ImpactSpray->RegisterComponent();
+    auto* Mist=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Yard/Foundry/M_Mist.M_Mist"));
+    if(ensure(Mist)) ImpactSpray->SetMaterial(0,Mist);
+    auto* Shard=ImpactSpray->CreateDynamicMaterialInstance(1,Plastic);
+    Shard->SetVectorParameterValue(TEXT("Color"),Paint("97aabe"));
+    Shard->SetScalarParameterValue(TEXT("Roughness"),.19f);
+    Shard->SetScalarParameterValue(TEXT("Metallic"),.44f);
     BallMesh = NewObject<UProceduralMeshComponent>(Rig);
     BallMesh->SetupAttachment(Base);
     BallMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -354,6 +402,17 @@ void AYardHUD::EndPlay(const EEndPlayReason::Type Reason)
     Physical.Close();
     Super::EndPlay(Reason);
 }
+UTexture2D* AYardHUD::PortraitAtlas(int Id)
+{
+    if(Id<0 || Id>=Yard::PoolCount)return nullptr;
+    const int Club=Id/10;
+    if(!Portraits.Num())Portraits.SetNum(Yard::ClubCount);
+    if(!Portraits[Club])
+        Portraits[Club]=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir() /
+            FString::Printf(TEXT("League/Caricatures/%s.png"),Yard::ID3[Club]));
+    return Portraits[Club].Get();
+}
+
 void AYardHUD::ResetMatch()
 {
     if(Tracks && !MatchClock.enabled && !(DrivePractice() && Downs.change) && (!OneHit || PassLab || TurfWear.Time<0)) TurfWear.Reset();
@@ -371,11 +430,12 @@ void AYardHUD::ResetMatch()
     {
         for (int I = 0; I < 10; I++)
         {
-            const auto& P=Yard::Players[Choice[T]][I];
+            const int PoolID=Squads.player(Choice[T],I);
+            const auto& P=Squads.athlete(Choice[T],I);
             Game.pace[T][I]=P.pace;
             Game.force[T][I]=P.power;
-            Game.skill[T][I]=Yard::Scouting[Choice[T]][I];
-            if(I<7)Game.picks[T][I]=Order[Choice[T]][I];
+            Game.skill[T][I]=Yard::Scouting[PoolID/10][PoolID%10];
+            if(I<7)Game.picks[T][I]=Order[Squads.brand(Choice[T])][I];
         }
     }
     Game.set();
@@ -434,6 +494,8 @@ void AYardHUD::Tick(float DT)
 #include "CallCheck.inl"
 #include "BookCheck.inl"
 #include "SwitchCheck.inl"
+#include "FieldCameraCheck.inl"
+#include "FrontCheck.inl"
 #include "FixtureCheck.inl"
 #include "EmotionCheck.inl"
     if (HandlePause(DT)) return;
@@ -470,17 +532,21 @@ void AYardHUD::UpdateKit(int I)
     int T = Choice[Team];
     int ID = Game.m[I].id;
     KitIDs[I] = ID;
-    Dress(I,Team,T,ID);
+    const int PoolID=Squads.player(T,ID);
+    Dress(I,Team,PoolID/10,PoolID%10);
 }
 
 void AYardHUD::Dress(int I,int Team,int Origin,int Number)
 {
-    const int T=Choice[Team];
-    const bool Road=DrivePractice()?South::Road(T==Downs.home?0:1,Downs.home,false):South::Road(Team,Choice[0],false);
+    const int T=Squads.brand(Choice[Team]);
+    const bool Road=DrivePractice()?Choice[Team]!=Downs.home:South::Road(Team,Choice[0],false);
     const bool DarkNumber=Road || T==3;
     const int Shape=South::Body[Origin][Number];
-    const int Variant=T*4+Shape;
-    const int Identity=1+Number+10*Origin+40*T+160*Team+320*int(Road);
+    AthleteID[I]=10*Origin+Number+(Choice[Team]==Yard::MirrorClub?Yard::PoolCount:0);
+    constexpr float Breadth[]={1.05f,.94f,1.10f,1.16f};
+    CapWidth[I]=Breadth[Shape];
+    const int Variant=(T%4)*4+Shape;
+    const int Identity=1+Number+10*Origin+Yard::PoolCount*(T+Yard::ClubCount*(Team+2*int(Road)));
     if (DressedKey[I]==Identity)return;
     DressedKey[I]=Identity;
     auto* Body=Bodies[I];
@@ -502,7 +568,7 @@ void AYardHUD::Dress(int I,int Team,int Origin,int Number)
     const char* Pants=Road?Kit.RoadPants:Kit.Pants;
     const char* Visor[]={"0C1825","201426","101F2D","162529"};
     const char* Swatch[]={Base,Trim,Band,Kit.Light,Kit.Yoke,
-        Detail%2?Kit.Light:Kit.Yoke,Kit.Cage,Visor[T],
+        Detail%2?Kit.Light:Kit.Yoke,Kit.Cage,Visor[T%4],
         Kit.Shell,Pants,"FFFFFF",
         Detail==0?Kit.Yoke:Detail==2?Trim:Kit.Light,Detail==1?Kit.Yoke:Kit.Light,"717D88","090D13"};
     for(int J=0;J<15;++J)
@@ -514,10 +580,13 @@ void AYardHUD::Dress(int I,int Team,int Origin,int Number)
     Dye[I][7]->SetScalarParameterValue(TEXT("Metallic"),.56f+.09f*Detail);
     // Glue the sampled decal to the helmet bone, including during late hits.
     constexpr int NGrid = 22, Pitch = NGrid + 1, Points = 2 * Pitch * Pitch;
-    if (Badges.Num() == 4 * Points * 8 * sizeof(float))
+    if (!MarkMaterials.IsValidIndex(T/4) || !Art[3+T/4])HelmetMark[I]->ClearAllMeshSections();
+    else if (Badges.Num() == 4 * Points * 8 * sizeof(float))
     {
         FMemoryReader Decals(Badges);
-        Decals.Seek(T * Points * 8 * sizeof(float));
+        // All helmets use the square shell patch. Map it to this club's atlas cell.
+        Decals.Seek(2 * Points * 8 * sizeof(float));
+        const auto& Region=Yard::ClubRegion[T];
 
         TArray<FVector> Vertices, Surface;
         TArray<FVector2D> Coords;
@@ -528,18 +597,20 @@ void AYardHUD::Dress(int I,int Team,int Origin,int Number)
             Decals << X << Y << Z << A << B << C << U << V;
             Vertices.Add(FVector(X, Y, Z) + .19 * FVector(A, B, C));
             Surface.Add(FVector(A, B, C));
-            Coords.Add({U, V});
+            Coords.Add({(Region.X+U*Region.W)/1254.f,(Region.Y+V*Region.H)/1254.f});
             if (J % Pitch < NGrid && (J / Pitch) % Pitch < NGrid)
                 Indices.Append({J, J + Pitch, J + 1, J + 1, J + Pitch, J + Pitch + 1});
         }
         HelmetMark[I]->CreateMeshSection(0, Vertices, Indices, Surface, Coords, {}, {}, false);
-        HelmetMark[I]->SetMaterial(0, MarkMaterials[T == 2 ? 1 : 0]);
+        HelmetMark[I]->SetMaterial(0, MarkMaterials[T/4]);
     }
     // Numerals, outline and the nameplate hug the curved shoulder pads.
-    FMemoryReader R(Letters);
-    R.Seek(Records[Origin * 10 + Number]);
+    const int Id=Origin*10+Number;
+    FMemoryReader Original(Letters),Edited(BackPrint[Id]);
+    Original.Seek(Records[Id]);
     for (int K = 0; K < 6; K++)
     {
+        auto& R=(K==5 && BackPrint[Id].Num())?Edited:Original;
         int32 NormalSign = 0, Count = 0, N = 0;
         R << NormalSign << Count << N;
         if (R.IsError() || Count <= 0 || Count > 50000 || N <= 0 || N > 150000)

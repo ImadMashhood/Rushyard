@@ -1,8 +1,28 @@
-# Rushyard · AFD South
+# Rushyard · AFD
 
-Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with an extra center and deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
+Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with a fullback and a second deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
 
-[Compare fresh and worn turf, see the new stands and inspect the players](docs/field-review.html) · [Browse all four uniforms](docs/south-uniforms.html)
+## Roster Studio
+
+Run **Open Roster Studio.sh** to start the local service and open [Roster Studio](http://127.0.0.1:8765/). Use **Connect** on the host computer to pair a phone on the same trusted Wi-Fi network. Anyone with the private link on that network can edit the roster. Stop the service with `systemctl --user stop rushyard-studio`. Run the launcher again after rebooting or changing networks.
+
+Select a player to rename them or leave an image suggestion. **Save & next** steps through the filtered roster. **Changes** lets you review and export edits. The service saves them in `outputs/Roster edits.json`. It also writes name and jersey overrides into `Content/League/Names.tsv` for the game. Return to the main menu for saved names to take effect. Image suggestions stay attached to the player for later artwork revisions.
+
+The [club gallery](outputs/Rushyard%20Logos/All%2016%20clubs.png) shows the 16 logos. Run `node tools/pack-clubs.cjs` from the project root to rebuild the transparent PNGs and game sheets from `art/identity/club-sheets`.
+
+## Playing Rushyard
+
+### Equipment and contact
+
+The 7v7 and 8v8 lineups use independently sprung shoulder caps. The rounded pad shapes in the live contact worker can lift the struck shoulder without a chest hit. Slow motion follows the same contact, including the pad tipping and settling on its straps. [Watch the isolated collision and helmet tests](outputs/Rushyard%20Equipment.mp4).
+
+Hard helmet contacts accumulate wear for each player during a game. The faceguard, visor and shell can release separately. Loose gear tumbles and bounces on the field without affecting possession. At the next snap the player gets replacement parts. Wear carries across snaps until the helmet comes off or a new match starts. Use `-ClassicKit` for the older mesh.
+
+[Compare the impact spray and watch the turf absorb the drops](outputs/Impact%20Comparison.mp4). The comparison uses identical controlled hits. The close-up accelerates drying once the drips stop. To rebuild just the spray and turf materials, run `FOUNDRY_IMPACT_ONLY=1 tools/arena/import.sh` before packaging. Add `-HitReview -SoakCheck` to a `-YardKitCheck -GearCheck` run for the absorption test.
+
+Run `tools/impact-review.sh` with the Linux game installed and the field environment configured to test and record the equipment. The first clip replays a shoulder-only collision in the physics solver. The second tests recoil and release thresholds with controlled loads on a fixed stance. Regenerate the mesh assets with `PLAYER_PYTHON=/path/to/blender-python tools/build-impact-kit.sh` using Blender 4.3's bpy and NumPy, then package the game. The original South rigs are kept separately.
+
+[Compare fresh and worn turf, see the new stands and inspect the players](docs/field-review.html) · [Browse the four original South uniforms](docs/south-uniforms.html)
 
 ![Rushyard play calls](docs/screenshots/Game/Playbook.png)
 
@@ -21,6 +41,22 @@ Run `./"Play Proto Run.sh"` for the full game with live Gen 5 forward running. U
 
 A return remains live across the receiving goal line. Use **F / Y** to down a kick fielded in your own end zone before leaving it. A return downed in the field starts first down at its earned spot. Retreating into your own end zone and getting tackled there awards a safety and a free kick from the 20.
 
+## Illustrated rosters
+
+Each club has a transparent sheet of ten illustrated characters in `Content/League/Caricatures`. Draft, lineup and whistle cards all follow each player's original roster ID. After replacing a sheet or changing the roster, run `python3 tools/league-portraits.py` with ImageMagick installed to verify the player order and rebuild the portrait coordinates before compiling.
+
+## On the field
+
+Only the player you control has a lime name tag. **Settings → Player Names** toggles the tag. After a run or catch the recap shows the ball carrier’s caricature, full name and net yards from scrimmage. A sack credits the defender. Punt and interception returns measure yards from possession. Kickoff returns skip this card. Advance to the next play to dismiss the recap.
+
+## Start a game
+
+Both launchers open the main menu with 16 clubs across the South, East, North and West. Choose **Standard** for the selected club's ten players or **Draft** to choose from all 160 players. Select your club, your opponent and who gets the first offensive drive. Your team wears its home colors and the CPU wears its away kit. Both sides can choose the same club. The position next to each jersey number is the player’s original position. Each team fields two guards on offense and a single nose tackle on defense. Other defenders can blitz.
+
+- In Draft, left and right cycle through all clubs. The four visible tabs change as you cross division boundaries. Click the arrows beside the division to jump between divisions. Move up or down and press **A / Enter** to pick. The CPU immediately takes a random remaining player. Each round removes both picks. Press **X / Backspace** to undo the last round. Ten picks each give both clubs a full roster.
+- Review **Offense**, then **Defense**. Highlight a position and press **A / Enter** to choose any starter or reserve. Assigning another starter swaps their positions. Left and right also cycle players directly. A player may start on both units.
+- Choose **Start Game** on the defense screen to commit the selections. **Pause → New Game** leaves the current score intact until confirmation. The two lineup screens return before every new game.
+
 ## Film room and personnel
 
 Launch **Open Film Room.sh** and visit [the local viewer](http://127.0.0.1:8764/). Drag to orbit, scroll to zoom and press Space to pause. Left and right step by one frame. **Source** shows tracked observations beside the game. **Compare** opens the matching pre-rebuild take when available or another clip by percentage. **Grip** follows the ball up close. **Copy frame link** preserves the clip IDs and current frame. [Recording notes and controls](docs/film-room.md) describe the coverage and how to refresh it.
@@ -29,20 +65,20 @@ The active selection includes 24 [catches](docs/receiver-film.md) across eight d
 
 Try the [stadium run](docs/film-room/OpenField.mp4), [new and previous sprint](http://127.0.0.1:8764/#RY002/140/previous), [tracked carry](http://127.0.0.1:8764/#RY148/124/source) and [jump catch](http://127.0.0.1:8764/#WR003/37/source).
 
-During offensive play selection press **H / right stick up** or click **Personnel**. Cycle through backfield or flex alignment with specialists or a two-way lineup. On eligible passes Flex RB moves target **4 / LT + B** wide. Handoffs keep a dedicated runner. After the huddle **H / RT** hands off when a back is available.
+During offensive play selection press **H / right stick up** or click **Personnel**. Toggle backfield or flex alignment while keeping your chosen starters. On eligible passes Flex RB moves target **4 / RB** wide. Handoffs keep a dedicated runner. After the snap **H / A** hands off when a back is available.
 
 ## Match rules
 
 - Play four three-minute quarters. The clock runs during scrimmage plays and punts or field goals, and on live kick returns. The playbook and conversion tries are untimed. An in-bounds play that keeps possession costs ten extra seconds between snaps. Use **T / LS** during the dead ball to cancel the runoff. If fewer than ten seconds remain, call timeout before leaving the whistle sequence. Each team gets three per half. The opening receiver kicks off after halftime.
 - A touchdown scores six. Press **Enter / A** to kick for one or **2 / Y** to run a play from the two for two points. A field goal scores three. A scoring team kicks from its 35 after the try or field goal unless the half, game or overtime rules take over.
-- A tied fourth quarter starts overtime. Each team gets a possession from the opponent's 25 and one timeout per overtime period. The game compares scores after both possessions. A tie starts another pair with the order reversed. Press **Enter / A** at the final player stat sheet for a rematch.
+- A tied fourth quarter starts overtime. Each team gets a possession from the opponent's 25 and one timeout per overtime period. The game compares scores after both possessions. A tie starts another pair with the order reversed. Press **Enter / A** at the final player stat sheet to choose a new matchup and lineups.
 - The game uses arcade special teams rules. A direct kickoff touchback starts on the 35. A kickoff that first touches the landing zone and then goes into the end zone starts on the 20 if downed there. A punt touchback starts on the 20. A kickoff out the side gives the better of the 40 or the exit spot. A clean missed field goal gives the better of the kick spot or the 20. A blocked extra point ends the try. The existing player in the QB slot handles kicks.
 
 ## Special teams
 
 **Fake field goals and fake PATs** are available in the aiming phase before starting the meter. Press **1 / X** to take the snap as the holder and pass, or **2 / Y** to run. For the pass, use the regular receiver buttons after the holder gets the ball. Getting into the end zone on a fake PAT scores two points.
 
-On offense, click the kick option above the play cards or choose **P / LT** for punt or **K / right stick click** for field goal in the playbook. **N / B** cancels before you start the meter. Aim with the mouse, A/D or left stick. Press **Space / Xbox A** once to start, again to set power, then hit the middle of the accuracy bar. The white mark suggests power. The dotted line previews your direction. During coverage, use Tab / right stick click to switch.
+On offense, click the kick option above the play cards or choose **P / LT** for punt or **K / right stick click** for field goal in the playbook. **N / B** cancels before you start the meter. Aim with the mouse, A/D or left stick. Press **Space / Xbox A** once to start, again to set power, then hit the middle of the accuracy bar. The white mark suggests power. The dotted line previews your direction. During coverage, use Tab / B to switch.
 
 On the receiving side, the returner tracks a kick until you steer. Call a fair catch with **F / Y** before the ball lands. You can run out a kickoff caught in your own end zone or take a touchback with **F / Y** before leaving it. A live return uses the usual dive, spin, juke and hurdle controls. The kicking side gets the nearest available coverage player facing the returner. A muff or block keeps the ball in play until recovery or a dead ball.
 
@@ -64,7 +100,7 @@ Both teams huddle while you choose. Each folder has two pages of four cards. The
 | Call favorite, including flip | R | RT |
 | Change sides | V | View |
 | Skip the run to the line | Space or Enter | A |
-| Reopen the book at the line | N | B |
+| Reopen the book at the line | N | X |
 
 **Wait until the team sets, then press Space or A again to snap.** Ground plays automatically run the exchange or put the QB in control on a keeper. On defense, switch defenders and move before the snap. The CPU calls plays from all seven folders and snaps on its own after a variable delay. The line of scrimmage stops an early crossing. A covered CPU quarterback can check down or scramble. After the whistle, watch players recover and react or press Space or A to return to the next call.
 
@@ -72,13 +108,13 @@ On a halfback pass or slot pass, wait for the exchange and use the normal pass k
 
 [Defensive calls](docs/screenshots/Game/Pressure.png) · [At the line](docs/screenshots/Game/Field.png)
 
-**On defense**, move the mouse or right stick to look around before the snap, during coverage, while defending kicks and when fielding a kickoff or punt. Movement follows the camera. Switching players with **Tab / right stick press** after a completion pans toward the runner. Manual aim interrupts that pan. Interceptions keep their return orbit.
+**On defense**, move the mouse or right stick to look around before the snap, during coverage, while defending kicks and when fielding a kickoff or punt. Movement follows the camera. During open play, steer your defender or interception returner with the left stick. Releasing it preserves their last heading. The default view faces downfield from behind the offense and frames your defender along with the ball. Route lines and offensive play details are hidden. Classic keeps the old reverse view and pursuit pan. Interceptions keep their return orbit.
 
 A gold and white ring marks the predicted first ground contact for passes and returnable kicks. The marker disappears on tips, loose balls and fumbles. The ball may be caught before reaching the ring. [See a kickoff return](docs/screenshots/Game/KickLanding.png).
 
 **Running and scoring.** Press **L / B** in open space for a flourish. Cuts and contact interrupt it. Hurdle landings can kick up dirt onto the jersey. Touchdown celebrations depend on who reaches the scorer. Press **Space / A** to skip. [See the movements and timing](docs/phase-6-movement.md).
 
-**Rushing the passer.** Choose Pressure, move your defender up to the line and attack an open lane on the snap. Run into the QB to wrap or dive with left click / RB. You can interrupt the windup until the ball leaves the hand. Bring the passer down behind the line on a passing play to record a sack. The scoreboard shows SACK, and the defender earns a stop and a sack (SK). A designed keeper is a run.
+**Rushing the passer.** Choose Pressure, move your defender up to the line and attack an open lane on the snap. Run into the QB to wrap or use the Hit Stick with left click / X. You can interrupt the windup until the ball leaves the hand. Bring the passer down behind the line on a passing play to record a sack. The scoreboard shows SACK, and the defender earns a stop and a sack (SK). A designed keeper is a run.
 
 ## Pause and settings
 
@@ -86,41 +122,68 @@ Press **Escape** or the controller **Menu** button to pause. Choose **New game**
 
 [Pause menu](docs/screenshots/Game/Pause.png) · [Matchup](docs/screenshots/Game/Matchup.png) · [Settings](docs/screenshots/Game/Settings.png) · [Controls](docs/screenshots/Game/Controls.png)
 
-Settings include master volume, the score strip, route lines, receiver names, the optional fourth marker for the running back and the Space / right-click swap. Settings save when you leave that menu. The colored underline on the score strip shows possession. Receiver names disappear at the snap. When the QB commits to a run or releases a pass, the target markers disappear.
+Settings include master volume, the score strip, route lines, player names, the optional fourth marker for the running back and separate offense and defense cameras. The Space / right-click swap is under Controls. Settings save when you leave that menu. The colored underline on the score strip shows possession. Receiver names disappear at the snap. When the QB commits to a run or releases a pass, the target markers disappear.
+
+## Gameplay cameras
+
+Once the teams are set, use **D-pad up/down** or **Page Up/Page Down** to cycle the camera. You can also use **Pause → Settings → Offense Camera / Defense Camera**. Rushyard remembers the two choices separately. Playbook navigation and live moves still use the D-pad.
+
+| View | Framing |
+|---|---|
+| Standard | Behind the team with room ahead of the passer. Follows the throw and moves in on the run. |
+| Wide | A higher view for reading the formation and seeing outside routes. |
+| All-22 | Keeps every active player in view in both 7v7 and 8v8. |
+| Broadcast | Sideline angle with the offense moving toward screen right. Use the stick relative to the screen. |
+| Zoom | A closer, lower view for ball carriers and one-on-one defense. |
+| Classic | The original Rushyard camera. |
+
+The kicking meter, hit highlights, interceptions and celebrations keep their special shots.
 
 ## Controls
 
+The default **Football** controller layout works in 7v7 and 8v8. Choose **Pause → Controls → Pad Layout** for Classic or Classic B. When a runner has possession, hold LT and move the right stick to look around.
+
 | Action | Keyboard and mouse | Xbox |
 | --- | --- | --- |
-| Move | WASD | Left stick |
+| Move | WASD | Left stick, RT to sprint |
 | Snap or next play | Space | A |
-| Pass to wideouts and slot | 1 / 2 / 3 | X / LT+X / LT+Y |
-| Pass to running back | 4 | LT+B |
-| Handoff | H | RT |
-| Catch in stride, gather or jump | Automatic | Automatic |
-| Dive or dive for a catch | Left click | RB |
-| Hurdle | Right click | D-pad up |
-| Spin | Space | Y |
-| Juke | Shift + A / S / D | D-pad left / down / right |
-| Switch defender | Tab | Right stick press |
-| Running flourish | L | B |
+| Pass to wideouts and slot | 1 / 2 / 3 | X / B / Y |
+| Pass to running back | 4 | RB |
+| Handoff after snap | H | A |
+| Catch in stride, gather or jump | Automatic | Automatic or X / A / Y |
+| Ball carrier dive / dive for a catch | Left click | X / RB |
+| Hurdle | Right click | Y |
+| Spin | Space | B |
+| Juke | Shift + A / S / D | Right stick left / down / right |
+| Switch defender | Tab | B |
+| Running flourish | L | LB |
+| Throw high / throw away | — / F | LB + receiver / click right stick |
+| Stiff arm / truck / protect | — / — / Left Ctrl | A / right stick up / hold RB |
+| Swat / intercept | F / G | X / Y |
+| Defensive Hit Stick | Left click | X |
+| Hit / low dive / strip | — | Right stick up / down / RB |
+| Pursuit assist / close wrap | Run into contact | Hold LB / hold A |
 | Change sides before snap | V | View |
 
-Tap for a lob, briefly hold for touch, or hold for a bullet. Receivers attempt catches automatically. Ball height, approach angle, speed and available space determine whether the receiver gathers, stays in stride or jumps. Use left click or RB to commit to a dive. On a confirmed interception the camera slows and rotates toward the return. [See a high interception](docs/screenshots/Game/HighPick.jpg).
+Tap for a lob, briefly hold for touch, or hold for a bullet. Receivers attempt catches automatically. Ball height, approach angle, speed and available space determine whether the receiver gathers, stays in stride or jumps. Use left click or RB to dive for an airborne pass. On a confirmed interception the camera slows and rotates toward the return. [See a high interception](docs/screenshots/Game/HighPick.jpg).
+
+**Defensive Hit Stick** — Press **X** or left click while pursuing the ball carrier or rushing the passer. Inside 1.95 metres, running toward the target drives a shoulder through the wrap. From a standstill you step into a shorter wrap. From farther out you launch into a dive. Aim before the plant. The runner can still cut away. Right stick down forces a low dive during pursuit.
+
+Hard impacts can shake sweat from the helmet rim, spray saliva and knock pieces of equipment loose. The biggest blows can leave blood on the turf. Drips follow the player across downs, growing smaller and less frequent over 15 seconds of live play. Drops soak into the grass and painted lines. A wet spot loses its shine before the darker stain fades.
 
 **Hit Stick contests**
 
 When the blue **X** appears, tap **X** on keyboard or Xbox. Each new press pulses the button and advances your lime outer ring. The red inner ring follows the opponent and the thin white ring shows time left. Holding X counts once. Player ratings affect how far each tap goes. Fill the ring first or lead when the 2.25 seconds run out.
 
-Only special Hit Stick attacks trigger this mini-game, including crossing hits and counters without a diving approach. Drop Kick and Clothesline use one round. Double Trouble has separate high and low rounds. A split means only one defender connects. Mossed catches, normal tackles and highlight replays resolve automatically.
+Each eligible Hit Stick approach has a 15% chance of triggering this mini-game. Crossing hits and counters can qualify without a dive. Drop Kick and Clothesline use one round. Double Trouble has separate high and low rounds. A split means only one defender connects. Eligible contested catches also have a 15% chance of a Mossed tap contest. The camera centers on the players as soon as the prompt appears.
 
 ![Drop Kick tap race](docs/screenshots/Game/Showdown.png)
 
 **Diving for a pass** works on either team. Press left click or RB while the ball is airborne. A reachable ball aims the dive at the point where the player can meet it. The player commits at takeoff. Glove contact can secure or tip the ball, and a tip gives other players a new chance until the ball hits the ground. If the ball is unreachable, movement input sets the dive direction. Only one AI player per team can be committed at a time. They must be within 2.65 m of a reachable interception point, or 2.35 m after a tip.
 
-**Contact.** Trailing defenders can launch for the runner’s heels when they can reach them before the goal line. Blocking teammates and pursuing defenders can knock each other down with enough closing speed and a clear leverage advantage. Tackle breaks weigh the runner’s security and strength against tackling and impact ratings, approach angle and speed. A sustained wrap can end the play on stopped progress. Slipping the grip or continuing to gain ground resets that check.
+**Contact.** Trailing defenders can launch for the runner’s heels when they can reach them before the goal line. Blocking teammates and pursuing defenders can knock each other down with enough closing speed and a clear leverage advantage. Tackle breaks weigh the runner’s security and strength against the defender’s strength, tackling and impact ratings, approach angle and speed. Every tackle attempts a wrap. Stronger defenders grip harder and hold on longer, including on diving tackles. A sustained wrap can end the play on stopped progress. Slipping the grip or continuing to gain ground resets that check.
 
-Use **F5** or **Y** on defense at the line to switch between the middle linebacker and safety. **Tab / right stick click** selects the nearest available teammate to the ball spot, projected catch point, runner or loose ball. It skips blocked, downed and committed players and keeps you in control of a possessed ball. A pulsing ring and direction marker identify the new selection.
+Use **F5** or **Y** on defense at the line to switch between the middle linebacker and safety. During a clean pass **Tab / B** selects the available defender nearest the intended receiver. Press **Y / G** for a two-handed interception attempt. Let go of the stick for tracking assistance. **X** uses the Hit Stick against the quarterback until release, then swats the ball in flight. Other switches follow the ball spot, projected catch point, runner or loose ball. It skips blocked, downed and committed players and keeps you in control of a possessed ball. A pulsing ring and direction marker identify the new selection.
 
 Review [position-specific controls](docs/control-map.md) before a snap. Use **M** for slot motion or defensive cushion, **B** to add a blitzer, **F** to throw away, swat or break a block, **G** for a pick attempt, **Left Ctrl** for ball security and **L** for a flourish. Change the context bindings in Pause → Controls.
 

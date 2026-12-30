@@ -175,7 +175,7 @@ void FPhysicalPair::ResetOne(int Runner,int Defender,bool KeepSamples)
 {
     ProneFrames=0;NoProbe=false;Securing=false; CoverageLoad=0.f;
     Helper=-1; HelperResult={}; HelpImpulse={};FinishType=0;HeavyMask=HurdleMask=0; DownFraction=1.f;
-    Flying=Kick=Slam=KickLive=DefenderDown=HandEscape=false; InjuredMask=0; Flight[0]=Flight[1]=Event=DiveMask=0;
+    DriveHit=Flying=Kick=Slam=KickLive=DefenderDown=HandEscape=false; InjuredMask=0; Flight[0]=Flight[1]=Event=DiveMask=0;
     Tick=-1; Weight=OtherWeight=Fade=Exit=0; Limp=false;
     Actor[0]=Runner; Actor[1]=Defender;
     Wrap={};Stopped=false;
@@ -229,7 +229,7 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
     const float Variant=Learned ? (ActiveLanding?1.f:2.f) : 0.f;
     const auto Target=Playable && Tick>=0 ? Intent : G.m[Actor[0]].v;
     FProbe Q{{Tick<0?3.f:4.f,float(Tick+1),float(Resumed),Variant,Target.y,-Target.x,
-            G.m[Actor[1]].v.y,-G.m[Actor[1]].v.x,Samples[Actor[0]].Delta,float(Playable),
+            G.m[Actor[1]].v.y,-G.m[Actor[1]].v.x,Samples[Actor[0]].Delta,Playable?2.f:0.f,
             float(Flight[0]),float(Flight[1]),float((Slam?128:Kick?4:DiveMask)|(HeavyMask<<3)|(HurdleMask<<5)|(Playable?256:0)|(Covering?512:0)|(TestPressure?1024:0)|(NoProbe?2048:0)|(FinishType<<12)|(SoloRise?32768:0))},{},{}};
     if (TestPressure)
     {
@@ -246,6 +246,16 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
         HelpImpulse={};
     }
     const bool Triple=Helper>=0 && !TestPressure;
+    if(Playable)
+    {
+        // Header 9 used to be a boolean. The worker still accepts 0/1 for
+        // old clients. 2+ requests per-part impulses and carries missing parts.
+        // Above the six kit bits, pack strength in 1/80 units and the
+        // shoulder drive flag. This stays exact even in a float32 packet.
+        const int Grip=FMath::Clamp(FMath::RoundToInt(80*G.leverage(Actor[1])),1,127);
+        Q.Header[9]+=64*Grip+(DriveHit?8192:0);
+        Q.Header[9]+=MissingKit[Actor[0]]+4*MissingKit[Actor[1]]+(Triple?16*MissingKit[Helper]:0);
+    }
     if(Playable && Tick<0 && !Triple && !Covering && !Kick && !Slam)
     {
         // Exact in a float32. Bits 17..23 carry a signed matchup differential
@@ -273,9 +283,24 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
     static_assert(sizeof(R)==272*sizeof(float));
     const auto ReplySize=Triple?sizeof(R):185*sizeof(float);
     const bool Sent=ReadRecoveries() && ::send(Socket,&Q,RequestSize,MSG_NOSIGNAL)==ssize_t(RequestSize);
-    const auto Received=Sent?::recv(Socket,&R,sizeof(R),0):-1;
+    float Packet[272+27]{};
+    const auto Received=Sent?::recv(Socket,Packet,sizeof(Packet),0):-1;
     const int SocketError=Received<0?errno:0;
-    bool OK=Received==ssize_t(ReplySize);
+    FMemory::Memcpy(&R,Packet,ReplySize);
+    const int Count=Triple?3:2;
+    const bool Gear=Playable && Received==ssize_t(ReplySize+9*Count*sizeof(float));
+    bool OK=Gear || Received==ssize_t(ReplySize);
+    if(Gear)
+    {
+        const float* Forces=Packet+ReplySize/sizeof(float);
+        for(int K=0;K<Count;++K)
+            for(int Part=0;Part<3;++Part,Forces+=3)
+            {
+                const FVector Impulse(Forces[0],-Forces[1],Forces[2]);
+                if(!Impulse.ContainsNaN())
+                    KitLoad[K<2?Actor[K]:Helper][Part]=Impulse.GetClampedToMaxSize(150.);
+            }
+    }
     if(Triple)
     {
         if(R.Extra.Center().ContainsNaN() || FMath::Abs(R.Extra.Hip[2])>4)OK=false;

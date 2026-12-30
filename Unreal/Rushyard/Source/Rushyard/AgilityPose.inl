@@ -6,7 +6,7 @@
         const float LaunchT=Layout?Ease(Skill.Windup-2,Skill.Windup+12,float(Skill.Frame)):0;
         const float Flat=LaunchT*(1-RiseT);
         const float CutT=Skill.Cut();
-        const float DodgeT=Skill.Kind && !Layout && !Skill.Spinning() && !Skill.Hurdling()?Ease(0,.22f,CutT)*(1-Ease(.74f,1,CutT)):0;
+        const float DodgeT=Skill.Kind && !Skill.Driving() && !Layout && !Skill.Spinning() && !Skill.Hurdling()?Ease(0,.22f,CutT)*(1-Ease(.74f,1,CutT)):0;
         const float SideCut=Skill.SideSign*((FieldControl && !IsRunner && ControlSeat==2)?-1.f:1.f);
         const float SideWeight=SideCut*DodgeT;
         const bool Retreat=Skill.Kind==FDuelMove::Retreat;
@@ -46,6 +46,13 @@
             M.SourceWeight=BreakForm.weight;
         }
         const float MirrorAction=Skill.Hurdling() && Skill.SideSign>0 ? -1.f : 1.f;
+        const float WrapReach=Skill.Driving()?Ease(0,5,float(Skill.Frame))*(1-Ease(13,22,float(Skill.Frame))):0.f;
+        if(WrapReach>0)
+        {
+            Lean=Mix(Lean,-22.f-14.f*Skill.Momentum,WrapReach);
+            High-=WrapReach*(8.f+7.f*Skill.Momentum);
+            Twist+=WrapReach*Skill.Momentum*12.f;
+        }
         if (DodgeT>0)
         {
             High-=DodgeT*(Retreat?11:14)*(1-.65f*Ease(.31f,.62f,CutT));

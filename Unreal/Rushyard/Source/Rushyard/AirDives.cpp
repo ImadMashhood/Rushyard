@@ -53,7 +53,7 @@ void AYardHUD::StepAirDives(float Dt)
             Game.detach(J,.18f);
             if(J==Selected)CoverMove={};
             State={};State.plan=Plan;
-            M.Begin(FDuelMove::Dive,Aim,P.v,ViewYaw,Movers[J].Yaw);
+            M.Begin(FDuelMove::Dive,Aim,P.v,FieldHeading(),Movers[J].Yaw);
             if(Plan.assisted()){M.Speed=Plan.speed; M.Windup=Plan.plant;}
             if(J==Game.receiver)Practice.intent=Yard::PassPractice::LayoutCatch;
             UE_LOG(LogTemp,Display,TEXT("Air dive slot=%d user=%d assisted=%d ticks=%d height=%.2f"),

@@ -91,7 +91,7 @@ void AYardHUD::ChooseCard()
 void AYardHUD::StageTeam(float Dt)
 {
     const int Team=PlayCorner?1:0;
-    const float Sign=Team?-1.f:1.f;
+    const float Sign=Team && FieldView()==FieldViews::Classic?-1.f:1.f;
     const auto Middle=HuddleCenter[Team];
     const FVector Focus(Middle.y*100,Middle.x*100,102);
     FVector Eye,Look;
@@ -105,7 +105,7 @@ void AYardHUD::StageTeam(float Dt)
         {
             const auto Other=HuddleCenter[1-Team];
             const FVector Opposite(Other.y*100,Other.x*100,98);
-            Eye=Opposite+FVector(Sign*639,-295+100*(T-4),126);
+            Eye=Opposite+FVector(-Sign*639,-295+100*(T-4),126);
             Look=Opposite;
         }
         else if(T>=7 && T<12)
@@ -159,10 +159,22 @@ void AYardHUD::StageTeam(float Dt)
         }
         Eye=Focus+FVector(-Sign*(712+670*Cut),Sign*596*(1-Cut),440+426*Cut);
         Look=Focus+FVector(Sign*540*Cut,0,0);
+        if(PlayCorner && FieldView()!=FieldViews::Classic)
+        {
+            // Blend into the selected defensive lens as the huddle breaks.
+            const auto Direction=ViewToField({0,1});
+            const FVector Forward(Direction.y,Direction.x,0);
+            float Range=0,Tilt=0,Fov=0;
+            FVector Aim=Focus;
+            FrameField(Dt,Forward,Aim,Range,Tilt,Fov);
+            const auto SetEye=Aim-Forward*(Range*FMath::Cos(Tilt))+FVector(0,0,Range*FMath::Sin(Tilt));
+            Eye=FMath::Lerp(Eye,SetEye,double(Cut));
+            Look=FMath::Lerp(Look,Aim,double(Cut));
+        }
     }
     AnimatePlayers(Dt);
     LastSide=Game.side;
-    Follow->GetCameraComponent()->SetFieldOfView(CallingPlay?53:70);
+    Follow->GetCameraComponent()->SetFieldOfView(CallingPlay?53:PlayCorner?FieldViews::Views[FieldView()].Fov:70);
     Follow->SetActorLocationAndRotation(Eye,(Look-Eye).Rotation());
 }
 
@@ -174,6 +186,17 @@ bool AYardHUD::CallTick(float Dt)
     const bool ChangeSide=Key(EKeys::V)||Key(EKeys::Gamepad_Special_Left);
     if(!Gathering())
     {
+        if(!Practice.ended && Practice.phase==P::Ready)
+        {
+            const bool PadUp=Key(EKeys::Gamepad_DPad_Up), PadDown=Key(EKeys::Gamepad_DPad_Down);
+            const int Step=int(Key(EKeys::PageDown)||PadDown)-int(Key(EKeys::PageUp)||PadUp);
+            if(Step)
+            {
+                UsingPad=PadUp || PadDown;
+                CycleFieldView(PlayCorner?1:0,Step);
+                SavePreferences();
+            }
+        }
         if(Practice.ended)
         {
             SpotPlay();
@@ -186,7 +209,7 @@ bool AYardHUD::CallTick(float Dt)
                (WhistleTime>.28f && (Accept||Key(EKeys::N)||Key(EKeys::T))))
                 OpenBook();
         }
-        else if(Practice.phase==P::Ready && (Key(EKeys::N)||Key(EKeys::Gamepad_FaceButton_Right)||ChangeSide))
+        else if(Practice.phase==P::Ready && (Key(EKeys::N)||Key(FootballPad()?EKeys::Gamepad_FaceButton_Left:EKeys::Gamepad_FaceButton_Right)||ChangeSide))
         {
             if(ChangeSide){PlayCorner=!PlayCorner;UserCorner=9;Linebacker=false;}
             PassReset(!ChangeSide);
@@ -214,7 +237,7 @@ bool AYardHUD::CallTick(float Dt)
         return true;
     }
     CallTime+=Dt;
-    auto RotatePersonnel=[&](){PackageIndex=(PackageIndex+1)%4;CueField(TEXT("Tick"),.4f);};
+    auto RotatePersonnel=[&](){PackageIndex=(PackageIndex+1)%(Squads.active?2:4);CueField(TEXT("Tick"),.4f);};
     if(!PlayCorner && (Key(EKeys::H)||Key(EKeys::Gamepad_RightStick_Up)))
     {
         UsingPad=Key(EKeys::Gamepad_RightStick_Up);
@@ -371,7 +394,7 @@ void AYardHUD::DrawCalls()
     {
         Panel(958,318,568,50,Ink);
         Caption(UsingPad?TEXT("RS UP   PERSONNEL"):TEXT("H   PERSONNEL"),979,343,18,Muted,true,false);
-        Caption(FString::Printf(TEXT("%s    /    %s"),PackageIndex&2?TEXT("TWO-WAY"):TEXT("SPECIALISTS"),
+        Caption(FString::Printf(TEXT("%s    /    %s"),Squads.active?TEXT("MY LINEUP"):PackageIndex&2?TEXT("TWO-WAY"):TEXT("SPECIALISTS"),
             PackageIndex&1?TEXT("FLEX RB"):TEXT("BACKFIELD")),1339,343,20,Volt,true);
     }
     for(int I=0;I<4;++I)
@@ -424,7 +447,8 @@ void AYardHUD::DrawCalls()
                     if(End)break;
                 }
             }
-            for(int J:{-1,0,1})if(J || Backfield.eight)
+            if(Backfield.eight)Disc(CX+16,BY+12,4,Muted);
+            for(int J:{-1,1})
             {
                 Panel(CX+J*10-3,BY-1,6,6,Muted);
                 Path({CX+J*10,BY},{CX+J*10+(Ground?Side*Sheet::lane(Pick):J*6.f),BY-16},Muted,true);
@@ -453,10 +477,10 @@ void AYardHUD::DrawCalls()
         {
             for(int J:Yard::Scrimmage::Defense)if(PracticeActive(J))
             {
-                const bool Rush=Sheet::Def[Pick].rush==J || (Pick==15 && J==10) || J==11 || J==12;
-                const bool Zone=J==9 || J==10 || J==15 || (Pick>=3 && Pick<=5) || Pick==11;
-                const float Lane=J==7?-97:J==8?99:J==13?53:J==11?-14:J==12?14:J==10?-36:J==15?-26:0;
-                const float Depth=J==15?121:J==9?96:J==10?53:J==11||J==12?12:Pick==5?70:Pick==2?52:30;
+                const bool Rush=Sheet::Def[Pick].rush==J || (Pick==15 && J==10) || J==11;
+                const bool Zone=J==9 || J==12 || J==10 || J==15 || (Pick>=3 && Pick<=5) || Pick==11;
+                const float Lane=J==7?-97:J==8?99:J==13?53:J==11?0:J==12?33:J==10?-36:J==15?-26:0;
+                const float Depth=J==15?121:J==9?96:J==10?53:J==11?12:J==12?45:Pick==5?70:Pick==2?52:30;
                 const auto C=Rush?Amber:Zone?Sky:Volt;
                 FVector2D A(CX+(Flipped?-Lane:Lane),BY-Depth);
                 Disc(A.X,A.Y,5.8f,C);
@@ -479,7 +503,7 @@ void AYardHUD::DrawCalls()
     const int Slot=PlayCorner?UserCorner:0;
     const auto& Skill=Game.ability(Slot);
     const auto& Line=Stats.Player[Club][Game.m[Slot].id];
-    FString Athlete=UTF8_TO_TCHAR(Yard::Players[Club][Game.m[Slot].id].name);
+    FString Athlete=RosterName(Squads.player(Club,Game.m[Slot].id));
     Caption(FString::Printf(TEXT("DRIVE    PLAYS %d     YDS %.0f     FIRST DOWNS %d"),
         Stats.DrivePlays,Stats.DriveYards,Stats.Firsts),284,846,18,Muted,true,false);
     Panel(771,831,2,30,PanelInk);

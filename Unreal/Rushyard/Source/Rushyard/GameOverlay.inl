@@ -3,7 +3,8 @@
 #include "Components/AudioComponent.h"
 namespace
 {
-const FLinearColor ClubInk[]={Ink(TEXT("9D1839")),Ink(TEXT("224AB1")),Ink(TEXT("007574")),Ink(TEXT("295570"))};
+const FLinearColor ClubInk[]={Ink(TEXT("9D1839")),Ink(TEXT("224AB1")),Ink(TEXT("007574")),Ink(TEXT("295570")),
+    Ink(TEXT("1742B7")),Ink(TEXT("008088")),Ink(TEXT("122453")),Ink(TEXT("006449")),Ink(TEXT("522090")),Ink(TEXT("CE430D")),Ink(TEXT("522B20")),Ink(TEXT("1A202B")),Ink(TEXT("D4471A")),Ink(TEXT("C51633")),Ink(TEXT("171A21")),Ink(TEXT("0066B7"))};
 const FLinearColor Volt=Ink(TEXT("D5FF43")), Coal=Ink(TEXT("0A101A")), Paper=Ink(TEXT("F5F6EE"));
 constexpr const TCHAR* OptionsSection=TEXT("Rushyard.Game");
 constexpr float RowLeft=85,RowTop=293,RowWidth=560,RowHeight=65;
@@ -74,9 +75,9 @@ void AYardHUD::DrawStrip()
     {
         const int Club=J?Right:Left;
         const float X=J?886:535;
-        Slab(X,Y,167,57,12,ClubInk[Club]);
-        Crest(Club,X+(J?141:33),Y+28,47);
-        Caption(ID3[Club],X+(J?90:84),Y+29,23,Paper,true);
+        Slab(X,Y,167,57,12,ClubInk[Squads.brand(Club)]);
+        Crest(Club,X+(J?141:33),Y+28,45);
+        Caption(Right==Yard::MirrorClub?(J?TEXT("AWAY"):TEXT("HOME")):ID3[Squads.brand(Club)],X+(J?90:84),Y+29,23,Paper,true);
         Caption(FString::FromInt(Downs.points[Club]),X+(J?36:141),Y+28,32,White,true);
         if(Possession==Club)Slab(X,Y+57,167,4,1,Volt);
     }
@@ -102,7 +103,7 @@ void AYardHUD::PassHUD()
     const bool Open=D.phase<=P::Reading && !Game.committed && !D.ended && !Backfield.exchange;
     if(FieldGuide)
     {
-        FieldGuide->SetMeshSectionVisible(1,ShowRoutes && D.phase==P::Ready);
+        FieldGuide->SetMeshSectionVisible(1,ShowRoutes && !PlayCorner && D.phase==P::Ready);
         FieldGuide->SetMeshSectionVisible(0,Open);
         FieldGuide->SetMeshSectionVisible(2,DrivePractice() && !D.ended && !HasPick() && Game.goal<Yard::FieldLength);
     }
@@ -121,42 +122,39 @@ void AYardHUD::PassHUD()
     if(Game.passing && Practice.airborne && !Practice.ended && !Practice.hops && !Practice.loose && !Practice.tipped && !Backfield.fumbled)
         DrawLandingRing(Practice.landingPoint(Game));
     DrawSelection();
+    if(D.phase==P::Ready && ViewNotice>0)
+    {
+        Slab(60,808,398,43,10,Coal);
+        Caption(FString::Printf(TEXT("%s    /    %s"),UsingPad?TEXT("D-PAD UP / DOWN"):TEXT("PGUP / PGDN"),
+            FieldViews::Views[FieldView()].Name),260,830,19,Volt,true);
+    }
     if(MatchClock.kickRun && Kicks.insideGoal && PlayCorner && HasPick() && !Backfield.fumbled)
     {
         Slab(657,120,286,34,7,Coal);
         Caption(UsingPad?TEXT("Y   TAKE TOUCHBACK"):TEXT("F   TAKE TOUCHBACK"),800,137,18,Paper,true);
     }
     if(!Open || PlayCorner || DuelMoves[0].Kind || RunCall>=0 || (Yard::Calls::relay(D.script) && RelayStep>=0))return;
-    static constexpr int Target[]={1,2,6,3};
+
     static const TCHAR* Pad[]={TEXT("X"),TEXT("LT X"),TEXT("LT Y"),TEXT("LT B")};
     const FLinearColor Tint[]={Volt,Ink(TEXT("77E6FF")),Ink(TEXT("FFCA55")),Paper};
-    const bool Named=ShowNames && D.phase==P::Ready;
     FVector2D Placed[4];
     int Count=0;
     for(int I=0;I<(Backfield.spread?((ShowBack || D.script>=0)?4:3):1);++I)
     {
-        const int J=Target[I];
+        const int J=FieldPad::Slot[I];
         const auto M=Screen(J,251);
         if(M.X<1 || M.X>1599 || M.Y<1 || M.Y>899)continue;
-        float X=FMath::Clamp(float(M.X),Named?84.f:26.f,Named?1516.f:1574.f);
+        float X=FMath::Clamp(float(M.X),26.f,1574.f);
         float Y=FMath::Clamp(float(M.Y),X>470 && X<1130?118.f:28.f,869.f);
         const float Offset=Y<277?51.f:-51.f;
         for(int K=0;K<Count;++K)
-            if(FMath::Abs(X-Placed[K].X)<(Named?155:49) && FMath::Abs(Y-Placed[K].Y)<48)
+            if(FMath::Abs(X-Placed[K].X)<49 && FMath::Abs(Y-Placed[K].Y)<48)
             {Y+=Offset; K=-1;}
         Placed[Count++]={X,Y};
-        const float KeyX=Named?X-53:X;
-        if(Named)
-        {
-            FString Name=UTF8_TO_TCHAR(Yard::Players[Choice[0]][Game.m[J].id].name);
-            int32 Space;
-            if(Name.FindChar(' ',Space))Name=Name.Mid(Space+1);
-            Slab(X-54,Y-17,121,34,8,Coal);
-            Caption(Name.ToUpper(),X+15,Y+1,FMath::Clamp(176.f/Name.Len(),12.f,17.f),White,true);
-        }
-        Disc(KeyX,Y+1,23,Coal);
-        Disc(KeyX,Y,19,Tint[I]);
-        Caption(UsingPad?FString(Pad[I]):FString::FromInt(I+1),KeyX,Y,UsingPad && I?13:23,Coal,true);
+        Disc(X,Y+1,23,Coal);
+        Disc(X,Y,19,Tint[I]);
+        const FString Label=FootballPad()?FString(UTF8_TO_TCHAR(FieldPad::Glyph[FieldPad::Target[I]])):FString(Pad[I]);
+        Caption(UsingPad?Label:FString::FromInt(I+1),X,Y,UsingPad && Label.Len()>1?14:23,Coal,true);
     }
 }
 
@@ -171,7 +169,16 @@ void AYardHUD::LoadPreferences()
     GConfig->GetBool(OptionsSection,TEXT("Names"),ShowNames,GGameUserSettingsIni);
     GConfig->GetBool(OptionsSection,TEXT("Back"),ShowBack,GGameUserSettingsIni);
     GConfig->GetBool(OptionsSection,TEXT("Swap"),JumpLayout,GGameUserSettingsIni);
-    GConfig->GetBool(OptionsSection,TEXT("AltActionPad"),SwapActionPad,GGameUserSettingsIni);
+    for(int I=0;I<2;++I)
+    {
+        GConfig->GetInt(OptionsSection,I?TEXT("DefenseCamera"):TEXT("OffenseCamera"),CameraChoice[I],GGameUserSettingsIni);
+        if(CameraChoice[I]<0 || CameraChoice[I]>=FieldViews::Count)CameraChoice[I]=FieldViews::Standard;
+    }
+    bool OldSwap=false;
+    GConfig->GetBool(OptionsSection,TEXT("AltActionPad"),OldSwap,GGameUserSettingsIni);
+    PadLayout=OldSwap?2:0;
+    GConfig->GetInt(OptionsSection,TEXT("PadLayout"),PadLayout,GGameUserSettingsIni);
+    PadLayout=FMath::Clamp(PadLayout,0,2);
     bool Valid=true;
     for(int I=0;I<3;++I)
     {
@@ -199,20 +206,25 @@ void AYardHUD::SavePreferences()
     GConfig->SetBool(OptionsSection,TEXT("Names"),ShowNames,GGameUserSettingsIni);
     GConfig->SetBool(OptionsSection,TEXT("Back"),ShowBack,GGameUserSettingsIni);
     GConfig->SetBool(OptionsSection,TEXT("Swap"),JumpLayout,GGameUserSettingsIni);
-    GConfig->SetBool(OptionsSection,TEXT("AltActionPad"),SwapActionPad,GGameUserSettingsIni);
+    for(int I=0;I<2;++I)
+        GConfig->SetInt(OptionsSection,I?TEXT("DefenseCamera"):TEXT("OffenseCamera"),CameraChoice[I],GGameUserSettingsIni);
+    GConfig->SetInt(OptionsSection,TEXT("PadLayout"),PadLayout,GGameUserSettingsIni);
     for(int I=0;I<3;++I)
         GConfig->SetInt(OptionsSection,*FString::Printf(TEXT("ContextKey%d"),I),ContextKeys[I],GGameUserSettingsIni);
     GConfig->SetInt(OptionsSection,TEXT("Volume"),MenuVolume,GGameUserSettingsIni);
     GConfig->Flush(false,GGameUserSettingsIni);
 }
 
+#include "FrontMenu.inl"
+
 void AYardHUD::EnterOverlay(EOverlay Page,int Row)
 {
+    if(Page==EOverlay::Pause && FromHome)Page=EOverlay::Home;
     const bool Open=Page!=EOverlay::Off;
     if(Overlay==EOverlay::Settings || Overlay==EOverlay::Controls)SavePreferences();
     if(Page==EOverlay::Matchup)
     {
-        PendingTeams[0]=Choice[0];PendingTeams[1]=Choice[1];
+        PendingTeams[0]=Squads.brand(Choice[0]);PendingTeams[1]=Squads.brand(Choice[1]);
         StartOnDefense=PlayCorner;
     }
     if(Open!=(Overlay!=EOverlay::Off))
@@ -233,7 +245,10 @@ bool AYardHUD::HandlePause(float Dt)
     auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     const bool MenuKey=Key(EKeys::Escape) || Key(EKeys::Gamepad_Special_Right);
     if(Key(EKeys::Gamepad_FaceButton_Bottom) || Key(EKeys::Gamepad_Special_Right) ||
-       Key(EKeys::Gamepad_FaceButton_Left) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger) ||
+       Key(EKeys::Gamepad_FaceButton_Left) || Key(EKeys::Gamepad_FaceButton_Right) || Key(EKeys::Gamepad_FaceButton_Top) ||
+       Key(EKeys::Gamepad_RightThumbstick) || Key(EKeys::Gamepad_RightShoulder) || Key(EKeys::Gamepad_LeftShoulder) ||
+       Key(EKeys::Gamepad_RightTrigger) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger) ||
+       FMath::Abs(PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX))>.2f ||
        FMath::Abs(PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftY))>.2f)UsingPad=true;
     else if(Key(EKeys::SpaceBar) || Key(EKeys::One) || Key(EKeys::W) || Key(EKeys::Escape) ||
             Key(EKeys::Enter) || Key(EKeys::LeftMouseButton))UsingPad=false;
@@ -244,13 +259,14 @@ bool AYardHUD::HandlePause(float Dt)
         return true;
     }
     ClearMenuInput();
+    if(Overlay>=Page::Home)return FrontInput();
     if(MenuKey || Key(EKeys::Gamepad_FaceButton_Right) || Key(EKeys::RightMouseButton))
     {
         if(Overlay==Page::Pause)EnterOverlay(Page::Off);
         else EnterOverlay(Page::Pause,Overlay==Page::Matchup?1:Overlay==Page::Settings?2:Overlay==Page::Controls?3:4);
         return true;
     }
-    const int Rows=Overlay==Page::Pause?5:(Overlay==Page::Settings || Overlay==Page::Controls)?7:Overlay==Page::Matchup?5:Overlay==Page::Quit?2:1;
+    const int Rows=Overlay==Page::Pause?5:Overlay==Page::Settings?8:Overlay==Page::Controls?7:Overlay==Page::Matchup?5:Overlay==Page::Quit?2:1;
     bool Click=false;
     float MX=0,MY=0;
     if(PlayerOwner->GetMousePosition(MX,MY) && HudScale>0)
@@ -275,11 +291,12 @@ bool AYardHUD::HandlePause(float Dt)
     if(Overlay==Page::Pause && Select)
     {
         static const Page Pages[]={Page::Off,Page::Matchup,Page::Settings,Page::Controls,Page::Quit};
-        EnterOverlay(Pages[MenuRow]);
+        if(MenuRow==1 && GameFlow)OpenHome();else EnterOverlay(Pages[MenuRow]);
     }
     else if(Overlay==Page::Settings)
     {
-        if(MenuRow==6){if(Select)EnterOverlay(Page::Pause,2);return true;}
+        if(MenuRow==7){if(Select)EnterOverlay(Page::Pause,2);return true;}
+        if(MenuRow==5 || MenuRow==6){CycleFieldView(MenuRow-5,Change);return true;}
         if(MenuRow==0)
         {
             if(Click && MX>RowLeft+288)
@@ -289,7 +306,7 @@ bool AYardHUD::HandlePause(float Dt)
         }
         else
         {
-            bool* Toggles[]={&ShowScore,&ShowRoutes,&ShowNames,&ShowBack,&JumpLayout};
+            bool* Toggles[]={&ShowScore,&ShowRoutes,&ShowNames,&ShowBack};
             bool& Value=*Toggles[MenuRow-1]; Value=!Value;
         }
         CueField(TEXT("Choose"),.45f);
@@ -299,13 +316,15 @@ bool AYardHUD::HandlePause(float Dt)
         if(MenuRow<2)
         {
             int& Club=PendingTeams[MenuRow];
-            do {Club=(Club+Change+4)%4;} while(Club==PendingTeams[1-MenuRow]);
+            Club=(Club+Change+Yard::ClubCount)%Yard::ClubCount;
         }
         else if(MenuRow==2)StartOnDefense=!StartOnDefense;
         else if(Select && MenuRow==3)
         {
             Downs={};
-            Choice[0]=PendingTeams[0];Choice[1]=PendingTeams[1];
+            PendingSquads.reset(PendingTeams[int(StartOnDefense)],PendingTeams[int(!StartOnDefense)],false);
+            Squads=PendingSquads;Squads.active=true;
+            Choice[0]=Squads.clubs[int(StartOnDefense)];Choice[1]=Squads.clubs[int(!StartOnDefense)];
             PlayCorner=StartOnDefense;CoverageMode=1;TwoDeep=true;Linebacker=false;UserCorner=9;
             ResetMatch(); PassReset(false); EnterOverlay(Page::Off);
             if(GameFlow)StartFixture();
@@ -324,6 +343,7 @@ bool AYardHUD::HandlePause(float Dt)
 void AYardHUD::DrawOverlay()
 {
     using Page=EOverlay;
+    if(Overlay>=Page::Home){DrawFront();return;}
     const bool Settings=Overlay==Page::Settings, Match=Overlay==Page::Matchup;
     const bool Guide=Overlay==Page::Controls, Quit=Overlay==Page::Quit;
     const float Reveal=FMath::SmoothStep(0.f,.13f,MenuAge);
@@ -367,10 +387,11 @@ void AYardHUD::DrawOverlay()
         Row(0,TEXT("MASTER VOLUME"),TEXT(""),true);
         Row(1,TEXT("SCORE STRIP"),State(ShowScore));
         Row(2,TEXT("ROUTE LINES"),State(ShowRoutes));
-        Row(3,TEXT("RECEIVER NAMES"),State(ShowNames));
+        Row(3,TEXT("PLAYER NAMES"),State(ShowNames));
         Row(4,TEXT("BACK MARKER IN PRACTICE"),State(ShowBack));
-        Row(5,TEXT("SPACE BAR"),JumpLayout?TEXT("HURDLE"):TEXT("SPIN"));
-        Row(6,TEXT("BACK"));
+        Row(5,TEXT("OFFENSE CAMERA"),FieldViews::Views[CameraChoice[0]].Name);
+        Row(6,TEXT("DEFENSE CAMERA"),FieldViews::Views[CameraChoice[1]].Name);
+        Row(7,TEXT("BACK"));
     }
     else if(Match)
     {
@@ -384,7 +405,7 @@ void AYardHUD::DrawOverlay()
     else if(Quit)
     {
         Row(0,TEXT("CANCEL"));Row(1,TEXT("QUIT TO DESKTOP"));
-        Caption(TEXT("The current game will end."),87,468,22,Dim,false,false);
+        Caption(TEXT("Exit Rushyard?"),87,468,22,Dim,false,false);
     }
     else if(Guide)
     {
@@ -392,11 +413,11 @@ void AYardHUD::DrawOverlay()
         Row(0,TEXT("THROW AWAY / SWAT"),BindLabels[ContextKeys[0]]);
         Row(1,TEXT("ATTEMPT PICK"),BindLabels[ContextKeys[1]]);
         Row(2,TEXT("PROTECT BALL"),BindLabels[ContextKeys[2]]);
-        Row(3,TEXT("PAD ACTION"),SwapActionPad?TEXT("B"):TEXT("LB"));
+        Row(3,TEXT("PAD LAYOUT"),PadLayout==0?TEXT("FOOTBALL"):SwapPad()?TEXT("CLASSIC B"):TEXT("CLASSIC"));
         Row(4,TEXT("SPACE BAR"),JumpLayout?TEXT("HURDLE"):TEXT("SPIN"));
         Row(5,TEXT("RESTORE DEFAULTS"));
         Row(6,TEXT("BACK"));
-        Caption(TEXT("Left / right to remap. Swat also breaks a block."),88,776,19,Volt,false,false);
+        Caption(FootballPad()?TEXT("Left / right to change. LB + receiver throws high."):TEXT("Left / right to remap. Swat also breaks a block."),88,776,19,Volt,false,false);
     }
     else
     {
@@ -418,6 +439,27 @@ void AYardHUD::DrawOverlay()
             Caption(Keys,1164,Y,18,White,false,false);
             Caption(Pad,1351,Y,18,White,false,false);
         };
+        if(FootballPad())
+        {
+            Binding(0,TEXT("MOVE / SPRINT"),TEXT("WASD"),TEXT("LS / RT"));
+            Binding(1,TEXT("SNAP / AUDIBLE"),TEXT("Space / N"),TEXT("A / X"));
+            Binding(2,TEXT("PASS   WIDE / SLOT / BACK"),TEXT("1 / 2 / 3 / 4"),TEXT("X / B / Y / RB"));
+            Binding(3,TEXT("HANDOFF / THROW AWAY"),TEXT("H / Action"),TEXT("A / RS click"));
+            Binding(4,TEXT("STRIDE / GATHER / JUMP"),TEXT("Automatic"),TEXT("X / A / Y"));
+            Binding(5,TEXT("DIVE FOR PASS / SWITCH"),TEXT("Click / Tab"),TEXT("RB / B"));
+            Binding(6,TEXT("DIVE / SPIN / HURDLE"),JumpLayout?TEXT("LMB / RMB / Space"):TEXT("LMB / Space / RMB"),TEXT("X / B / Y"));
+            Binding(7,TEXT("JUKE / STEP BACK"),TEXT("Q / E / X"),TEXT("RS sides / down"));
+            Binding(8,TEXT("TRUCK / STIFF ARM"),TEXT("—"),TEXT("RS up / A"));
+            Binding(9,TEXT("PROTECT / FLOURISH"),TEXT("Guard / L"),TEXT("RB / LB"));
+            Binding(10,TEXT("SWAT / INTERCEPT"),TEXT("Action / Pick"),TEXT("X / Y"));
+            Binding(11,TEXT("WRAP / HIT STICK"),TEXT("Contact / Click"),TEXT("Hold A / X"));
+            Binding(12,TEXT("HIT / LOW DIVE"),TEXT("—"),TEXT("RS up / down"));
+            Binding(13,TEXT("SHED BLOCK / STRIP"),TEXT("Action / —"),TEXT("LB / RB"));
+            Binding(14,TEXT("LOOK DURING RUN"),TEXT("Mouse"),TEXT("LT + RS"));
+            Binding(15,TEXT("PUNT / FIELD GOAL"),TEXT("P / K"),TEXT("LT / RS click"));
+            Binding(16,TEXT("KICK / FAIR CATCH"),TEXT("Space / F"),TEXT("A / Y"));
+            return;
+        }
         Binding(0,TEXT("MOVE"),TEXT("WASD"),TEXT("Left stick"));
         Binding(1,TEXT("SNAP / NEXT PLAY"),TEXT("Space"),TEXT("A"));
         Binding(2,TEXT("PASS TO RECEIVERS"),TEXT("1 / 2 / 3"),TEXT("X / LT+X / LT+Y"));
@@ -431,25 +473,33 @@ void AYardHUD::DrawOverlay()
         Binding(10,TEXT("SWITCH TO NEAREST"),TEXT("Tab"),TEXT("Right stick"));
         Binding(11,TEXT("MOTION / SHADE"),TEXT("M"),TEXT("D-pad left"));
         Binding(12,TEXT("ADD BLITZ"),TEXT("B"),TEXT("D-pad right"));
-        Binding(13,TEXT("ACTION / PICK / GUARD"),TEXT("See left"),SwapActionPad?TEXT("B / RT / LT"):TEXT("LB / RT / LT"));
-        Binding(14,TEXT("FLOURISH"),TEXT("L"),SwapActionPad?TEXT("LB"):TEXT("B"));
+        Binding(13,TEXT("ACTION / PICK / GUARD"),TEXT("See left"),SwapPad()?TEXT("B / RT / LT"):TEXT("LB / RT / LT"));
+        Binding(14,TEXT("FLOURISH"),TEXT("L"),SwapPad()?TEXT("LB"):TEXT("B"));
         Binding(15,TEXT("PUNT / FIELD GOAL"),TEXT("P / K"),TEXT("LT / RS"));
         Binding(16,TEXT("KICK / FAIR CATCH"),TEXT("Space / F"),TEXT("A / Y"));
         return;
     }
+    if(FromHome)
+    {
+        Caption(TEXT("RUSHYARD"),1100,401,132,Paper,true);
+        Caption(Backfield.eight?TEXT("8 V 8     /     NARROW FIELD"):TEXT("7 V 7     /     STANDARD FIELD"),1100,522,28,Volt,true);
+        return;
+    }
     const int First=Match?PendingTeams[0]:Choice[0],Second=Match?PendingTeams[1]:Choice[1];
     Caption(Match?TEXT("MATCHUP"):TEXT("GAME STATUS"),872,220,20,Volt,true,false);
-    Caption(TEXT("AFD   /   SOUTH"),1398,220,18,Paper,true);
+    Caption(TEXT("AFD   /   16 CLUBS"),1398,220,18,Paper,true);
     Panel(871,248,599,2,Paper);
     for(int K=0;K<2;++K)
     {
         const int Club=K?Second:First;
         const float X=851-18*K+20*(1-Reveal), Y=269+K*150;
-        Slab(X,Y,603,139,18,ClubInk[Club]);
-        for(int I=0;I<3;++I)Slab(X+19+29*I,Y,14,139,18,ClubInk[Club]*.60f);
+        Slab(X,Y,603,139,18,ClubInk[Squads.brand(Club)]);
+        for(int I=0;I<3;++I)Slab(X+19+29*I,Y,14,139,18,ClubInk[Squads.brand(Club)]*.60f);
         Crest(Club,X+98,Y+70,130);
-        Caption(City[Club],X+198,Y+39,20,Paper,true,false);
-        Caption(Nick[Club],X+196,Y+91,46,White,true,false);
+        Caption(City[Squads.brand(Club)],X+198,Y+39,20,Paper,true,false);
+        const TCHAR* Short=FCString::Strlen(Nick[Squads.brand(Club)])>20?ID3[Squads.brand(Club)]:Nick[Squads.brand(Club)];
+        if(Squads.brand(Club)==14)VegasName(X+196,Y+91,46);
+        else Caption(Short,X+196,Y+91,FMath::Min(46.f,564.f/FCString::Strlen(Short)),White,true,false);
         if(Match) Caption((StartOnDefense==bool(K))?TEXT("YOU"):TEXT("CPU"),X+542,Y+71,25,Paper,true);
         else Caption(FString::FromInt(Downs.points[Club]),X+542,Y+70,61,Paper,true);
     }
@@ -457,6 +507,7 @@ void AYardHUD::DrawOverlay()
     const bool Defense=Match?StartOnDefense:PlayCorner;
     Caption(Defense?TEXT("DEFENSE"):TEXT("OFFENSE"),854,606,23,Volt,true,false);
     Caption(Match ? TEXT("1ST & 10    /    OWN 20") :
+        Defense?FString(TEXT("COVERAGE")) :
         FString::Printf(TEXT("%s     /     %s"),Routes[Practice.pattern],Practice.side>0?TEXT("RIGHT"):TEXT("LEFT")),
         1242,606,21,Paper,true);
 }

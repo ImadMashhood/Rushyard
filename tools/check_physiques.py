@@ -51,6 +51,13 @@ if __name__ == '__main__':
     parser.add_argument('folder', type=Path, nargs='?', default=BASE/'south')
     args = parser.parse_args()
     reference = json.loads((BASE/'FieldAthletePro.json').read_text())
+    if args.folder.name=='impact':
+        first=json.loads((args.folder/'FieldAthletePro_0_0.json').read_text())
+        assert set(first)-set(reference)=={'PadA','PadB','Faceguard','Visor'}
+        for joint in reference:
+            for field in ('xyz_cm','parent'):
+                assert first[joint][field]==reference[joint][field]
+        reference=first
     for team in range(4):
         sizes = [check(args.folder.resolve()/f'FieldAthletePro_{team}_{i}', reference)
                  for i in range(4)]

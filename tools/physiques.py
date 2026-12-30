@@ -140,7 +140,7 @@ def fit_build(verts, bind, build, team):
     if not np.isfinite(p).all():
         raise ValueError('Non-finite mesh coordinate')
     # A regression here changes contact timing or the submitted badge fit.
-    locked = np.isin(anchor, ['Helmet', 'ShoeA', 'ShoeB']) | (sleeve & (original[:, 2] <= 96))
+    locked = np.isin(anchor, ['Helmet', 'Faceguard', 'Visor', 'ShoeA', 'ShoeB']) | (sleeve & (original[:, 2] <= 96))
     locked |= shell & (abs(original[:, 1]) <= 13.8) & (original[:, 2] >= 124)
     if not np.array_equal(p[locked], original[locked]):
         raise ValueError('Moved a protected contact surface')

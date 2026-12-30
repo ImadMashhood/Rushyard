@@ -1,6 +1,7 @@
 #include "YardMode.h"
 #include "KickMotion.h"
 #include "RunTrial.h"
+#include "MotionAdapt.h"
 #include "PadFilm.h"
 #include "FieldGaits.h"
 #include "StrideDynamics.h"
@@ -17,6 +18,9 @@
 #include "GloveWrist.h"
 #include "Components/PoseableMeshComponent.h"
 #include "ProceduralMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Camera/CameraActor.h"
+#include "Engine/Texture2D.h"
 
 // The athlete faces X. Y is the throwing side. All pose targets are in centimetres.
 namespace
@@ -99,6 +103,14 @@ struct FArmCue
 
 void AYardHUD::AnimatePlayers(float Dt)
 {
+    for(int I=0;I<16;++I)
+    {
+        auto& S=Equipment.Suit[I];
+        Physical.MissingKit[I]=Game.phase!=Yard::Huddle && S.Seen && S.Serial==Game.serial && S.Id==AthleteID[I] ?
+            int(S.Loose[1].Free)+2*int(S.Loose[0].Free):0;
+        S.Seen=false;
+    }
+    for(auto& Row:Physical.KitLoad)for(auto& Load:Row)Load=FVector::ZeroVector;
     const bool Ready = Game.phase == Yard::Huddle, Dead = Game.phase == Yard::Dead && !(PassLab && Practice.phase==Yard::PassPractice::Miss);
     const auto& Performance=Personality.now;
     float GloveShow=0;
@@ -106,6 +118,7 @@ void AYardHUD::AnimatePlayers(float Dt)
     const bool Huddling=Ready && Gathering();
     const bool Reset = MotionSerial == -1 || LastSide != Game.side || (Ready && MotionSerial >= 0);
     Rhythm += Dt;
+    static const bool DynamicMotion=FParse::Param(FCommandLine::Get(),TEXT("DynamicMotion"));
     static FRunTrial Trial;
     Trial.Update(Game,Dt);
     if (OneHit || SevenPair)
@@ -148,8 +161,11 @@ void AYardHUD::AnimatePlayers(float Dt)
             (RepCall || (PassLab && PassDuel() && Physical.Actor[1]>=0 &&
              (Game.block[Physical.Actor[1]].other>=0 || (Game.m[Physical.Actor[1]].down>0 && !DuelMoves[0].Diving()))));
         const bool ContactLive=SevenPair ? !Dead || Physical.Tick>=0 : !RepCall || Physical.Tick>=0 || Physical.Flight[0] || Physical.Flight[1];
-        const bool Contesting=PassLab && Coverage.active &&
-            (Practice.phase==Yard::PassPractice::Reading || Practice.phase==Yard::PassPractice::Flight);
+        // Ordinary coverage uses Traffic. Only a real play on the ball may
+        // enlist the tackle solver before possession.
+        const bool Contesting=PassLab && Coverage.active && Practice.phase==Yard::PassPractice::Flight &&
+            Practice.airborne && (Practice.loose || (Practice.left(Game)<=.16f &&
+            (Game.ball-Game.m[Game.receiver].p).length()<2.4f));
         // A quarterback move belongs to the passer, never to the off-ball pair.
         if (Contesting)
         {
@@ -200,6 +216,7 @@ void AYardHUD::AnimatePlayers(float Dt)
         const bool WasHit=PassImpact();
         if (!(PassLab && RepCall && Physical.Tick>=440) && (!PassLab || PassDuel() || Probe) && !(PassLab && Backfield.fumbled && Physical.Tick<0) && (!Playable || (ContactLive && !Contest.Striking() && !Contest.Racing)))
         {
+            Physical.DriveHit=Playable && !Contesting && DuelMoves[1].PowerHit();
             Physical.OneStep(Game,Playable,Contesting && !Practice.loose);
             if(Physical.Tick>=0)
                 for(int J:Physical.Actor) if(J>=0) Physical.Recovery[J]={};
@@ -544,8 +561,8 @@ void AYardHUD::AnimatePlayers(float Dt)
         const float HomeYaw=Controlled && ControlSeat!=2 ? ViewYaw : Dir;
         const auto ViewForward=Controlled ? ViewToField({0,1}) : Yard::V{0,1};
         const float ForwardSpeed=ControlSeat==2 ? P.v.y*(!IsRunner?-1.f:1.f) : P.v.x*ViewForward.x+P.v.y*ViewForward.y;
-        if (Skill.Kind || (Controlled && ForwardSpeed<=Speed*.50f)) Heading=HomeYaw;
-        if (Skill.Hurdling()) Heading=Bearing(Skill.Axis);
+        if (Skill.Kind || (Controlled && ForwardSpeed<=Speed*.50f && FieldView()!=FieldViews::Broadcast)) Heading=HomeYaw;
+        if (Skill.Hurdling() || Skill.Driving()) Heading=Bearing(Skill.Axis);
         if (Skill.Spinning())
         {
             const float ExitYaw=ForwardSpeed>Speed*.5f ? Bearing(P.v) : HomeYaw;
@@ -618,6 +635,12 @@ void AYardHUD::AnimatePlayers(float Dt)
             Heading=Bearing(Game.m[Game.block[I].other].p-P.p);
         else if(Lunge>0 && Backfield.escortTarget[I]>=0)
             Heading=Bearing(Game.m[Backfield.escortTarget[I]].p-P.p);
+        // On defense and returns, the stick owns facing. Neutral keeps the
+        // last heading instead of turning the defender toward the camera.
+        if(PassLab && GameFlow && !Whistled && !Ready && !WalkingSet && !Huddling &&
+           (PlayCorner || HasPick()) && I==UserSlot() && !Skill.Kind && !DivingForBall &&
+           !StrikePose && !Slamming && !CornerActor && Game.block[I].other<0 && !LoosePlay)
+            Heading=Speed>.18f?Bearing(P.v):M.Yaw;
         if(Special.Weight>0) Heading=Bearing(Special.Face);
         if(Huddling && CallingPlay)
         {
@@ -885,6 +908,7 @@ void AYardHUD::AnimatePlayers(float Dt)
             Twist=Mix(Twist,(Base?-13:19)*Sidestep,Slam);
             Roll=Mix(Roll,(Base?12:-15)*Sidestep,Slam);
         }
+        RushAdapt::Reach ReachCue;
         if ((WindowCatch || DiveCatch) && AirReach>0)
         {
             // Square the pads to the anticipated reach, leaving the feet
@@ -904,6 +928,13 @@ void AYardHUD::AnimatePlayers(float Dt)
                 Lean=Mix(Lean,-5.f+9.f*Ease(0.f,.21f,Elevation)-Win.low*42.f,AirReach);
                 Roll=Mix(Roll,-.08f*Need+Win.bank,AirReach);
                 Twist=Mix(Twist,FMath::Clamp(Need,-59.f,59.f),AirReach);
+                if(DynamicMotion && WindowCatch && !Hurt && !OnPads && !TiedUp && !Skill.Kind &&
+                   !PhysicalHit && (Receiving || Carry) && !Whistled)
+                {
+                    // Keep the last predicted distance through the tuck.
+                    if(Receiving) M.ReachDistance=100*Reach.length();
+                    ReachCue=RushAdapt::Reach::predict(WindowAge,M.ReachDistance,Win.lateral,Win.low,Win.high);
+                }
             }
         }
         if(WindowCatch && Practice.grid<0 && !DivingForBall && !Hurt)
@@ -956,10 +987,22 @@ void AYardHUD::AnimatePlayers(float Dt)
             Twist=M.CatchTwist;
         }
         else M.CatchTwist=FMath::Clamp(Twist,-48.f,48.f);
+        if(ReachCue.drive>0)
+        {
+            // The shoulders already turn into the pass. Resolve the remaining
+            // tilt in that frame, keeping the hips on the route.
+            const float Angle=FMath::DegreesToRadians(
+                FMath::FindDeltaAngleDegrees(M.Yaw+Twist,Bearing(Practice.approach)));
+            Lean-=ReachCue.drive*FMath::Cos(Angle);
+            Roll+=ReachCue.drive*FMath::Sin(Angle);
+        }
 #include "RunnerExpression.inl"
         // A side view resolves changing shoulder width and helmet travel.
         // Small rotation limits protect against foreshortening on the far side.
         const float FilmDrive=Freedom*ArmDrive*(1-Open)*(1-AccentMix);
+        const float RunWarp=DynamicMotion && !KickActive && !Trial.Frames && !PhysicalHit ?
+            FilmDrive*Sprint*(1-Brake)*(1-Ease(.05f,.55f,CutLoad)) : 0.f;
+        Lean-=RunWarp*(4+3*Burst);
         Twist=Mix(Twist,FMath::Clamp(.81f*RunFrame.v[2],-23.f,23.f),FilmDrive*.46f);
         Roll+=FilmDrive*FMath::Clamp(RunFrame.v[4]*.54f,-5.f,5.f);
         GazePitch-=FilmDrive*FMath::Clamp(RunFrame.v[1]*.39f,-7.f,7.f);
@@ -1122,6 +1165,20 @@ void AYardHUD::AnimatePlayers(float Dt)
                 Z=Mix(Z,8+(12+6*Skill.Momentum)*Sweep,Amount);
                 Toe=Mix(Toe,-24*Sweep,Amount);
             }
+            float TrackWidth=0;
+            RushAdapt::stride(Phase,RunWarp,X,Z,TrackWidth);
+            if(RunWarp>0)
+            {
+                // Blend out noisy ankle observations near touchdown. The
+                // base gait has a measured flat support and a smooth toe-off.
+                const float ContactBand=1-Ease(.16f,.33f,Phase)+Ease(.73f,.94f,Phase);
+                const auto Base=BlendStride(BlendStride(SprintAt(Phase,FieldGaits::Long),
+                    SprintAt(Phase,FieldGaits::Quick),Quickness),SprintAt(Phase,FieldGaits::Burst),Burst);
+                const float Blend=RunWarp*ContactBand;
+                X=Mix(X,Base.X*Length,Blend);
+                Z=Mix(Z,8+Base.Lift,Blend);
+                Toe=Mix(Toe,Base.Toe,Blend);
+            }
             const float PitchRad = FMath::DegreesToRadians(Toe);
             const float ShoeFloor = 8.f*FMath::Cos(PitchRad) +
                 FMath::Max(-20.f*FMath::Sin(PitchRad),8.f*FMath::Sin(PitchRad));
@@ -1151,7 +1208,7 @@ void AYardHUD::AnimatePlayers(float Dt)
                 Shin-=Residual;
                 Thigh+=.49f*Residual;
             }
-            float Out = Spread * .56f + Plant * (Sign * WallSide > 0 ? 33 : 7) + Juke * 10;
+            float Out = TrackWidth + Spread * .56f + Plant * (Sign * WallSide > 0 ? 33 : 7) + Juke * 10;
             if (GroundMove)
             {
                 const float PlantWidth=FMath::Clamp(float(Key.X)*Length,-30.f,30.f);
@@ -1393,6 +1450,7 @@ void AYardHUD::AnimatePlayers(float Dt)
             A.Blend({104, 7, 8, 18}, M.Dive);
             A.Blend({78, 8, 23, 39}, M.Drive);
             A.Blend({78, -5, 28, 47}, M.Reach);
+            A.Blend({87, 19, 33, 36},WrapReach);
             if (Carry || (I == 0 && Game.passing))
             {
                 if (K)
@@ -1573,6 +1631,12 @@ void AYardHUD::AnimatePlayers(float Dt)
         // Build component-space matrices from the live hierarchy. Decals,
         // ball, and lab markers now follow the expanded skeleton exactly.
         Local[JointIndex[1]] = RefLocal[1];
+        if(Equipment.Active)
+        {
+            // Strip the previous display offsets before entry-pose sampling.
+            const auto& Bind=Body->GetSkinnedAsset()->GetRefSkeleton().GetRefBonePose();
+            for(int B:Equipment.Indices)Local[B]=Bind[B];
+        }
 #include "PoseContinuity.inl"
         TArray<FTransform,TInlineAllocator<64>> CS;
         CS.SetNumUninitialized(BoneParents.Num());
@@ -1914,7 +1978,7 @@ void AYardHUD::AnimatePlayers(float Dt)
                 return Yard::Pads::Volume{{float(W.Y),float(W.X)},float(W.Z),R};
             };
             const auto ChestPad=Cap(14,.235f);
-            Shape.add(Cap(1,.183f));Shape.add(Cap(12,.205f));Shape.add(ChestPad);
+            Shape.add(Cap(1,(Physical.MissingKit[I]&2)?.113f:.183f));Shape.add(Cap(12,.205f));Shape.add(ChestPad);
             Shape.span(ChestPad,Cap(15,.15f),.223f);
             Shape.span(ChestPad,Cap(12,.2f),.196f);
             for(int L=0;L<2;++L)
@@ -1979,9 +2043,63 @@ void AYardHUD::AnimatePlayers(float Dt)
             Print[I]->SetRelativeTransform(FTransform::Identity);
         }
         else Print[I]->SetRelativeTransform(Relative(14));
-        HelmetMark[I]->SetRelativeTransform(Relative(1));
-        // Finalize on the same tick as the grip, decals and foot probes.
-        Body->RefreshBoneTransforms();
+        if(Equipment.Active)
+        {
+            auto& S=Equipment.Suit[I];
+            const bool Play=!Ready && !Hide && !Portrait && !Lab && !ArenaStudy && !Swinging && !InMenu;
+            if(S.Id!=AthleteID[I] || Game.serial!=S.Serial || Ready || Lost || Swinging)
+            {
+                S=FImpactKit::FSuit{};
+                S.Id=AthleteID[I];S.Serial=Game.serial;
+            }
+            S.Seen=true;
+            S.Enabled=Play;
+            S.Width=CapWidth[I];
+            S.Shock=0;
+            if(PassLab && PassDuel() && !Backfield.fumbled && I==Physical.Actor[0] && !RepCall)
+            {
+                // Torso tackles need not touch the helmet. Combine approach
+                // speed with measured change of pace after actual contact.
+                const float Change=(Backfield.entrySpeed-P.v).length();
+                if(Physical.Tick>0 && Physical.Tick<=10 && Change>2.f)
+                    S.Shock=FMath::Min(Backfield.closing*4.1f,Change*11.f);
+                else if(Physical.Socket<0 && Physical.Actor[1]>=0 &&
+                    (P.p-Game.m[Physical.Actor[1]].p).length()<.65f && Game.block[Physical.Actor[1]].other<0)
+                    S.Shock=Backfield.closing*3.7f;
+            }
+            for(int K=0;K<5;++K)
+            {
+                const int B=Equipment.Indices[K];
+                S.Mount[K]=CS[B]*World;
+                if(K<3)S.Parent[K]=CS[BoneParents[B]]*World;
+            }
+            const auto Torso=Relative(14)*World;
+            S.Up=Torso.GetUnitAxis(EAxis::Z);
+            S.Forward=Torso.GetUnitAxis(EAxis::X);
+            S.Across=Torso.GetUnitAxis(EAxis::Y);
+            for(int K=0;K<2;++K)
+            {
+                // The upper shell rides the clavicle. The lower cuff blends
+                // into the bicep, allowing the arm to move underneath it.
+                auto& Mount=S.Mount[K];
+                const auto Arm=Relative(2+K)*World;
+                const auto Swing=Arm.GetRotation()*((Relative(16+K)*World).GetRotation().Inverse());
+                Mount.SetRotation((FQuat::Slerp(FQuat::Identity,Swing,.23)*Mount.GetRotation()).GetNormalized());
+                S.Now[K]=Mount.GetLocation()+S.Up*3.+S.Across*((K?1.:-1.)*(2.+12.*(S.Width-1.)));
+                S.Now[FImpactKit::HandL+K]=World.TransformPosition(GripPoint(K));
+                S.Now[FImpactKit::ElbowL+K]=World.TransformPosition(Bone(4+K).GetLocation());
+                S.Now[FImpactKit::KneeL+K]=World.TransformPosition(Bone(8+K).GetLocation());
+            }
+            S.Now[FImpactKit::Shell]=Crown[I];
+            S.Now[FImpactKit::Hip]=World.TransformPosition(Bone(12).GetLocation());
+            S.Now[FImpactKit::Chest]=Chests[I]+S.Up*12.;
+            for(int K=0;K<3;++K)S.Load[K]=Physical.KitLoad[I][K];
+        }
+        else
+        {
+            HelmetMark[I]->SetRelativeTransform(Relative(1));
+            Body->RefreshBoneTransforms();
+        }
         if (Lab && I == LabPlayer)
         {
             for (int L=0; L<JointCount; ++L)
@@ -2000,6 +2118,12 @@ void AYardHUD::AnimatePlayers(float Dt)
             }
             J[12]=LabJoints[15]; J[13]=LabJoints[1]; J[14]=LabJoints[12]; J[15]=LabJoints[14];
         }
+    }
+    if(Equipment.Active)
+    {
+        Equipment.Step(Dt,!Ready && !Dead && !RepCall && !InMenu);
+        Equipment.Draw(ImpactSpray,Stains,Follow->GetActorLocation());
+        for(int I=0;I<Yard::lineupSize();++I)if(Equipment.Suit[I].Seen)PoseEquipment(I);
     }
     MotionSerial = Ready ? -2 : Game.serial;
     const int Holder = Game.call == Yard::Pick && Game.hit >= 7 ? Game.hit : Game.carrier;
@@ -2031,6 +2155,16 @@ void AYardHUD::AnimatePlayers(float Dt)
         {
             Ball=ThrowGrip;
             Spin=FRotator(9+35*Ease(0,.55f*Release,ThrowTime),Movers[0].Yaw,10);
+            if(DynamicMotion && !Game.releaseHit.active() && !Practice.discard)
+            {
+                // Roll the nose into the passing lane before separation.
+                // Use the QB's current read only. The actual launch still
+                // resolves from the final grip on the normal release tick.
+                const float Range=(Game.aim-Game.from).length();
+                const float Speed=Practice.type==PassDrill::Bullet?24.f:Practice.type==PassDrill::Touch?20.f:16.f;
+                const float Pitch=FMath::RadiansToDegrees(FMath::Atan2(.5f*PassDrill::Gravity*Range,Speed*Speed));
+                Spin.Pitch=Mix(Spin.Pitch,Pitch,Ease(Release-.13f,Release,ThrowTime));
+            }
         }
     }
     else if (PassLab && Practice.phase==PassDrill::Miss && !HasPick())
@@ -2174,7 +2308,7 @@ void AYardHUD::AnimatePlayers(float Dt)
         }
         Ball=FMath::Lerp(Ball,Secure,double(Ease(.02f,.17f,Practice.since)));
     }
-    if (PassLab && Practice.airborne && Game.passing && Dt>0 &&
+    if (PassLab && !Contest.Racing && !Contest.Special() && Practice.airborne && Game.passing && Dt>0 &&
         (AirMoves[Game.receiver].Diving() || AirMoves[Backfield.nearest(Game,Game.receiver,DeepCorner.active,Physical.Actor[1])].Diving() ||
         !OfferMoss(Game.receiver,Backfield.nearest(Game,Game.receiver,DeepCorner.active,Physical.Actor[1]))))
     {
@@ -2357,7 +2491,7 @@ void AYardHUD::AnimatePlayers(float Dt)
                     if(T>1 || T>=Earliest)return;
                     Earliest=T; Actor=J; Normal=(Start+Travel*T).GetSafeNormal();
                 };
-                Sweep(Crown[J],.225);Sweep(Chests[J],.268);Sweep(Landmarks[J][14],.237);
+                Sweep(Crown[J],(Physical.MissingKit[J]&2)?.155:.225);Sweep(Chests[J],.268);Sweep(Landmarks[J][14],.237);
             }
             if(Actor>=0)
             {
@@ -2466,4 +2600,21 @@ void AYardHUD::AnimatePlayers(float Dt)
     // with rendering. Live tackles always use this tick's fresh inputs.
     if(Dt>0 && ((OneHit && FieldControl) || SevenPair || (Seven && !Ready)))
         Physical.AdvanceRecoveries(Game,true);
+}
+
+void AYardHUD::PoseEquipment(int I)
+{
+    const auto& S=Equipment.Suit[I];
+    auto* Mesh=Bodies[I];
+    const auto Helmet=S.Result(FImpactKit::Shell);
+    for(int K=0;K<FImpactKit::Parts;++K)
+    {
+        const auto& Parent=K>FImpactKit::Shell?Helmet:S.Parent[K];
+        Mesh->BoneSpaceTransforms[Equipment.Indices[K]]=S.Result(K).GetRelativeTransform(Parent);
+    }
+    const bool Flying=S.Loose[0].Free || S.Loose[1].Free || S.Loose[2].Free;
+    if(Mesh->BoundsScale!=(Flying?12.f:1.65f))Mesh->SetBoundsScale(Flying?12.f:1.65f);
+    const auto Attachment=Helmet.GetRelativeTransform(Mesh->GetComponentTransform());
+    HelmetMark[I]->SetRelativeTransform((RefLocal[1]*ParentBind[1]).Inverse()*Attachment);
+    Mesh->RefreshBoneTransforms();
 }

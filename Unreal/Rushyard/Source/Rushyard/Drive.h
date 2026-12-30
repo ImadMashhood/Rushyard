@@ -182,6 +182,8 @@ struct Drive
     #include "ContactState.inl"
     #include "Impact.inl"
     float spin = 0, hurdle = 0, shove = 0;
+    int powerSlot=-1;
+    float powerUntil=-1;
     int picks[2][7];
     float pace[2][10], force[2][10];
     int cpuStyle, cpuPlays;

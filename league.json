@@ -314,7 +314,7 @@
                   "position": "RB",
                   "side": "offense",
                   "realName": "Rhamondre Stevenson",
-                  "alias": "RHonda Stevensburg",
+                  "alias": "RHhonda Stevensburg",
                   "qbException": false
                 }
               ],
@@ -369,7 +369,7 @@
                   "position": "SS",
                   "side": "defense",
                   "realName": "Minkah Fitzpatrick",
-                  "alias": "Mikka Fitzpatrick",
+                  "alias": "Mikka Dikzpatrick",
                   "qbException": false
                 },
                 {
@@ -441,7 +441,7 @@
                   "position": "QB",
                   "side": "offense",
                   "realName": "Geno Smith",
-                  "alias": "Genoa Smith",
+                  "alias": "Geno Dicks",
                   "qbException": true
                 }
               ],
@@ -504,7 +504,7 @@
                   "position": "FS",
                   "side": "defense",
                   "realName": "Kyle Hamilton",
-                  "alias": "Bile Hamilton",
+                  "alias": "Bile Cumilton",
                   "qbException": false
                 },
                 {
@@ -536,7 +536,7 @@
                   "position": "LT",
                   "side": "offense",
                   "realName": "Ronnie Stanley",
-                  "alias": "Ronnie Colelley",
+                  "alias": "Ronnie Cumley",
                   "qbException": false
                 },
                 {
@@ -631,7 +631,7 @@
                   "position": "WR",
                   "side": "offense",
                   "realName": "Tee Higgins",
-                  "alias": "TShirt Higgins",
+                  "alias": "TShirt Piggins",
                   "qbException": false
                 },
                 {
@@ -911,7 +911,7 @@
                   "position": "LG",
                   "side": "offense",
                   "realName": "Mason McCormick",
-                  "alias": "Kenny McCormick",
+                  "alias": "Kenny McCumquick",
                   "qbException": false
                 },
                 {
@@ -965,7 +965,7 @@
                   "position": "EDGE",
                   "side": "defense",
                   "realName": "Will Anderson Jr.",
-                  "alias": "Will suckerson Jr",
+                  "alias": "Will Suckerson Jr",
                   "qbException": false
                 },
                 {
@@ -989,7 +989,7 @@
                   "position": "QB",
                   "side": "offense",
                   "realName": "C.J. Stroud",
-                  "alias": "CJ Round",
+                  "alias": "BJ Pound",
                   "qbException": false
                 },
                 {
@@ -1013,7 +1013,7 @@
                   "position": "CB",
                   "side": "defense",
                   "realName": "Jalen Pitre",
-                  "alias": "Bailin Pitre",
+                  "alias": "Jalen Kweefre",
                   "qbException": false
                 },
                 {
@@ -1108,7 +1108,7 @@
                   "position": "CB",
                   "side": "defense",
                   "realName": "Charvarius Ward Sr.",
-                  "alias": "Charvious Wart SR",
+                  "alias": "Fartious Wart SR",
                   "qbException": false
                 },
                 {
@@ -1116,7 +1116,7 @@
                   "position": "LT",
                   "side": "offense",
                   "realName": "Bernhard Raimann",
-                  "alias": "Bernhard Rainmann",
+                  "alias": "Beenhard Rainmann",
                   "qbException": false
                 },
                 {
@@ -1124,7 +1124,7 @@
                   "position": "WR",
                   "side": "offense",
                   "realName": "Alec Pierce",
-                  "alias": "Alex Piece",
+                  "alias": "Alex Piss",
                   "qbException": false
                 },
                 {
@@ -1140,7 +1140,7 @@
                   "position": "DT",
                   "side": "defense",
                   "realName": "Grover Stewart",
-                  "alias": "Grove Street",
+                  "alias": "Grover Poopwart",
                   "qbException": false
                 },
                 {
@@ -1148,7 +1148,7 @@
                   "position": "FS",
                   "side": "defense",
                   "realName": "Camryn Bynum",
-                  "alias": "Cumnhim Bynum",
+                  "alias": "Cumnhim Cyminum",
                   "qbException": false
                 },
                 {
@@ -1212,7 +1212,7 @@
                   "position": "FS",
                   "side": "defense",
                   "realName": "Jessie Bates III",
-                  "alias": "Jessie Waits III",
+                  "alias": "Jessie Beats IX",
                   "qbException": false
                 },
                 {
@@ -1268,7 +1268,7 @@
                   "position": "WR",
                   "side": "offense",
                   "realName": "Jakobi Meyers",
-                  "alias": "Suckobi Meyers",
+                  "alias": "Suckomi Meyers",
                   "qbException": false
                 },
                 {
@@ -1284,7 +1284,7 @@
                   "position": "SS",
                   "side": "defense",
                   "realName": "Antonio Johnson",
-                  "alias": "Antonio San",
+                  "alias": "Antonio Cumson",
                   "qbException": false
                 }
               ],
@@ -1373,7 +1373,7 @@
                   "position": "DT",
                   "side": "defense",
                   "realName": "John Franklin-Myers",
-                  "alias": "John Frankly Diehurts",
+                  "alias": "John Sucklin-Myers",
                   "qbException": false
                 },
                 {
@@ -1559,7 +1559,7 @@
             },
             {
               "id": 14,
-              "name": "Kansas City Cherokee Chicksaw Chickataw Navajo Injins",
+              "name": "Kansas City Cherokee Chicksaw Chickataw Navajo",
               "logoConcept": "A feather",
               "nflTeam": "Kansas City Chiefs",
               "depthChart": "https://www.chiefs.com/team/depth-chart",
@@ -1665,7 +1665,7 @@
             },
             {
               "id": 15,
-              "name": "Las Vegas Rapers",
+              "name": "Las Vegas Rappers",
               "logoConcept": "A microphone",
               "nflTeam": "Las Vegas Raiders",
               "depthChart": "https://www.raiders.com/team/depth-chart",

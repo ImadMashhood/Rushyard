@@ -49,23 +49,25 @@ void AYardHUD::DrawFixture()
     if(!KickActive)
     {
         const int A=M.openingReceiver,B=M.other;
+        const bool Mirror=A==Yard::MirrorClub || B==Yard::MirrorClub;
+        auto Label=[&](int Team){return Mirror?(Team==Downs.home?TEXT("HOME"):TEXT("AWAY")):ID3[Squads.brand(Team)];};
         const bool Final=M.screen==R::Final,Try=M.screen==R::Conversion;
         const int Best=Downs.points[A]>Downs.points[B]?A:B;
         Panel(-1600,-900,4900,2700,FLinearColor(0,0,.01,.64f));
         const int Top=Final?60:220;
         Slab(307,Top,966,66,20,Volt);
-        FString Heading=Final?FString::Printf(TEXT("FINAL    /    %s WIN"),Nick[Best]):
+        FString Heading=Final?FString::Printf(TEXT("FINAL    /    %s WIN"),Mirror?Label(Best):City[Squads.brand(Best)]):
             Try?TEXT("TOUCHDOWN    /    TRY FOR POINTS"):
-            M.overtime()?FString::Printf(TEXT("OVERTIME %d    /    %s BALL"),M.period-4,ID3[M.otOffense()]):
+            M.overtime()?FString::Printf(TEXT("OVERTIME %d    /    %s BALL"),M.period-4,Label(M.otOffense())):
             M.period==3?TEXT("HALFTIME"):FString::Printf(TEXT("END OF QUARTER %d"),M.period-1);
         Caption(Heading,800,Top+33,34,Coal,true);
         for(int J=0;J<2;++J)
         {
             const int Club=J?B:A;
             const float X=290+J*490;
-            Slab(X,Top+71,484,124,39,ClubInk[Club]);
+            Slab(X,Top+71,484,124,39,ClubInk[Squads.brand(Club)]);
             Crest(Club,X+95,Top+134,97);
-            Caption(ID3[Club],X+228,Top+134,51,White,true);
+            Caption(Label(Club),X+228,Top+134,51,White,true);
             Caption(FString::FromInt(Downs.points[Club]),X+394,Top+134,76,White,true);
             if(Final)
             {
@@ -76,7 +78,7 @@ void AYardHUD::DrawFixture()
                 for(int I=0;I<10;++I)
                 {
                     const auto& S=Stats.Player[Club][I];
-                    const FString Name=FString(UTF8_TO_TCHAR(Yard::Players[Club][I].name)).ToUpper();
+                    const FString Name=RosterName(Squads.player(Club,I)).ToUpper();
                     const float Y=Top+271+I*36;
                     if(I%2==0)Panel(X+34,Y-16,448,32,Ink(TEXT("14222E")));
                     Caption(Name,X+46,Y,FMath::Clamp(295.f/Name.Len(),11.f,17.f),White,true,false);
@@ -92,7 +94,7 @@ void AYardHUD::DrawFixture()
         }
         const int Y=Top+(Final?660:214);
         Slab(294,Y,994,66,16,Coal);
-        const FString Tip=Final?(UsingPad?TEXT("A    REMATCH               MENU    OPTIONS"):TEXT("ENTER    REMATCH              ESC    OPTIONS")):
+        const FString Tip=Final?(UsingPad?TEXT("A    NEW GAME               MENU    OPTIONS"):TEXT("ENTER    NEW GAME              ESC    OPTIONS")):
             Try?(LocalClub!=M.scoring?TEXT("OPPONENT CHOOSING TRY"):UsingPad?TEXT("A   EXTRA POINT             Y   GO FOR TWO"):TEXT("ENTER   EXTRA POINT             2   GO FOR TWO")):
             UsingPad?TEXT("A    CONTINUE"):TEXT("ENTER    CONTINUE");
         Caption(Tip,800,Y+33,23,Paper,true);

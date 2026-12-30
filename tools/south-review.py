@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 source=Path(sys.argv[1])
 roster=(root/'Unreal/Rushyard/Source/Rushyard/Rosters.h').read_text()
-players=re.findall(r'\{"([^"]+)",(\d+),',roster)
+players=re.findall(r'\{"([^"]+)",(\d+),',roster)[:40]  # South only
 assert len(players)==40
 def embed(path):
     jpg=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(path),'-frames:v','1','-q:v','2','-f','mjpeg','pipe:1'])

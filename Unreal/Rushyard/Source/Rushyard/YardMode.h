@@ -8,6 +8,7 @@
 #include "Rosters.h"
 #include "FourthPace.h"
 #include "PhysicalPair.h"
+#include "ImpactKit.h"
 #include "DuelMove.h"
 #include "CornerMotion.h"
 #include "DuelContest.h"
@@ -18,6 +19,9 @@
 #include "HitStick.h"
 #include "InterceptionShot.h"
 #include "FieldMix.h"
+#include "FieldPad.h"
+#include "FieldViews.h"
+#include "MatchSquads.h"
 #include "TurfWear.h"
 #include "SpecialTeams.h"
 #include "MatchRules.h"
@@ -63,6 +67,8 @@ class AYardHUD : public AHUD
     UPROPERTY(Transient)
     TArray<TObjectPtr<UTexture2D>> Art;
     UPROPERTY(Transient)
+    TArray<TObjectPtr<UTexture2D>> Portraits;
+    UPROPERTY(Transient)
     TArray<TObjectPtr<UFont>> Faces;
     UPROPERTY(Transient)
     TMap<FName,TObjectPtr<USoundWave>> FieldBank;
@@ -87,6 +93,8 @@ class AYardHUD : public AHUD
     TObjectPtr<UProceduralMeshComponent> StadiumSky;
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> Tracks;
+    UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> Stains;
 
     Yard::Drive Game{};
     FPhysicalPair Physical;
@@ -101,7 +109,7 @@ class AYardHUD : public AHUD
     TArray<int32> BoneParents;
     UMaterialInstanceDynamic *Dye[16][15]{};
     int Choice[2] = {0, 1}, Cursor = 0, Hand = -1, LastSide = -1, Pending = 0;
-    int Order[4][10]{};
+    int Order[Yard::ClubCount][10]{};
     FVector Crown[16]{}, StrikeOrigin{}, StrikeTarget{};
     float StrikeHeading=0;
     bool InMenu = true, Editing = false, Halted = false;
@@ -120,7 +128,7 @@ class AYardHUD : public AHUD
     {
         float Step = 0, Pace = 0, Yaw = 0, Cut = 0, Fall = 0, Block = 0, Reach = 0;
         bool DiveLanding=false;
-        float CatchTwist=0;
+        float CatchTwist=0, ReachDistance=0;
         float Set = 0, CatchYaw = 0, Launch = 0, Strike = 0, Drive = 0, Dive = 0;
         bool Valid = false;
         Yard::V Last{};
@@ -142,6 +150,12 @@ class AYardHUD : public AHUD
         float PlantTime = 0, PlantSide = 0, SpinSide = 1, Load = 0, Stop = 0, SideStep = 0, BackStep = 0, LastVault = 0, Landing = 0, Rise = 0;
     };
     PlayerMotion Movers[16]{};
+    FImpactKit Equipment;
+    UProceduralMeshComponent* ImpactSpray=nullptr;
+    int AthleteID[16]{};
+    float CapWidth[16]{};
+    void PoseEquipment(int I);
+    void EquipmentReview();
     TArray<RushPose::History<JointCount>> PoseMemory;
     bool MixPoses=true, BlendTest=false;
     int ReviewLens=0;
@@ -160,9 +174,13 @@ class AYardHUD : public AHUD
     FShirtPatch Shirt[16][6];
     TArray<uint8> Letters, Badges;
     UProceduralMeshComponent *HelmetMark[16]{};
-    int64 Records[40]{};
+    int64 Records[Yard::PoolCount]{};
     int KitIDs[16]{};
     int DressedKey[16]{};
+    FString EditedNames[Yard::PoolCount];
+    TArray<uint8> BackPrint[Yard::PoolCount];
+    FString RosterName(int Id) const;
+    void ReadRoster();
     bool KitCheck=false;
     int KitFrame=0;
     void Dress(int I,int Team,int Origin,int Number);
@@ -174,6 +192,12 @@ class AYardHUD : public AHUD
     bool FieldControl=false, RepStarted=false;
     int ControlSeat=0, RepCall=0, InputCase=0, DefenderReady=0;
     float FieldRange=0, RepTime=0;
+    int CameraChoice[2]={FieldViews::Standard,FieldViews::Standard};
+    int FieldView() const {return GameFlow && !KickActive ? CameraChoice[PlayCorner?1:0] : FieldViews::Classic;}
+    float FieldHeading() const {return FieldView()==FieldViews::Broadcast ? -90.f:ViewYaw;}
+    float ViewNotice=0;
+    void CycleFieldView(int Side,int Delta);
+    void FrameField(float Dt,const FVector& Forward,FVector& Focus,float& Range,float& Tilt,float& Fov);
     float ViewYaw=0, ViewPitch=33, SpinBuffer=0, SpinDirection=0;
     bool Aiming=false, JumpLayout=false;
     float LastBallEdge=0;
@@ -237,12 +261,29 @@ class AYardHUD : public AHUD
     int NearestSelectable(Yard::V Target,int Current,bool Defensive) const;
     void SelectNearest();
     void DrawSelection();
+    void DrawPlayerNames();
+    UTexture2D* PortraitAtlas(int Id);
+    bool DrawPortrait(int Id,float CenterX,float Bottom,float Size);
+    void DrawRecap();
+    struct FPlayRecap
+    {
+        enum EKind { Run, Catch, Sack, Return, Recovery } Kind=Run;
+        int Player=-1,Club=-1,Yards=0;
+        float ReturnStart=0;
+    } Recap;
     void DrawLandingRing(Yard::V Spot);
     int LooseSelection=-1,AirSelection=-1,LastSelection=-1;
     double SelectionTime=0;
     // Only game actions are remapped. Modal inputs and the playbook stay fixed.
     int ContextKeys[3]={0,1,2};
-    bool SwapActionPad=false, ProtectHeld=false;
+    // 0 football, 1 original, 2 original with LB and B swapped.
+    int PadLayout=0;
+    bool FootballPad() const {return PassLab && PadLayout==0;}
+    bool SwapPad() const {return PadLayout==2;}
+    FieldPad::Stick SkillStick{};
+    bool ProtectHeld=false;
+    float StripUntil=-1,ArmReady=-1;
+    int StripSlot=-1;
     float BallCover=0.f, StyleBeat=0.f, NextShed=0.f;
     float SlotMotion=0.f;
     int ExtraBlitz=-1;
@@ -301,7 +342,7 @@ class AYardHUD : public AHUD
     {
         int DrivePlays=0,Firsts=0;
         float DriveYards=0;
-        struct FLine {int Attempts=0,Completions=0,Stops=0,Picks=0,Sacks=0,TD=0,FG=0,XP=0,Runs=0;float Yards=0;} Player[4][10]{};
+        struct FLine {int Attempts=0,Completions=0,Stops=0,Picks=0,Sacks=0,TD=0,FG=0,XP=0,Runs=0;float Yards=0;} Player[Yard::MatchSlots][10]{};
     } Stats;
     Yard::V EscapeLane{};
     bool Gathering() const {return CallingPlay || BreakTime>0;}
@@ -312,7 +353,14 @@ class AYardHUD : public AHUD
     void StageTeam(float Dt);
     void AlignDefender(Yard::V Stick,float Dt);
     int ReadPocket() const;
-    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit };
+    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit };
+    Yard::MatchSquads Squads{},PendingSquads{};
+    bool FromHome=false, CanResume=false, DraftMode=false;
+    int PoolPage=0, EditingRole=-1;
+    void OpenHome();
+    void DrawFront();
+    bool FrontInput();
+    void StartSelectedGame();
     EOverlay Overlay=EOverlay::Off;
     int MenuRow=0, PendingTeams[2]{}, MenuVolume=10;
     bool StartOnDefense=false, ShowScore=true, ShowRoutes=true, ShowNames=true, ShowBack=false, UsingPad=false;
@@ -397,6 +445,7 @@ class AYardHUD : public AHUD
     void SetMenu(bool Open);
     void Caption(const FString &Message, float X, float Y, float Size, FLinearColor Color,
                  bool Display = false, bool Centered = true);
+    void VegasName(float X,float Y,float Size);
     void Crest(int Club, float X, float Y, float Size);
     void Assemble();
     void Pose();

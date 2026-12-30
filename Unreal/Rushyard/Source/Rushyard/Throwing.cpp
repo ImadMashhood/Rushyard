@@ -18,6 +18,24 @@ void AYardHUD::SpotPlay()
         RepCall=Yard::Sack;
         Game.call=Yard::Sack;Game.hit=Physical.Actor[1];
     }
+    // Freeze credit before the whistle moves the chains or flips possession.
+    if(MatchClock.kickRun && Kicks.kind==Yard::SpecialTeams::Kickoff)Recap={};
+    else if(!Incomplete && !Touch && !Backfield.fumbled)
+    {
+        const bool Sack=RepCall==Yard::Sack;
+        const int Slot=Sack?Physical.Actor[1]:Game.carrier;
+        if(Slot>=0 && Slot<Yard::lineupSize() && (!Sack || Yard::defense(Slot)))
+        {
+            Recap.Club=Choice[Yard::defense(Slot)?1:0];
+            Recap.Player=Squads.player(Recap.Club,Game.m[Slot].id);
+            const bool Return=Takeaway || MatchClock.kickRun || Backfield.spills;
+            Recap.Kind=Sack?FPlayRecap::Sack:Backfield.spills?FPlayRecap::Recovery:
+                Return?FPlayRecap::Return:Practice.releaseGrade>0 && RelayStep<=0?FPlayRecap::Catch:FPlayRecap::Run;
+            const float Start=Return?Recap.ReturnStart:Downs.spot;
+            const float End=RepCall==Yard::Touchdown?(Takeaway?0.f:Yard::FieldLength):Spot;
+            Recap.Yards=FMath::RoundToInt(Yard::yards((End-Start)*(Takeaway?-1.f:1.f)));
+        }
+    }
     if(GameFlow)
     {
         const int Club=Choice[0];
@@ -65,6 +83,7 @@ void AYardHUD::SpotPlay()
 
 void AYardHUD::PassReset(bool Repeat)
 {
+    Recap={};
     SeriesCheck=PassCheck && FParse::Param(FCommandLine::Get(),TEXT("SeriesCheck"));
     // These two input recordings use absolute field coordinates and
     // restart at the same yard line even after a scripted turnover.
@@ -120,7 +139,7 @@ void AYardHUD::PassReset(bool Repeat)
         constexpr int Attack[4][7]={{3,4,7,5,6,9,0},{9,4,7,8,0,3,5},{2,5,4,7,6,9,1},{7,2,9,5,0,1,6}};
         constexpr int Stop[4][7]={{1,7,4,8,6,0,2},{1,2,4,8,7,6,3},{8,4,7,3,0,1,9},{9,2,5,4,8,3,6}};
         int Used=0;
-        for(int J:{0,1,3,2,6,4,5})
+        if(!Squads.active)for(int J:{0,1,3,2,6,4,5})
         {
             int Id=J==1?Game.picks[0][1]:Attack[Choice[0]][J==0?0:J==2?2:J==6?3:J==4?5:J==5?6:4];
             if(Used&(1<<Id))for(int Other:Attack[Choice[0]])if(!(Used&(1<<Other))){Id=Other;break;}
@@ -128,7 +147,7 @@ void AYardHUD::PassReset(bool Repeat)
         }
         // Draw the middle lineman and last defender from unused teammates.
         // F2 can move any of the ten players into the primary receiver seat.
-        if(Backfield.eight)
+        if(!Squads.active && Backfield.eight)
         {
             int Best=-1;
             for(int K=0;K<10;++K)
@@ -142,17 +161,17 @@ void AYardHUD::PassReset(bool Repeat)
             auto& CB=CoverFor(J);
             const int Mark=J==7?2:J==13?6:J==10?3:1;
             if(J!=8 && J!=9)CB.reset(Game,Coverage.active?CoverageMode:0,J);
-            if(J==Yard::DeepSlot)
+            if(!Squads.active && J==Yard::DeepSlot)
             {
                 int Best=-1;
                 for(int K=0;K<10;++K)
                     if(!(Defended&(1<<K)) && (Best<0 || Game.skill[1][K].cover>Game.skill[1][Best].cover))Best=K;
                 Game.m[J].id=Best;
             }
-            else Game.m[J].id=Stop[Choice[1]][Index++];
-            Defended|=1<<Game.m[J].id;
+            else if(!Squads.active)Game.m[J].id=Stop[Choice[1]][Index++];
+            if(!Squads.active)Defended|=1<<Game.m[J].id;
             if(!CB.active){Backfield.inactive|=1<<J;continue;}
-            CB.mark=Mark;CB.zone=J==9 || J==Yard::DeepSlot;
+            CB.mark=Mark;CB.zone=J==9 || J==12 || J==Yard::DeepSlot;
             const auto Start=Game.m[Mark].p;
             if(J==Yard::DeepSlot)Game.m[J].p={-1.9f*S,Game.spot+FMath::Min(16.5f,6.45f+.51f*(Yard::FieldLength-Game.spot))};
             else if(J==9)Game.m[J].p={Backfield.eight?1.9f*S:0.f,Game.spot+FMath::Min(11.8f,4.7f+.38f*(Yard::FieldLength-Game.spot))};
@@ -161,7 +180,16 @@ void AYardHUD::PassReset(bool Repeat)
             for(auto& Read:CB.history)Read={Start,{}};
             CB.face=(Start-Game.m[J].p).unit();
         }
-        if(PackageIndex&2)
+        if(Squads.active)
+        {
+            for(int Unit=0;Unit<2;++Unit)
+            {
+                const int Team=Squads.team(Choice[Unit]);
+                for(int R=0;R<(Backfield.eight?8:7);++R)
+                    Game.m[Yard::MatchSquads::Positions[Unit][R]].id=Squads.starter[Team][Unit][R];
+            }
+        }
+        else if(PackageIndex&2)
         {
             // The local club keeps its offensive seven on defense. Opponents
             // retain their own personnel. Preserve the eighth roster seat.
@@ -206,6 +234,9 @@ void AYardHUD::PassReset(bool Repeat)
     RunnerAI={};
     Gloves={};
     AirDivePressed=false;
+    SkillStick={};Game.shove=0;
+    ArmReady=StripUntil=Game.powerUntil=-1;
+    StripSlot=Game.powerSlot=-1;
     LooseSelection=AirSelection=LastSelection=-1;
     for(auto& Move:AirMoves)Move={};
     Personality.reset();CutLive=false;CutAngle=0;
@@ -225,7 +256,7 @@ void AYardHUD::PassReset(bool Repeat)
     DuelRequests[0]=DuelRequests[1]=FDuelMove::Idle;
     SpinBuffer=0;
     DiveAim=SpinStick={};
-    FieldRange=0; ViewYaw=PlayCorner?180:0;
+    ViewNotice=2.75f;FieldRange=0; ViewYaw=PlayCorner && FieldView()==FieldViews::Classic?180:0;
     ViewPitch=29;
     MotionSerial=-1;
     ControlSeat=PlayCorner?1:0;
@@ -272,21 +303,31 @@ void AYardHUD::PassInput(bool Snap)
         if(!GameFlow && Press(EKeys::T)) PassReset(true);
         return;
     }
+    const bool CanSwitch=Backfield.fumbled || (Practice.phase==P::Flight && Practice.airborne) ||
+        (PassDuel()?ControlSeat==1:PlayCorner);
+    const bool SwitchBall=PlayCorner && Practice.airborne && Game.passing && !HasPick();
+    if(Press(EKeys::Tab) || ((FootballPad()?CanSwitch:SwitchBall) && Press(EKeys::Gamepad_FaceButton_Right)) ||
+        (!FootballPad() && Press(EKeys::Gamepad_RightThumbstick)))SelectNearest();
     ReadContextControls();
+    const bool Modern=FootballPad();
     const bool RelayPending=Yard::Calls::relay(Practice.script) && RelayStep>=0;
     const bool Exchange=!Practice.splitBack && !Practice.holderPass && !RelayPending && !PlayCorner && !Game.committed && Practice.phase<=P::Reading && !DuelMoves[0].Kind &&
-        (Press(EKeys::H) || Press(EKeys::Gamepad_RightTrigger));
+        (Press(EKeys::H) || (Modern ? (Practice.phase==P::Reading && Backfield.hasBack &&
+          Press(EKeys::Gamepad_FaceButton_Bottom)) : Press(EKeys::Gamepad_RightTrigger)));
     const FKey PassKeys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four};
     const FKey NumKeys[]={EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour};
-    const FKey PadKeys[]={EKeys::Gamepad_FaceButton_Left,EKeys::Gamepad_FaceButton_Left,
+    const FKey OldKeys[]={EKeys::Gamepad_FaceButton_Left,EKeys::Gamepad_FaceButton_Left,
         EKeys::Gamepad_FaceButton_Top,EKeys::Gamepad_FaceButton_Right};
-    constexpr int Targets[]={1,2,6,3};
+    const FKey Face[]={EKeys::Gamepad_FaceButton_Left,EKeys::Gamepad_FaceButton_Right,
+        EKeys::Gamepad_FaceButton_Top,EKeys::Gamepad_RightShoulder};
+    FKey PadKeys[4];
+    for(int I=0;I<4;++I)PadKeys[I]=Modern?Face[FieldPad::Target[I]]:OldKeys[I];
     const bool Modifier=Backfield.spread && Down(EKeys::Gamepad_LeftTrigger);
     int Target=-1;
     if(!PlayCorner && !RelayPending && RunCall<0 && !Exchange && !Backfield.exchange && Practice.phase<=P::Reading &&
         !Practice.ended && !Game.committed && !DuelMoves[0].Kind)
         for(int K=0;K<(Backfield.spread?4:1);++K)
-            if(Press(PassKeys[K]) || Press(NumKeys[K]) || (Modifier==(K!=0) && Press(PadKeys[K]))) {Target=K;break;}
+            if(Press(PassKeys[K]) || Press(NumKeys[K]) || ((Modern ? Practice.phase==P::Reading : Modifier==(K!=0)) && Press(PadKeys[K]))) {Target=K;break;}
     const bool Throw=Target>=0;
     Snap|=Press(EKeys::Gamepad_FaceButton_Bottom) && Practice.phase!=P::Flight;
     const bool ChangeRole=((PlayCorner || !GameFlow) && Press(EKeys::F5)) || (PlayCorner && Press(EKeys::Gamepad_FaceButton_Top));
@@ -304,7 +345,6 @@ void AYardHUD::PassInput(bool Snap)
         if(GameFlow)OpenBook();
         return;
     }
-    if(Press(EKeys::Tab) || Press(EKeys::Gamepad_RightThumbstick))SelectNearest();
     if (PassCheck || PassFilm)
     {
         static const bool Scrim=FParse::Param(FCommandLine::Get(),TEXT("ScrimmageCheck"));
@@ -614,8 +654,8 @@ void AYardHUD::PassInput(bool Snap)
         PassReset(true);
         return;
     }
-    else if (!GameFlow && (Press(EKeys::T) || Press(EKeys::Gamepad_LeftShoulder))) { PassReset(true); return; }
-    else if (!GameFlow && (Press(EKeys::N) || (!Throw && Press(EKeys::Gamepad_FaceButton_Right)))) { PassReset(false); return; }
+    else if (!GameFlow && (Press(EKeys::T) || ((!Modern || Practice.phase==P::Ready || Practice.ended) && Press(EKeys::Gamepad_LeftShoulder)))) { PassReset(true); return; }
+    else if (!GameFlow && (Press(EKeys::N) || (!Throw && (!Modern || Practice.ended) && Press(EKeys::Gamepad_FaceButton_Right)))) { PassReset(false); return; }
 
     if (Snap && Practice.ended) { PassReset(false); Practice.snap(Game); return; }
     if (Practice.phase==P::Ready)
@@ -647,7 +687,15 @@ void AYardHUD::PassInput(bool Snap)
         Practice.fire(Game);
         UE_LOG(LogTemp,Display,TEXT("Practice target=%d cpu=%d time=%.2f"),To,int(PlayCorner),Game.clock);
     };
+    if(Modern && !PlayCorner && Practice.phase==P::Flight && Practice.airborne && UserSlot()==Game.receiver)
+    {
+        using W=RushCatch::Window;
+        if(Press(EKeys::Gamepad_FaceButton_Top))Practice.requestCatch(Game,W::Jump);
+        else if(Press(EKeys::Gamepad_FaceButton_Bottom))Practice.requestCatch(Game,W::Gather);
+        else if(Press(EKeys::Gamepad_FaceButton_Left))Practice.requestCatch(Game,W::Stride);
+    }
     if (Practice.phase==P::Flight && Practice.airborne &&
+        !(PlayCorner && CoverFor(UserCorner).playIntent>0) &&
         (Press(EKeys::LeftMouseButton) || Press(EKeys::Gamepad_RightShoulder)))AirDivePressed=true;
     if(PlayCorner)
     {
@@ -682,13 +730,17 @@ void AYardHUD::PassInput(bool Snap)
         Practice.button(Game,Game.travel<Backfield.hold);
         return;
     }
-    if (Throw) Deliver(Targets[Target]);
+    if (Throw && Practice.phase==P::Reading)
+    {
+        Deliver(FieldPad::Slot[Target]);
+        Practice.highPass=Modern && Down(EKeys::Gamepad_LeftShoulder);
+    }
     const int KeyIndex=Game.receiver==2?1:Game.receiver==6?2:Game.receiver==3?3:0;
     if(Practice.discard)return;
     Practice.button(Game,Down(PassKeys[KeyIndex]) || Down(NumKeys[KeyIndex]) || Down(PadKeys[KeyIndex]));
     if (Practice.phase==P::Flight)
     {
         Practice.plant=Movers[Game.receiver].Step-FMath::FloorToFloat(Movers[Game.receiver].Step)<.5f?1.f:-1.f;
-        if (!Practice.airborne && (Press(EKeys::LeftMouseButton) || Press(EKeys::Gamepad_RightShoulder))) Practice.choose(Game,P::LayoutCatch);
+        if (!Practice.airborne && (Press(EKeys::LeftMouseButton) || (!Modern && Press(EKeys::Gamepad_RightShoulder)))) Practice.choose(Game,P::LayoutCatch);
     }
 }

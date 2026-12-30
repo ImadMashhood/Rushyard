@@ -13,8 +13,7 @@ void AYardHUD::BeginSpecial(Duel::EStyle Style,int Runner,int Defender,int Helpe
     // OfferRun already qualified this Hit Stick. A crossing hit, counter
     // or double-team can start without the primary defender in a dive.
     Contest.StartRace(Game,Runner,Defender,Style,Helper);
-    if(GameFlow && Style==Duel::Moss)Contest.Resolve();
-    else if(GameFlow && ControlSeat!=0 && ControlSeat!=1)ControlSeat=Yard::defense(Runner)==PlayCorner?0:1;
+    if(GameFlow && ControlSeat!=0 && ControlSeat!=1)ControlSeat=Yard::defense(Runner)==PlayCorner?0:1;
     Contest.BallStart=FVector(Game.ball.y*100,Game.ball.x*100,Game.z*100);
     DuelMoves[0]=DuelMoves[1]={};
     DuelRequests[0]=DuelRequests[1]=FDuelMove::Idle;
@@ -66,13 +65,13 @@ bool AYardHUD::OfferRun(int Runner,int Defender,bool Dive)
     Contest.RunRoll=true;
     // One draw per approach. Two synchronized lanes take priority.
     const float Roll=FMath::FRand();
-    if(Helper>=0 && Roll<.20f)BeginSpecial(Duel::Double,Runner,Defender,Helper);
-    else if((Cross || Front) && Roll>=(Helper>=0?.2f:0.f) && Roll<(Helper>=0?.30f:.10f))
+    if(Roll>=.15f)return false;
+    if(Helper>=0 && (!(Cross || Front) || Roll<.10f))BeginSpecial(Duel::Double,Runner,Defender,Helper);
+    else
     {
-        const bool Kick=Front && Roll<(Helper>=0?.265f:.065f);
+        const bool Kick=Front && Roll<(Helper>=0?.1325f:.0975f);
         BeginSpecial(Kick?Duel::Classic:Duel::Clothesline,Runner,Defender);
     }
-    else return false;
     return true;
 }
 
@@ -302,6 +301,20 @@ bool AYardHUD::SpecialStep(float H)
 
 void AYardHUD::SignatureCamera(FVector& Eye,FVector& Aim) const
 {
+    if(Contest.Racing)
+    {
+        // Start the close shot on the first tap prompt. Use the same angle
+        // on beat zero so resolving the contest never cuts back to the QB.
+        const FVector A=Landmarks[Contest.Actors[0]][14],B=Landmarks[Contest.Actors[1]][14];
+        FBox Group(ForceInit);Group+=A;Group+=B;
+        if(Contest.Style==Duel::Double && Contest.Actors[2]>=0)Group+=Landmarks[Contest.Actors[2]][14];
+        if(Contest.Style==Duel::Moss)Group+=Contest.BallStart;
+        const FVector Axis(Contest.Line.y,Contest.Line.x,0);
+        Aim=Group.GetCenter()+FVector(0,0,18);
+        const double Distance=FMath::Max(510.,Group.GetSize().Size2D()*1.18+245.);
+        Eye=Aim-Axis.RotateAngleAxis(66,FVector::UpVector)*Distance+FVector(0,0,123);
+        return;
+    }
     const bool Classic=Contest.Style==Duel::Classic && Contest.Beat>=0;
     const bool FollowHit=(Contest.Released || Classic) && Physical.Tick>=0 && Physical.Tick<62;
     if(!Contest.Special() && !(Classic && Contest.Striking()) && !FollowHit)return;
@@ -309,7 +322,7 @@ void AYardHUD::SignatureCamera(FVector& Eye,FVector& Aim) const
     const FVector A=Landmarks[Contest.Actors[0]][14];
     const FVector B=Landmarks[FollowHit?Physical.Actor[1]:Contest.Actors[1]][14];
     const FVector Forward(Contest.Line.y,Contest.Line.x,0);
-    const float MixIn=Contest.Stage(0,Classic?19:12);
+    const float MixIn=GameFlow?1.f:Contest.Stage(0,Classic?19:12);
     const float MixOut=Contest.StepThrough()?1-Contest.Stage(52,69):FollowHit?1-FMath::SmoothStep(28.f,62.f,float(Physical.Tick)):Air?1-Contest.Stage(100,112):
         Contest.Style==Duel::Double && !Contest.DefenderWins?1-Contest.Stage(38,51):1;
     const float Pan=Air?Contest.Stage(0,110):Contest.Stage(0,37);

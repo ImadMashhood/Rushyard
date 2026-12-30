@@ -44,7 +44,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("EmotionCheck")) &&
         Game.m[3].contact=.05f;
     }
     if(Frame==31)Test(StyleBeat<=0,TEXT("contact interrupts flourish"));
-    Key(SwapActionPad?EKeys::Gamepad_LeftShoulder:EKeys::Gamepad_FaceButton_Right,40,41);
+    Key((FootballPad() || SwapPad())?EKeys::Gamepad_LeftShoulder:EKeys::Gamepad_FaceButton_Right,40,41);
     if(Frame==46)Test(StyleBeat>0,TEXT("pad flourish"));
     if(Frame==195)Test(RepCall==Yard::Touchdown && S.team() && S.move<5,TEXT("run through goal line triggers solo"));
     if(Frame==277)Test(S.locked && CutLive && S.cast[3].role==0,TEXT("score camera and motion"));

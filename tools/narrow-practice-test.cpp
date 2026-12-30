@@ -29,14 +29,17 @@ int main()
                 assert(s.enabled(CenterSlot) == narrow && s.defender(DeepSlot) == narrow);
                 for (int i : Scrimmage::Offense) assert(offense(i) && s.enabled(i) == (i < lineupSize()));
                 for (int i : Scrimmage::Defense) assert(defense(i) && s.defender(i) == (i < lineupSize()));
+                int linemen=0;
+                for(int k=0;k<lineupSize();++k)linemen+=Scrimmage::line(k);
+                assert(linemen==3 && g.m[12].p.y>g.spot+3);
                 if (narrow)
                 {
-                    assert(g.m[4].p.x < g.m[CenterSlot].p.x && g.m[CenterSlot].p.x < g.m[5].p.x);
+                    assert(g.m[CenterSlot].p.y < g.spot-2.f);
                     g.m[CenterSlot].id = 0;
-                    g.m[11].p = {0, g.spot + .3f};
+                    g.m[11].p = {.82f, g.spot - .15f};
                     g.m[11].v = {0, -5};
                     s.protectMiddle(g, Step, 0, false);
-                    assert(g.block[CenterSlot].other == 11 && g.block[11].other == CenterSlot);
+                    assert(g.block[5].other == 11 && g.block[11].other == 5);
                 }
                 Man runner{}, safety{};
                 runner.p = {sign * (Sideline - 2), 30};
@@ -46,5 +49,5 @@ int main()
                 assert(mag(target.x) < Sideline && target.y > runner.p.y);
             }
     }
-    puts("Practice widths, routes, lineup, center block, speed and sideline pursuit passed");
+    puts("Practice widths, routes, lineup, three-man front, speed and sideline pursuit passed");
 }

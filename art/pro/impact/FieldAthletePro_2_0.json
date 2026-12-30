@@ -1,0 +1,533 @@
+{
+  "Base": {
+    "parent": null,
+    "xyz_cm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "weighted_vertices": 0
+  },
+  "Head": {
+    "parent": "Neck",
+    "xyz_cm": [
+      2.5,
+      0.0,
+      163.0
+    ],
+    "weighted_vertices": 5960
+  },
+  "Helmet": {
+    "parent": "Head",
+    "xyz_cm": [
+      4.7,
+      0.0,
+      176.7
+    ],
+    "weighted_vertices": 44143
+  },
+  "BicepA": {
+    "parent": "ClavicleA",
+    "xyz_cm": [
+      1.5,
+      25.8,
+      151.8
+    ],
+    "weighted_vertices": 2169
+  },
+  "ForeA": {
+    "parent": "BicepA",
+    "xyz_cm": [
+      0.6,
+      32.8,
+      122.1
+    ],
+    "weighted_vertices": 1100
+  },
+  "ThighA": {
+    "parent": "Pelvis",
+    "xyz_cm": [
+      -0.4175,
+      11.8479,
+      101.7545
+    ],
+    "weighted_vertices": 1175
+  },
+  "ShinA": {
+    "parent": "ThighA",
+    "xyz_cm": [
+      3.3156,
+      16.0488,
+      57.0833
+    ],
+    "weighted_vertices": 965
+  },
+  "ShoeA": {
+    "parent": "ShinA",
+    "xyz_cm": [
+      1.9437,
+      22.1173,
+      7.8705
+    ],
+    "weighted_vertices": 15136
+  },
+  "BicepB": {
+    "parent": "ClavicleB",
+    "xyz_cm": [
+      1.5,
+      -25.8,
+      151.8
+    ],
+    "weighted_vertices": 2173
+  },
+  "ForeB": {
+    "parent": "BicepB",
+    "xyz_cm": [
+      0.6,
+      -32.8,
+      122.1
+    ],
+    "weighted_vertices": 654
+  },
+  "ThighB": {
+    "parent": "Pelvis",
+    "xyz_cm": [
+      -0.4175,
+      -11.8479,
+      101.7545
+    ],
+    "weighted_vertices": 1175
+  },
+  "ShinB": {
+    "parent": "ThighB",
+    "xyz_cm": [
+      3.3156,
+      -16.0488,
+      57.0833
+    ],
+    "weighted_vertices": 965
+  },
+  "ShoeB": {
+    "parent": "ShinB",
+    "xyz_cm": [
+      1.9437,
+      -22.1173,
+      7.8705
+    ],
+    "weighted_vertices": 15135
+  },
+  "PadA": {
+    "parent": "ClavicleA",
+    "xyz_cm": [
+      1.5,
+      25.8,
+      151.8
+    ],
+    "weighted_vertices": 1867
+  },
+  "PadB": {
+    "parent": "ClavicleB",
+    "xyz_cm": [
+      1.5,
+      -25.8,
+      151.8
+    ],
+    "weighted_vertices": 1867
+  },
+  "Faceguard": {
+    "parent": "Helmet",
+    "xyz_cm": [
+      18.2,
+      0.0,
+      171.0
+    ],
+    "weighted_vertices": 20812
+  },
+  "Visor": {
+    "parent": "Helmet",
+    "xyz_cm": [
+      11.9,
+      0.0,
+      178.2
+    ],
+    "weighted_vertices": 572
+  },
+  "Pelvis": {
+    "parent": "Base",
+    "xyz_cm": [
+      0.0,
+      0.0,
+      102.0
+    ],
+    "weighted_vertices": 3694
+  },
+  "Lumbar": {
+    "parent": "Pelvis",
+    "xyz_cm": [
+      1.0,
+      0.0,
+      112.0
+    ],
+    "weighted_vertices": 5537
+  },
+  "Chest": {
+    "parent": "Lumbar",
+    "xyz_cm": [
+      1.5,
+      0.0,
+      131.0
+    ],
+    "weighted_vertices": 6469
+  },
+  "Neck": {
+    "parent": "Chest",
+    "xyz_cm": [
+      2.0,
+      0.0,
+      158.0
+    ],
+    "weighted_vertices": 1311
+  },
+  "ClavicleA": {
+    "parent": "Chest",
+    "xyz_cm": [
+      1.5,
+      8.0,
+      153.0
+    ],
+    "weighted_vertices": 1968
+  },
+  "RollA": {
+    "parent": "ForeA",
+    "xyz_cm": [
+      3.5,
+      33.9,
+      107.55
+    ],
+    "weighted_vertices": 1640
+  },
+  "HandA": {
+    "parent": "RollA",
+    "xyz_cm": [
+      6.4,
+      35.0,
+      93.0
+    ],
+    "weighted_vertices": 395
+  },
+  "ToeA": {
+    "parent": "ShoeA",
+    "xyz_cm": [
+      15.8,
+      22.0,
+      4.5
+    ],
+    "weighted_vertices": 4011
+  },
+  "Thumb1A": {
+    "parent": "HandA",
+    "xyz_cm": [
+      10.9959,
+      33.6755,
+      89.2945
+    ],
+    "weighted_vertices": 100
+  },
+  "Thumb2A": {
+    "parent": "Thumb1A",
+    "xyz_cm": [
+      12.8826,
+      30.5577,
+      88.3274
+    ],
+    "weighted_vertices": 185
+  },
+  "Thumb3A": {
+    "parent": "Thumb2A",
+    "xyz_cm": [
+      15.3046,
+      27.7939,
+      85.758
+    ],
+    "weighted_vertices": 136
+  },
+  "Index1A": {
+    "parent": "HandA",
+    "xyz_cm": [
+      13.2981,
+      33.4966,
+      81.729
+    ],
+    "weighted_vertices": 197
+  },
+  "Index2A": {
+    "parent": "Index1A",
+    "xyz_cm": [
+      14.256,
+      32.5606,
+      78.9112
+    ],
+    "weighted_vertices": 210
+  },
+  "Index3A": {
+    "parent": "Index2A",
+    "xyz_cm": [
+      14.7254,
+      31.2607,
+      76.5032
+    ],
+    "weighted_vertices": 157
+  },
+  "Middle1A": {
+    "parent": "HandA",
+    "xyz_cm": [
+      10.2925,
+      35.0387,
+      81.1084
+    ],
+    "weighted_vertices": 234
+  },
+  "Middle2A": {
+    "parent": "Middle1A",
+    "xyz_cm": [
+      10.2839,
+      33.9374,
+      77.2539
+    ],
+    "weighted_vertices": 205
+  },
+  "Middle3A": {
+    "parent": "Middle2A",
+    "xyz_cm": [
+      10.3604,
+      32.6967,
+      74.2282
+    ],
+    "weighted_vertices": 158
+  },
+  "Ring1A": {
+    "parent": "HandA",
+    "xyz_cm": [
+      7.7375,
+      35.8526,
+      81.265
+    ],
+    "weighted_vertices": 234
+  },
+  "Ring2A": {
+    "parent": "Ring1A",
+    "xyz_cm": [
+      7.133,
+      35.1853,
+      77.8402
+    ],
+    "weighted_vertices": 186
+  },
+  "Ring3A": {
+    "parent": "Ring2A",
+    "xyz_cm": [
+      6.7557,
+      34.2379,
+      75.0543
+    ],
+    "weighted_vertices": 153
+  },
+  "Pinky1A": {
+    "parent": "HandA",
+    "xyz_cm": [
+      4.936,
+      35.9804,
+      81.8452
+    ],
+    "weighted_vertices": 239
+  },
+  "Pinky2A": {
+    "parent": "Pinky1A",
+    "xyz_cm": [
+      4.1404,
+      35.421,
+      79.4745
+    ],
+    "weighted_vertices": 201
+  },
+  "Pinky3A": {
+    "parent": "Pinky2A",
+    "xyz_cm": [
+      3.5836,
+      34.7229,
+      77.8234
+    ],
+    "weighted_vertices": 206
+  },
+  "ClavicleB": {
+    "parent": "Chest",
+    "xyz_cm": [
+      1.5,
+      -8.0,
+      153.0
+    ],
+    "weighted_vertices": 1965
+  },
+  "RollB": {
+    "parent": "ForeB",
+    "xyz_cm": [
+      3.5,
+      -33.9,
+      107.55
+    ],
+    "weighted_vertices": 1147
+  },
+  "HandB": {
+    "parent": "RollB",
+    "xyz_cm": [
+      6.4,
+      -35.0,
+      93.0
+    ],
+    "weighted_vertices": 506
+  },
+  "ToeB": {
+    "parent": "ShoeB",
+    "xyz_cm": [
+      15.8,
+      -22.0,
+      4.5
+    ],
+    "weighted_vertices": 4011
+  },
+  "Thumb1B": {
+    "parent": "HandB",
+    "xyz_cm": [
+      10.9959,
+      -33.6755,
+      89.2945
+    ],
+    "weighted_vertices": 100
+  },
+  "Thumb2B": {
+    "parent": "Thumb1B",
+    "xyz_cm": [
+      12.8826,
+      -30.5577,
+      88.3274
+    ],
+    "weighted_vertices": 185
+  },
+  "Thumb3B": {
+    "parent": "Thumb2B",
+    "xyz_cm": [
+      15.3046,
+      -27.7939,
+      85.758
+    ],
+    "weighted_vertices": 136
+  },
+  "Index1B": {
+    "parent": "HandB",
+    "xyz_cm": [
+      13.2981,
+      -33.4966,
+      81.729
+    ],
+    "weighted_vertices": 195
+  },
+  "Index2B": {
+    "parent": "Index1B",
+    "xyz_cm": [
+      14.256,
+      -32.5606,
+      78.9112
+    ],
+    "weighted_vertices": 210
+  },
+  "Index3B": {
+    "parent": "Index2B",
+    "xyz_cm": [
+      14.7254,
+      -31.2607,
+      76.5032
+    ],
+    "weighted_vertices": 156
+  },
+  "Middle1B": {
+    "parent": "HandB",
+    "xyz_cm": [
+      10.2925,
+      -35.0387,
+      81.1084
+    ],
+    "weighted_vertices": 229
+  },
+  "Middle2B": {
+    "parent": "Middle1B",
+    "xyz_cm": [
+      10.2839,
+      -33.9374,
+      77.2539
+    ],
+    "weighted_vertices": 205
+  },
+  "Middle3B": {
+    "parent": "Middle2B",
+    "xyz_cm": [
+      10.3604,
+      -32.6967,
+      74.2282
+    ],
+    "weighted_vertices": 158
+  },
+  "Ring1B": {
+    "parent": "HandB",
+    "xyz_cm": [
+      7.7375,
+      -35.8526,
+      81.265
+    ],
+    "weighted_vertices": 233
+  },
+  "Ring2B": {
+    "parent": "Ring1B",
+    "xyz_cm": [
+      7.133,
+      -35.1853,
+      77.8402
+    ],
+    "weighted_vertices": 186
+  },
+  "Ring3B": {
+    "parent": "Ring2B",
+    "xyz_cm": [
+      6.7557,
+      -34.2379,
+      75.0543
+    ],
+    "weighted_vertices": 153
+  },
+  "Pinky1B": {
+    "parent": "HandB",
+    "xyz_cm": [
+      4.936,
+      -35.9804,
+      81.8452
+    ],
+    "weighted_vertices": 239
+  },
+  "Pinky2B": {
+    "parent": "Pinky1B",
+    "xyz_cm": [
+      4.1404,
+      -35.421,
+      79.4745
+    ],
+    "weighted_vertices": 201
+  },
+  "Pinky3B": {
+    "parent": "Pinky2B",
+    "xyz_cm": [
+      3.5836,
+      -34.7229,
+      77.8234
+    ],
+    "weighted_vertices": 205
+  }
+}

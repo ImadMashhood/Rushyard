@@ -1,8 +1,13 @@
 #include "YardMode.h"
 #include "Camera/CameraActor.h"
-#include "Rosters.h"
+#include "ClubCodes.h"
+#include "PortraitUV.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Fonts/FontMeasure.h"
+#include "ClubArtwork.h"
 #include "SouthUniforms.h"
 #include "ProceduralMeshComponent.h"
+#include "Components/PoseableMeshComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Font.h"
 #include "Engine/Texture2D.h"
@@ -18,16 +23,18 @@ FLinearColor Ink(const TCHAR *Hex)
     return FLinearColor::FromSRGBColor(FColor::FromHex(Hex));
 }
 const FLinearColor White=FLinearColor::White, Dim=Ink(TEXT("B0C4D3")), Gold=Ink(TEXT("FFD140"));
-const TCHAR *City[] = {TEXT("HOUSTON"), TEXT("INDIANAPOLIS"), TEXT("JACKSONVILLE"), TEXT("TENNESSEE")};
-const TCHAR *Nick[] = {TEXT("MEXICANS"), TEXT("INCESTS"), TEXT("COUGARS"), TEXT("TRIGGERS")};
-const TCHAR *ID3[] = {TEXT("HOU"), TEXT("IND"), TEXT("JAX"), TEXT("TEN")};
+const TCHAR *City[] = {TEXT("HOUSTON"), TEXT("INDIANAPOLIS"), TEXT("JACKSONVILLE"), TEXT("TENNESSEE"),
+    TEXT("BUFFALO"), TEXT("MIAMI"), TEXT("NEW ENGLAND"), TEXT("NEW YORK"), TEXT("BALTIMORE"), TEXT("CINCINNATI"), TEXT("CLEVELAND"), TEXT("PITTSBURGH"), TEXT("DENVER"), TEXT("KANSAS CITY"), TEXT("LAS VEGAS"), TEXT("LOS ANGELES")};
+const TCHAR *Nick[] = {TEXT("MEXICANS"), TEXT("INCESTS"), TEXT("COUGARS"), TEXT("TRIGGERS"),
+    TEXT("CHICKENS"), TEXT("CUBANS"), TEXT("NATIONALISTS"), TEXT("PLANES"), TEXT("MURDERERS"), TEXT("BAGELS"), TEXT("BLACKS"), TEXT("SCHMEATERS"), TEXT("POTHEADS"), TEXT("CHEROKEE CHICKSAW CHICKATAW NAVAJO"), TEXT("RAPPERS"), TEXT("RICHERS")};
+using Yard::ID3;
 } // namespace
 void AYardHUD::Caption(const FString &Msg, float X, float Y, float Size, FLinearColor C, bool Display,
                        bool Centered)
 {
     if (Msg.IsEmpty())
         return;
-    FSlateFontInfo Info(Faces[Display ? 0 : 1].Get(), FMath::Max(6.f, Size * .75f * HudScale));
+    FSlateFontInfo Info(Faces[Display ? 0 : 1].Get(), FMath::Max(1.f, Size * .75f * HudScale));
     FCanvasTextItem Item({LeftEdge + X * HudScale, TopEdge + Y * HudScale}, FText::FromString(Msg), Info, C);
     Item.bCentreX = Centered;
     Item.bCentreY = true;
@@ -42,16 +49,27 @@ void AYardHUD::Stroke(float X, float Y, float A, float B, FLinearColor C, float 
     DrawLine(LeftEdge + X * HudScale, TopEdge + Y * HudScale, LeftEdge + A * HudScale, TopEdge + B * HudScale,
              C, W * HudScale);
 }
+void AYardHUD::VegasName(float X,float Y,float Size)
+{
+    const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+    auto Width=[&](const TCHAR* Text,float Height){
+        return Measure->Measure(FString(Text),FSlateFontInfo(Faces[0].Get(),Height*.75f*HudScale)).X/HudScale;
+    };
+    Caption(TEXT("RAP"),X,Y,Size,White,true,false);
+    X+=Width(TEXT("RAP"),Size);
+    Caption(TEXT("p"),X,Y+.38f*Size,.1f*Size,White,true,false);
+    Caption(TEXT("ERS"),X+Width(TEXT("p"),.1f*Size),Y,Size,White,true,false);
+}
 void AYardHUD::Crest(int Club, float X, float Y, float Size)
 {
-    auto *Tex = Art[Club == 2 ? 4 : 3].Get();
-    if (!Tex)
-        return;
-    int Regions[][4] = {{14, 80, 612, 498}, {625, 90, 615, 498}, {0, 0, 1254, 1254}, {566, 731, 680, 435}};
-    auto R = Regions[Club];
-    float W = Size, H = Size * R[3] / R[2];
-    DrawTexture(Tex, LeftEdge + (X - W * .5f) * HudScale, TopEdge + (Y - H * .5f) * HudScale, W * HudScale,
-                H * HudScale, R[0] / 1254.f, R[1] / 1254.f, R[2] / 1254.f, R[3] / 1254.f);
+    Club=Squads.brand(Club);
+    auto* Sheet=Art[3+Club/4].Get();
+    if(!Sheet){Caption(ID3[Club],X,Y,.34f*Size,White,true);return;}
+    const auto& R=Yard::ClubRegion[Club];
+    const float Aspect=Size/FMath::Max(R.W,R.H);
+    const float W=R.W*Aspect,H=R.H*Aspect;
+    DrawTexture(Sheet,LeftEdge+(X-.5f*W)*HudScale,TopEdge+(Y-.5f*H)*HudScale,W*HudScale,H*HudScale,
+                R.X/1254.f,R.Y/1254.f,R.W/1254.f,R.H/1254.f);
 }
 void AYardHUD::DrawHUD()
 {
@@ -59,7 +77,7 @@ void AYardHUD::DrawHUD()
 #if !UE_BUILD_SHIPPING
     if(FParse::Param(FCommandLine::Get(),TEXT("MotionReview")))return;
 #endif
-    if ((KitCheck && KitFrame>152) || ArenaStudy || MotionTest || !Canvas || !Follow || Art.Num() < 5)
+    if ((KitCheck && KitFrame>152) || ArenaStudy || MotionTest || !Canvas || !Follow || Art.Num() < 7)
         return;
     HudScale = FMath::Min(Canvas->SizeX / 1600.f, Canvas->SizeY / 900.f);
     if (HudScale <= 0)
@@ -95,11 +113,16 @@ void AYardHUD::DrawHUD()
         Ghost({X,-281.94,304.8},{X,281.94,304.8});
         for(double Side:{-281.94,281.94})Ghost({X,Side,304.8},{X,Side,1219.2});
     }
+    const bool Field=Overlay==EOverlay::Off && !Gathering() &&
+        (!MatchClock.enabled || MatchClock.screen==Yard::MatchRules::Field);
+    if(Field && ShowNames && !PassFilm && !PassCheck)DrawPlayerNames();
     if(Overlay==EOverlay::Off && MatchClock.enabled && (KickActive || MatchClock.screen!=Yard::MatchRules::Field))DrawFixture();
     else if(Overlay==EOverlay::Off && Gathering())DrawCalls();
     else if(Overlay==EOverlay::Off)PassHUD();
     else DrawOverlay();
+    if(Field && Practice.ended && !KickActive && Recap.Player>=0)DrawRecap();
 }
 
 #include "GameOverlay.inl"
 #include "FixtureUI.inl"
+#include "PlayerHUD.inl"

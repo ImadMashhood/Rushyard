@@ -48,7 +48,7 @@
 - TE — **Hunter Deer** (Hunter Henry) · Rank 7
 - FS — **Kevin Bytard XII** (Kevin Byard III) · Rank 8
 - LT — **Soup Campbell** (Will Campbell) · Rank 9
-- RB — **RHonda Stevensburg** (Rhamondre Stevenson) · Rank 10
+- RB — **RHhonda Stevensburg** (Rhamondre Stevenson) · Rank 10
 - WR — **Romeo Doubts** (Romeo Doubs) · Outside top 10
 - WR — **DeLuigi Douglas** (DeMario Douglas) · Outside top 10
 - LG — **Aliya Vera-Cruz** (Alijah Vera-Tucker) · Outside top 10
@@ -57,7 +57,7 @@
 
 ### 4. New York Planes
 
-- SS — **Mikka Fitzpatrick** (Minkah Fitzpatrick) · Rank 1
+- SS — **Mikka Dikzpatrick** (Minkah Fitzpatrick) · Rank 1
 - MLB — **DeLuigi Davis** (Demario Davis) · Rank 2
 - WR — **Garrett Billson** (Garrett Wilson) · Rank 3
 - RB — **Breece Alley** (Breece Hall) · Rank 4
@@ -66,7 +66,7 @@
 - RT — **Armand Moanbou** (Armand Membou) · Rank 7
 - RB — **Gaylon Allen** (Braelon Allen) · Rank 8
 - LG — **Dylan Fartham** (Dylan Parham) · Rank 9
-- QB — **Genoa Smith** (Geno Smith) · Rank 10
+- QB — **Geno Dicks** (Geno Smith) · Rank 10
 - WR — **Adonis Drake** (Adonai Mitchell) · Outside top 10
 - C — **Micheal Myers** (Josh Myers) · Outside top 10
 
@@ -77,11 +77,11 @@
 - QB — **Lamar Jackhim** (Lamar Jackson) · Rank 1
 - RB — **Derrick Lewis** (Derrick Henry) · Rank 2
 - MLB — **Roquan Shit** (Roquan Smith) · Rank 3
-- FS — **Bile Hamilton** (Kyle Hamilton) · Rank 4
+- FS — **Bile Cumilton** (Kyle Hamilton) · Rank 4
 - DT — **Bamdi Madbukele** (Nnamdi Madubuike) · Rank 5
 - WR — **Gay Flowers** (Zay Flowers) · Rank 6
 - EDGE — **Trey Hendickson** (Trey Hendrickson) · Rank 7
-- LT — **Ronnie Colelley** (Ronnie Stanley) · Rank 8
+- LT — **Ronnie Cumley** (Ronnie Stanley) · Rank 8
 - C — **Ryan Azul** (Ryan Neuzil) · Rank 9
 - CB — **Kate Wigglins** (Nate Wiggins) · Rank 10
 - QB — **Jacoby Brisket** (Jacoby Brissett) · Outside top 10
@@ -95,7 +95,7 @@
 - WR — **Da'Mar Chase** (Ja'Marr Chase) · Rank 1
 - QB — **Joe Butole** (Joe Burrow) · Rank 2
 - DT — **Dexter Morgan III** (Dexter Lawrence II) · Rank 3
-- WR — **TShirt Higgins** (Tee Higgins) · Rank 4
+- WR — **TShirt Piggins** (Tee Higgins) · Rank 4
 - RT — **Amarius Whims** (Amarius Mims) · Rank 5
 - DT — **Josh Allen** (Jonathan Allen) · Rank 6
 - EDGE — **Boy Many** (Boye Mafe) · Rank 7
@@ -134,7 +134,7 @@
 - RB — **Jaylen Ballin** (Jaylen Warren) · Rank 6
 - EDGE — **Alex Dicksmith** (Alex Highsmith) · Rank 7
 - WR — **Donkey Kong Metcalf** (DK Metcalf) · Rank 8
-- LG — **Kenny McCormick** (Mason McCormick) · Rank 9
+- LG — **Kenny McCumquick** (Mason McCormick) · Rank 9
 - QB — **Rednose Rudolph** (Mason Rudolph) · Rank 10
 - WR — **Ichael Pittman Jr.** (Michael Pittman Jr.) · Outside top 10
 - LG — **Spencer Store** (Spencer Anderson) · Outside top 10
@@ -144,13 +144,13 @@
 
 ### 9. Houston Mexicans
 
-- EDGE — **Will suckerson Jr** (Will Anderson Jr.) · Rank 1
+- EDGE — **Will Suckerson Jr** (Will Anderson Jr.) · Rank 1
 - CB — **Derek Stingy JR** (Derek Stingley Jr.) · Rank 2
 - EDGE — **Danielle Cummer** (Danielle Hunter) · Rank 3
-- QB — **CJ Round** (C.J. Stroud) · Rank 4
+- QB — **BJ Pound** (C.J. Stroud) · Rank 4
 - WR — **Nico Cummins** (Nico Collins) · Rank 5
 - TE — **Dalton Sucks** (Dalton Schultz) · Rank 6
-- CB — **Bailin Pitre** (Jalen Pitre) · Rank 7
+- CB — **Jalen Kweefre** (Jalen Pitre) · Rank 7
 - CB — **Kalamari Lassiter** (Kamari Lassiter) · Rank 8
 - MLB — **Azeez Albehere** (Azeez Al-Shaair) · Rank 9
 - RT — **Braden Dicks** (Braden Smith) · Rank 10
@@ -164,12 +164,12 @@
 
 - RB — **Jonathan Swift** (Jonathan Taylor) · Rank 1
 - CB — **Sauce Gardener** (Sauce Gardner) · Rank 2
-- CB — **Charvious Wart SR** (Charvarius Ward Sr.) · Rank 3
-- LT — **Bernhard Rainmann** (Bernhard Raimann) · Rank 4
-- WR — **Alex Piece** (Alec Pierce) · Rank 5
+- CB — **Fartious Wart SR** (Charvarius Ward Sr.) · Rank 3
+- LT — **Beenhard Rainmann** (Bernhard Raimann) · Rank 4
+- WR — **Alex Piss** (Alec Pierce) · Rank 5
 - C — **Tanor Tortolini** (Tanor Bortolini) · Rank 6
-- DT — **Grove Street** (Grover Stewart) · Rank 7
-- FS — **Cumnhim Bynum** (Camryn Bynum) · Rank 8
+- DT — **Grover Poopwart** (Grover Stewart) · Rank 7
+- FS — **Cumnhim Cyminum** (Camryn Bynum) · Rank 8
 - TE — **DidntGetMeAnyFantasyPoints Warren** (Tyler Warren) · Rank 9
 - QB — **Anthony Suckyason Sr.** (Anthony Richardson Sr.) · Rank 10
 - WR — **Laquon Treadbad** (Laquon Treadwell) · Outside top 10
@@ -179,16 +179,16 @@
 
 ### 11. Jacksonville Cougars
 
-- FS — **Jessie Waits III** (Jessie Bates III) · Rank 1
+- FS — **Jessie Beats IX** (Jessie Bates III) · Rank 1
 - EDGE — **Josh Allen III** (Josh Hines-Allen) · Rank 2
 - QB — **Trevor Ballsdance** (Trevor Lawrence) · Rank 3
 - MLB — **Fuksade Oldloon** (Foyesade Oluokun) · Rank 4
 - CB — **Travis Barker** (Travis Hunter) · Rank 5
 - WR — **George Washington** (Parker Washington) · Rank 6
 - RB — **Butthole Tootin** (Bhayshul Tuten) · Rank 7
-- WR — **Suckobi Meyers** (Jakobi Meyers) · Rank 8
+- WR — **Suckomi Meyers** (Jakobi Meyers) · Rank 8
 - CB — **Jourdan Spellmirite** (Jourdan Lewis) · Rank 9
-- SS — **Antonio San** (Antonio Johnson) · Rank 10
+- SS — **Antonio Cumson** (Antonio Johnson) · Rank 10
 - LG — **Emmanuel Pregnant** (Emmanuel Pregnon) · Outside top 10
 - C — **Jonah Moanancry** (Jonah Monheim) · Outside top 10
 - RG — **Blacks Cleveland** (Ezra Cleveland) · Outside top 10
@@ -201,7 +201,7 @@
 - RT — **JC Christian** (JC Latham) · Rank 4
 - MLB — **Credric Gay** (Cedric Gray) · Rank 5
 - WR — **Quandale Dingle** (Wan'Dale Robinson) · Rank 6
-- DT — **John Frankly Diehurts** (John Franklin-Myers) · Rank 7
+- DT — **John Sucklin-Myers** (John Franklin-Myers) · Rank 7
 - QB — **Cam Wart** (Cam Ward) · Rank 8
 - MLB — **Cody Farton** (Cody Barton) · Rank 9
 - CB — **Cor'dale Fokk** (Cor'Dale Flott) · Rank 10
@@ -229,7 +229,7 @@
 - LG — **Ben Ten** (Ben Powers) · Outside top 10
 - C — **Luke Wattinhell** (Luke Wattenberg) · Outside top 10
 
-### 14. Kansas City Cherokee Chicksaw Chickataw Navajo Injins
+### 14. Kansas City Cherokee Chicksaw Chickataw Navajo
 
 - C — **Creed Humpfree** (Creed Humphrey) · Rank 1
 - RB — **Kenneth Runner** (Kenneth Walker) · Rank 2
@@ -244,7 +244,7 @@
 - WR — **Not Worthy** (Xavier Worthy) · Outside top 10
 - LG — **Kingsley Suckmia** (Kingsley Suamataia) · Outside top 10
 
-### 15. Las Vegas Rapers
+### 15. Las Vegas Rappers
 
 - TE — **Brock Boswer** (Brock Bowers) · Rank 1
 - EDGE — **Maxx Cocky** (Maxx Crosby) · Rank 2

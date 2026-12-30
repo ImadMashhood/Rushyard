@@ -72,6 +72,7 @@ struct FPhysicalPair
     bool Limp=false, Recovering=false, HandingBack=false;
     int ReleaseTick=0;
     float ReleaseClock=0, StartWeight=0, OtherWeight=0, Stability[5]{};
+    bool DriveHit=false;
     int Flight[2]{}, Event=0, DiveMask=0;
     bool NoProbe=false;
     FPhysicalPose Prone{};
@@ -85,6 +86,9 @@ struct FPhysicalPair
     int HeavyMask=0, HurdleMask=0;
     float DownFraction=1.f;
     float CoverageLoad=0.f;
+    // Integrated world impulses (N s), left arch, right arch, helmet.
+    FVector KitLoad[16][3]{};
+    uint8 MissingKit[16]{}; // bit 0 is the guard, bit 1 is the shell
     bool Securing=false;
     void SecureStep(Yard::V Velocity);
     float Influence(int I) const {

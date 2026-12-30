@@ -41,9 +41,12 @@ void FTurfWear::Reset()
 
 void AYardHUD::BindTracks(UProceduralMeshComponent* Surface)
 {
-    if(Tracks)
+    if(Tracks || Stains)
         if(auto* MI=Surface->CreateDynamicMaterialInstance(0))
-            MI->SetTextureParameterValue(TEXT("Tracks"),Tracks);
+        {
+            if(Tracks)MI->SetTextureParameterValue(TEXT("Tracks"),Tracks);
+            if(Stains)MI->SetTextureParameterValue(TEXT("Stains"),Stains);
+        }
 }
 
 // Integrate a short contact patch along the actual path between two low samples.

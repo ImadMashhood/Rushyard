@@ -1,4 +1,6 @@
 #include "YardMode.h"
+#include "SouthUniforms.h"
+#include "ClubCodes.h"
 #include "Components/PoseableMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -6,6 +8,7 @@
 #include "Camera/CameraComponent.h"
 #include "UnrealClient.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
 
 // Foundry Park. All field and stadium dimensions are in centimetres.
 namespace Foundry
@@ -103,6 +106,36 @@ struct Batch
         Mesh->SetMaterial(Section,M);
     }
 };
+// Five-column stadium lettering, shared by the end zone and video board.
+// Combine each lit span into one quad, with the club colors behind it.
+void Wordmark(Batch& Mesh,int Club,V At,V Right,V Up)
+{
+    static constexpr uint8 Rows[][7]={
+        {14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{15,16,16,16,16,16,15},
+        {30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},
+        {15,16,16,23,17,17,14},{17,17,17,31,17,17,17},{31,4,4,4,4,4,31},
+        {31,2,2,2,2,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},
+        {17,27,21,21,17,17,17},{17,25,25,21,19,19,17},{14,17,17,17,17,17,14},
+        {30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},
+        {15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},
+        {17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},
+        {17,17,10,4,4,4,4},{31,1,2,4,8,16,31}};
+    const auto* Code=Yard::ID3[Club];
+    const int Count=FCString::Strlen(Code);
+    Right/=17.;Up/=7.;
+    for(int I=0;I<Count;++I)for(int Row=0;Row<7;++Row)
+    {
+        const int Bits=Rows[Code[I]-'A'][Row];
+        for(int Col=0;Col<5;)
+        {
+            if(!(Bits&(16>>Col))){++Col;continue;}
+            const int Start=Col++;
+            while(Col<5 && (Bits&(16>>Col)))++Col;
+            const double Offset=(I-.5*Count)*6+(Start+Col+1)*.5;
+            Mesh.Panel(At+Right*Offset+Up*(3-Row),Right*(Col-Start),Up,White);
+        }
+    }
+}
 UProceduralMeshComponent* Part(AActor* Rig,USceneComponent* Root,bool Shadows=false)
 {
     auto* C=NewObject<UProceduralMeshComponent>(Rig);
@@ -823,11 +856,11 @@ void SkyDome(Batch& Sky)
 void AYardHUD::BuildStadium(AActor* Rig,USceneComponent* Base)
 {
     using namespace Foundry;
-    Batch Turf,Floor,Equipment,LED,Glow,Iron,Stone,Sky,Market;
+    Batch Turf,Floor,SidelineGear,LED,Glow,Iron,Stone,Sky,Market;
     Batch Posts[2];
     Batch WhitePaint;
-    Ground(Turf,Floor,WhitePaint,Equipment,Posts);
-    Sidelines(Equipment);
+    Ground(Turf,Floor,WhitePaint,SidelineGear,Posts);
+    Sidelines(SidelineGear);
     SkyDome(Sky);
     FRandomStream Random(7819);
     // Keep seat spacing and spectator height independent of playing area.
@@ -890,7 +923,7 @@ void AYardHUD::BuildStadium(AActor* Rig,USceneComponent* Base)
     auto* PermanentLines=Part(Rig,Base);
     WhitePaint.Submit(PermanentLines,0,TEXT("FieldPaint"));
     BindTracks(PermanentLines);
-    Equipment.Submit(Part(Rig,Base,true),0,TEXT("Structure"));
+    SidelineGear.Submit(Part(Rig,Base,true),0,TEXT("Structure"));
     auto* Facade=Part(Rig,Base);
     Stone.Submit(Facade,0,TEXT("Structure"));
     Iron.Submit(Part(Rig,Base),0,TEXT("Structure"));
@@ -907,35 +940,43 @@ void AYardHUD::RefreshStadium()
     using namespace Foundry;
     if(!StadiumSigns)return;
     const double HalfWidth=Yard::Sideline*100.;
-    const int Key=((((Choice[0]*4+Choice[1])*10+Game.score[0])*10+Game.score[1])*6+Game.down);
+    const int Key=((((Squads.brand(Choice[0])*Yard::MatchSlots+Squads.brand(Choice[1]))*10+Game.score[0])*10+Game.score[1])*6+Game.down);
     const bool Scored=Game.call==Yard::Touchdown&&(Game.phase==Yard::Dead||Game.phase==Yard::Final);
     const int State=HashCombineFast(uint32(Key*2+int(Scored)),
         uint32(FMath::RoundToInt(Game.spot*100))*10000u+uint32(FMath::RoundToInt(Game.goal*100)));
     if(State==StadiumKey)return;
     StadiumKey=State;
     Batch Zones,Signs,Markers,Ribbons;
+    auto RGB=[](const char* Hex){return uint32(FCString::Strtoi(UTF8_TO_TCHAR(Hex),nullptr,16));};
     Zones.bGround=true;
     for(double D:{-1.,1.})
     {
         const V O=X*D,R=Y*D;
-        const int Team=Choice[D<0?0:1];
+        const int Team=Squads.brand(Choice[D<0?0:1]);
         V End=Center+O*((Length+Zone)*.5);
-        Zones.Panel(End,R*(2*HalfWidth),O*Zone,White,{0,(Team+.006)/4.,1,.247});
+        const auto& Uniform=South::Colors[Team];
+        const uint32 ColorCode=RGB(Uniform.Jersey);
+        Zones.Panel(End,R*(2*HalfWidth),O*Zone,White,{0,(Team+.006)/Yard::ClubCount,1,.988/Yard::ClubCount});
         // A pair of home/away ribbons marks the team sides of the park.
-        constexpr uint32 ClubColors[]={0xb51b38,0x5146ee,0x008879,0x67ccfe};
         for(double Edge:{-1.,1.})
         {
             const double W=BowlX-Radius;
             const V Rail=Center+Y*Edge*(BowlY+1054)+O*(W*.5);
-            Ribbons.Panel(Rail+U*1012,X*(W-1),U*12,ClubColors[Team],{},.055);
-            Ribbons.Panel(Rail+U*910,X*(W-1),U*8,ClubColors[Team],{},.055);
+            Ribbons.Panel(Rail+U*1012,X*(W-1),U*12,ColorCode,{},.055);
+            Ribbons.Panel(Rail+U*910,X*(W-1),U*8,ColorCode,{},.055);
         }
         V Screen=Wall(D);
         for(int J=0;J<2;J++)
         {
-            int T=Choice[J],Points=FMath::Clamp(Game.score[J],0,9);
+            int T=Squads.brand(Choice[J]),Points=FMath::Clamp(Game.score[J],0,9);
             double Side=J?1:-1;
-            Signs.Panel(Screen+R*Side*1075+U*101,R*1235,U*725,White,Stamp(T*1024,0,1024,512));
+            if(T>=4)
+            {
+                const V Tile=Screen+R*Side*1075+U*101;
+                Markers.Panel(Tile,R*1235,U*725,RGB(South::Colors[T].Jersey));
+                Wordmark(Markers,T,Tile-O*2,R*875,U*403);
+            }
+            else Signs.Panel(Screen+R*Side*1075+U*101,R*1235,U*725,White,Stamp(T*1024,0,1024,512));
             Signs.Panel(Screen+R*Side*234+U*101,R*328,U*516,White,Stamp(Points*256,768,256,366));
 
         }
@@ -958,19 +999,25 @@ void AYardHUD::RefreshStadium()
         Markers.Tube(Line+U*166-Y*9,Line+U*166+Y*9,21,Ink,24);
         Markers.Tube(Line+U*166-Y*10,Line+U*166+Y*10,13,0xff5208,24);
     }
+    StadiumSigns->ClearMeshSection(0);
+    StadiumSigns->ClearMeshSection(4);
     Zones.Submit(StadiumSigns,0,TEXT("Endzones"));
-    BindTracks(StadiumSigns);
+    if(Zones.P.Num())BindTracks(StadiumSigns);
     Signs.Submit(StadiumSigns,1,TEXT("Board"));
     Markers.Submit(StadiumSigns,2,TEXT("Structure"));
     Ribbons.Submit(StadiumSigns,3,TEXT("Light"));
 }
 
+#include "GearCheck.inl"
 // Deterministic environment review using the same world and materials as kickoff.
 void AYardHUD::ArenaCamera()
 {
     using namespace Foundry;
     ++TestFrame;
     if(FieldGuide)FieldGuide->SetVisibility(false);
+#if !UE_BUILD_SHIPPING
+    if(KitCheck && FParse::Param(FCommandLine::Get(),TEXT("GearCheck"))){EquipmentReview();return;}
+#endif
     if(KitCheck)
     {
         // The same live wardrobe, numbering and skinning as gameplay. Four

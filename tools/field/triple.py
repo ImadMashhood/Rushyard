@@ -14,6 +14,7 @@ from field import world
 from landing import Landing, tone
 from rise import Rise
 from single import pads
+from equipment import Equipment
 
 TRIPLE = 1 << 16
 EXTRA = HEADER + 4*WIDTH
@@ -101,6 +102,7 @@ class Pile(Landing):
 class Triple(Pair):
     def __init__(self,net):
         super().__init__(net,world(3,uniforms))
+        self.equipment=Equipment(self.m,3)
         self.orig=np.array([1,54,107])
         self.ids=self.orig[:,None]+INDEX
         self.disabled=np.zeros(3,bool)
@@ -196,6 +198,7 @@ class Triple(Pair):
     def update(self,cmd):
         if len(cmd)!=FRAME:
             raise ValueError('Invalid triple contact packet length')
+        self.equipment.fit(self.m,cmd[9])
         if cmd[0]==3:
             self.launch(cmd)
         elif int(cmd[1])!=self.tick+1:
@@ -212,11 +215,14 @@ class Triple(Pair):
         # The precise whistle fraction only matters before everyone lands.
         # Once settled, batch integration up to each balance correction.
         batch=4 if np.max(self.downed)<999 else 1
+        self.equipment.impulse.fill(0)
         for step in range(0,8,batch):
             if step%4==0:
                 for rise in self.landing.rising.values():
                     rise.support(self)
             mj.mj_step(m,d,nstep=batch)
+            if cmd[9]>=2 and batch==1:
+                self.equipment.sample(m,d)
             if batch==4 or not d.ncon:
                 continue
             ab=d.contact.geom[d.contact.dist<=0]

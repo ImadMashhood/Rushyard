@@ -39,7 +39,11 @@ inline float tackleMatchup(const Drive& g,int runner,int defender)
     const auto& carrier=g.ability(runner);
     const auto& stop=g.ability(defender);
     const float power=g.force[offense(runner)?g.side:1-g.side][g.m[runner].id];
-    return .65f*carrier.secure+.35f*80.f*power-(.72f*stop.tackle+.28f*stop.impact);
+    // Timed actions modify leverage only when a real collision occurs.
+    const float arm=g.shove>.055f && g.shove<.395f && runner==g.carrier?5.f:0.f;
+    const float pad=g.clock<g.powerUntil ? (runner==g.powerSlot ? 6.f : defender==g.powerSlot ? -6.f : 0.f) : 0.f;
+    return arm+pad+.65f*carrier.secure+.35f*80.f*power-(.72f*stop.tackle+.28f*stop.impact)
+           -9.f*(g.leverage(defender)-1.f);
 }
 
 // Used only when the physical controller is offline. Mirror the entry
@@ -54,7 +58,7 @@ inline bool shedOffline(Drive& g,int runner,int defender,bool diving,bool evadin
     const float edge=lo(1.f,speed/5.f)*(1.f-alignment);
     const float advantage=.46f*edge-.21f+.019f*tackleMatchup(g,runner,defender)+.037f*(speed-4.f)
                            -.055f*closing-.18f*alignment;
-    if(speed<1.25f || advantage+(evading?.16f:0.f)<(diving?.65f:.49f))return false;
+    if(speed<1.25f || advantage+(evading?.16f:0.f)<(diving?.57f:.42f))return false;
     r.v=r.v*limit(.81f-.035f*closing,.46f,.81f);
     r.contact=.18f;
     d.v={};

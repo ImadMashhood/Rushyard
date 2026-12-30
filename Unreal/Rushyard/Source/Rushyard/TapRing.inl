@@ -1,7 +1,7 @@
         // Outside is always the user, inside is the other side, including returns.
         const int Mine=ControlSeat==1?1:0;
         const auto Blue=Ink(TEXT("48BFFF")),Red=Ink(TEXT("FF7159")),Track=Ink(TEXT("384655"));
-        constexpr float X=800,Y=676;
+        constexpr float X=1280,Y=676;
         const float Hit=Contest.Pulse[Mine];
         const bool Result=Contest.HoldResult>0;
         const bool Won=Contest.DefenderWins==(Mine==1);
@@ -31,13 +31,13 @@
         }
         Disc(X,Y,41+8*Hit,Result?(Won?Volt:Red):Blue);
         Caption(TEXT("X"),X,Y,49+15*Hit,Coal,true);
-        Slab(638,532,315,34,9,Coal);
-        Caption(Contest.Name(),X,549,Contest.Style==FDuelContest::Double?16:21,Paper,true);
-        Slab(705,789,181,35,8,Coal);
-        Caption(Result?(Won?TEXT("WON"):TEXT("LOST")):TEXT("TAP  X"),X,806,22,Result&&!Won?Red:Volt,true);
+        Slab(X-162,Y-144,315,34,9,Coal);
+        Caption(Contest.Name(),X,Y-127,Contest.Style==FDuelContest::Double?16:21,Paper,true);
+        Slab(X-95,Y+113,181,35,8,Coal);
+        Caption(Result?(Won?TEXT("WON"):TEXT("LOST")):TEXT("TAP  X"),X,Y+130,22,Result&&!Won?Red:Volt,true);
         for(int K=0;K<2;++K)
         {
-            const float Left=K?928:543;
+            const float Left=X+(K?128:-257);
             Slab(Left,Y-21,122,42,7,Coal);
             Caption(FString::Printf(TEXT("%s  %d%%"),K?TEXT("CPU"):TEXT("YOU"),
                 FMath::RoundToInt(Contest.Progress[K?1-Mine:Mine]*100)),Left+64,Y,19,K?Red:Volt,true);

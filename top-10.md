@@ -55,13 +55,13 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 7. TE — **Hunter Deer** (Hunter Henry)
 8. FS — **Kevin Bytard XII** (Kevin Byard III)
 9. LT — **Soup Campbell** (Will Campbell)
-10. RB — **RHonda Stevensburg** (Rhamondre Stevenson)
+10. RB — **RHhonda Stevensburg** (Rhamondre Stevenson)
 
 #### 4. New York Planes
 
 [New York Jets](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/ny-jets/18)
 
-1. SS — **Mikka Fitzpatrick** (Minkah Fitzpatrick)
+1. SS — **Mikka Dikzpatrick** (Minkah Fitzpatrick)
 2. MLB — **DeLuigi Davis** (Demario Davis)
 3. WR — **Garrett Billson** (Garrett Wilson)
 4. RB — **Breece Alley** (Breece Hall)
@@ -70,7 +70,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 7. RT — **Armand Moanbou** (Armand Membou)
 8. RB — **Gaylon Allen** (Braelon Allen)
 9. LG — **Dylan Fartham** (Dylan Parham)
-10. QB† — **Genoa Smith** (Geno Smith)
+10. QB† — **Geno Dicks** (Geno Smith)
 
 ### AFD North
 
@@ -81,11 +81,11 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 1. QB — **Lamar Jackhim** (Lamar Jackson)
 2. RB — **Derrick Lewis** (Derrick Henry)
 3. MLB — **Roquan Shit** (Roquan Smith)
-4. FS — **Bile Hamilton** (Kyle Hamilton)
+4. FS — **Bile Cumilton** (Kyle Hamilton)
 5. DT — **Bamdi Madbukele** (Nnamdi Madubuike)
 6. WR — **Gay Flowers** (Zay Flowers)
 7. EDGE — **Trey Hendickson** (Trey Hendrickson)
-8. LT — **Ronnie Colelley** (Ronnie Stanley)
+8. LT — **Ronnie Cumley** (Ronnie Stanley)
 9. C — **Ryan Azul** (Ryan Neuzil)
 10. CB — **Kate Wigglins** (Nate Wiggins)
 
@@ -96,7 +96,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 1. WR — **Da'Mar Chase** (Ja'Marr Chase)
 2. QB — **Joe Butole** (Joe Burrow)
 3. DT — **Dexter Morgan III** (Dexter Lawrence II)
-4. WR — **TShirt Higgins** (Tee Higgins)
+4. WR — **TShirt Piggins** (Tee Higgins)
 5. RT — **Amarius Whims** (Amarius Mims)
 6. DT — **Josh Allen** (Jonathan Allen)
 7. EDGE — **Boy Many** (Boye Mafe)
@@ -131,7 +131,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 6. RB — **Jaylen Ballin** (Jaylen Warren)
 7. EDGE — **Alex Dicksmith** (Alex Highsmith)
 8. WR — **Donkey Kong Metcalf** (DK Metcalf)
-9. LG — **Kenny McCormick** (Mason McCormick)
+9. LG — **Kenny McCumquick** (Mason McCormick)
 10. QB† — **Rednose Rudolph** (Mason Rudolph)
 
 ### AFD South
@@ -140,13 +140,13 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Houston Texans](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/houston-texans/32)
 
-1. EDGE — **Will suckerson Jr** (Will Anderson Jr.)
+1. EDGE — **Will Suckerson Jr** (Will Anderson Jr.)
 2. CB — **Derek Stingy JR** (Derek Stingley Jr.)
 3. EDGE — **Danielle Cummer** (Danielle Hunter)
-4. QB — **CJ Round** (C.J. Stroud)
+4. QB — **BJ Pound** (C.J. Stroud)
 5. WR — **Nico Cummins** (Nico Collins)
 6. TE — **Dalton Sucks** (Dalton Schultz)
-7. CB — **Bailin Pitre** (Jalen Pitre)
+7. CB — **Jalen Kweefre** (Jalen Pitre)
 8. CB — **Kalamari Lassiter** (Kamari Lassiter)
 9. MLB — **Azeez Albehere** (Azeez Al-Shaair)
 10. RT — **Braden Dicks** (Braden Smith)
@@ -157,12 +157,12 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 1. RB — **Jonathan Swift** (Jonathan Taylor)
 2. CB — **Sauce Gardener** (Sauce Gardner)
-3. CB — **Charvious Wart SR** (Charvarius Ward Sr.)
-4. LT — **Bernhard Rainmann** (Bernhard Raimann)
-5. WR — **Alex Piece** (Alec Pierce)
+3. CB — **Fartious Wart SR** (Charvarius Ward Sr.)
+4. LT — **Beenhard Rainmann** (Bernhard Raimann)
+5. WR — **Alex Piss** (Alec Pierce)
 6. C — **Tanor Tortolini** (Tanor Bortolini)
-7. DT — **Grove Street** (Grover Stewart)
-8. FS — **Cumnhim Bynum** (Camryn Bynum)
+7. DT — **Grover Poopwart** (Grover Stewart)
+8. FS — **Cumnhim Cyminum** (Camryn Bynum)
 9. TE — **DidntGetMeAnyFantasyPoints Warren** (Tyler Warren)
 10. QB† — **Anthony Suckyason Sr.** (Anthony Richardson Sr.)
 
@@ -170,16 +170,16 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Jacksonville Jaguars](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/jacksonville-jaguars/17)
 
-1. FS — **Jessie Waits III** (Jessie Bates III)
+1. FS — **Jessie Beats IX** (Jessie Bates III)
 2. EDGE — **Josh Allen III** (Josh Hines-Allen)
 3. QB — **Trevor Ballsdance** (Trevor Lawrence)
 4. MLB — **Fuksade Oldloon** (Foyesade Oluokun)
 5. CB — **Travis Barker** (Travis Hunter)
 6. WR — **George Washington** (Parker Washington)
 7. RB — **Butthole Tootin** (Bhayshul Tuten)
-8. WR — **Suckobi Meyers** (Jakobi Meyers)
+8. WR — **Suckomi Meyers** (Jakobi Meyers)
 9. CB — **Jourdan Spellmirite** (Jourdan Lewis)
-10. SS — **Antonio San** (Antonio Johnson)
+10. SS — **Antonio Cumson** (Antonio Johnson)
 
 #### 12. Tennessee Triggers
 
@@ -191,7 +191,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 4. RT — **JC Christian** (JC Latham)
 5. MLB — **Credric Gay** (Cedric Gray)
 6. WR — **Quandale Dingle** (Wan'Dale Robinson)
-7. DT — **John Frankly Diehurts** (John Franklin-Myers)
+7. DT — **John Sucklin-Myers** (John Franklin-Myers)
 8. QB — **Cam Wart** (Cam Ward)
 9. MLB — **Cody Farton** (Cody Barton)
 10. CB — **Cor'dale Fokk** (Cor'Dale Flott)
@@ -213,7 +213,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 9. EDGE — **Jonathon Pooper** (Jonathon Cooper)
 10. QB† — **Bo Dix** (Bo Nix)
 
-#### 14. Kansas City Cherokee Chicksaw Chickataw Navajo Injins
+#### 14. Kansas City Cherokee Chicksaw Chickataw Navajo
 
 [Kansas City Chiefs](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/kansas-city-chiefs/9)
 
@@ -228,7 +228,7 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 9. EDGE — **George Suckopolis** (George Karlaftis)
 10. CB — **Mansoor Wrestler** (Mansoor Delane)
 
-#### 15. Las Vegas Rapers
+#### 15. Las Vegas Rappers
 
 [Las Vegas Raiders](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/las-vegas-raiders/23)
 

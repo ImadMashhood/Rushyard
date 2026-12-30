@@ -20,7 +20,7 @@ class Flat(BasePen):
   p=self.loop[-1]
   for t in [.33,.67,1]:self.loop.append(tuple((1-t)**2*o+2*(1-t)*t*q+t*t*r for o,q,r in zip(p,a,b)))
  def _closePath(self):self.geom=self.geom.symmetric_difference(sh.Polygon(self.loop).buffer(0))
-@functools.lru_cache(None)
+@functools.lru_cache(240)
 def letters(msg,height,width):
  x=0;g=[]
  for c in msg:
@@ -28,7 +28,7 @@ def letters(msg,height,width):
  geom=sh.union_all(g)
  l,b,r,t=geom.bounds
  return affinity.scale(affinity.translate(geom,-(l+r)/2,-b),min(width/(r-l),height/(t-b)*1.09),height/(t-b),origin=(0,0))
-@functools.lru_cache(None)
+@functools.lru_cache(150000)
 def project(y,z,side,lift):
  levels=[(118,13.7,16.6),(123.5,14.5,18),(131,15.9,20.2),(138,17.7,22.8),(146,18.3,26),(153,17.5,29.5),(158,15.8,30.5)]
  for (z1,a,b),(z2,c,d) in zip(levels,levels[1:]):
@@ -38,9 +38,9 @@ def project(y,z,side,lift):
  t=atan2(u/ry,side*h);m=z*.01
  ripple=exp(-((m-1.129)/.117)**2)*(.5*sin(142*m+3*cos(4*t)+sin(t))+.3*cos(251*m-3*sin(5*t)))+.25*sin(19*t+7*m)*sin(t)**2
  return (2.4+side*(rx*h+lift+ripple*h),u,z)
-@functools.lru_cache(None)
-def panel(msg,side,layer,team):
- numbers=msg.isdigit()
+@functools.lru_cache(640)
+def panel(msg,side,layer,team,as_name=False):
+ numbers=msg.isdigit() and not as_name
  patch=stamp(msg,team) if numbers else letters(msg,3.7,26)
  if layer:patch=patch.buffer(.48,quad_segs=2)
  points={};inds=[]
@@ -57,11 +57,21 @@ def panel(msg,side,layer,team):
    strip=piece.intersection(sh.box(l-1,j*3,r+1,(j+1)*3))
    for tri in sh.constrained_delaunay_triangles(strip).geoms:add(*list(tri.exterior.coords)[:3])
  return struct.pack('<iii',side,len(points),len(inds))+b''.join(struct.pack('3f',*p) for p in points)+struct.pack(f'<{len(inds)}i',*inds)
-entries=re.findall(r'\{"([^"]+)",(\d+),',(root/'Source/Rushyard/Rosters.h').read_text())
-assert len(entries)==40
-with (root/'Content/Data/Lettering.bin').open('wb') as out:
- for i,(name,num) in enumerate(entries):
-  family=name.split(' ',1)[-1].upper()[:13]
-  city=['HOUSTON','INDIANAPOLIS','JACKSONVILLE','TENNESSEE'][i//10]
-  parts=b''.join(panel(msg,side,layer,i//10) for side,label in [(1,city),(-1,family)] for msg,layer in [(num,0),(num,1),(label,0)])
-  out.write(struct.pack('i',len(parts))+parts)
+
+if __name__=='__main__':
+ entries=re.findall(r'\{"([^"]+)",(\d+),',(root/'Source/Rushyard/Rosters.h').read_text())
+ cities=['HOUSTON','INDIANAPOLIS','JACKSONVILLE','TENNESSEE',
+         'BUFFALO','MIAMI','NEW ENGLAND','NEW YORK',
+         'BALTIMORE','CINCINNATI','CLEVELAND','PITTSBURGH',
+         'DENVER','KANSAS CITY','LAS VEGAS','LOS ANGELES']
+ assert len(entries)==10*len(cities)
+ (root/'Content/League').mkdir(exist_ok=True)
+ # The four base cuts share pad geometry. Keep the legacy atlas for drills.
+ for path,start,stop in [('Data/Lettering.bin',0,40),('League/Expansion.bin',40,len(entries))]:
+  with (root/'Content'/path).open('wb') as out:
+   for i in range(start,stop):
+    name,num=entries[i]
+    family=name.split(' ',1)[-1].upper().strip()[:13]
+    city=cities[i//10]
+    parts=b''.join(panel(msg,side,layer,(i//10)%4) for side,label in [(1,city),(-1,family)] for msg,layer in [(num,0),(num,1),(label,0)])
+    out.write(struct.pack('i',len(parts))+parts)

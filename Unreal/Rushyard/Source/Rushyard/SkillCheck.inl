@@ -84,7 +84,7 @@
             if(Test<4 || Test==8 || Test==9)Input(81,PassKeys[Test<4?Test:Test-7],18);
             if(Test>=10)
             {
-                if(Test>10)Input(35,EKeys::Gamepad_LeftTrigger,66);
+                if(!Modern && Test>10)Input(35,EKeys::Gamepad_LeftTrigger,66);
                 Input(74,PadKeys[Test-10],18);
             }
             if(Test==8 || Test==12)Input(109,EKeys::R);

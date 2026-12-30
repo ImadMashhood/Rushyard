@@ -116,7 +116,9 @@ def dress(g, team):
         r+=.002*exp(-((z-1.405)/.052)**2)*sin(304*z+7*cos(t))
         return (.013+r*cos(t),sign*(axis+.91*r*sin(t)),
                 z+.012*cos(t)*max(0,1-(z-1.355)*5))
+    g['cap_vertices']=[]
     for sign,tag in [(1,'A'),(-1,'B')]:
+        start=len(verts)
         arm='Bicep'+tag
         if team==0:
             # Two notched points curl up the pad and taper into a gold edge.
@@ -174,6 +176,7 @@ def dress(g, team):
                     x,y,h=cap(z+.90*radius*sin(a),phi,sign)
                     return x+.003*cos(phi),y+.003*sign*sin(phi),h
                 grid(arm,rosette,'Gold' if k%3==0 else 'Jersey',13,1,sign>0)
+        g['cap_vertices'].extend(range(start,len(verts)))
         # Wrist strap, contrasting seams and stitched elbow cuff.
         loft('Fore'+tag,[(z,r,.81*r,x,sign*.35) for z,r,x in
              ((.924,.051,.074),(.928,.052,.073),(.945,.050,.069),(.949,.048,.067))],

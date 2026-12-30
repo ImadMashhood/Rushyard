@@ -31,6 +31,14 @@ int main()
         }
         r.p={0,22};r.v={0,7};
         d.p={0,22.6f};d.v={0,-6};
+        const int team=Yard::offense(defender)?g.side:1-g.side;
+        const float neutral=tackleMatchup(g,runner,defender);
+        auto& strength=g.force[team][d.id];
+        strength=.85f;
+        assert(tackleMatchup(g,runner,defender)>neutral);
+        strength=1.25f;
+        assert(tackleMatchup(g,runner,defender)<neutral);
+        strength=1.f;
         assert(!shedOffline(g,runner,defender,true,false));
         d.p={0,21.4f};d.v={0,8};
         // Speed alone no longer beats an equally matched pursuit tackle.

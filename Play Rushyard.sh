@@ -7,6 +7,13 @@ if [[ -n ${DISPLAY:-} && -z ${SDL_VIDEO_DRIVER:-} && -z ${SDL_VIDEODRIVER:-} ]];
     export SDL_VIDEO_DRIVER=x11,wayland
 fi
 game=Builds/OneHit/Linux/Rushyard.sh
+if [[ ${RUSH_MOTION_TRIAL:-0} == 1 ]]; then
+    game=Builds/Motion/Linux/Rushyard.sh
+    if [[ ! -x $game ]]; then
+        echo "Build the trial with RUSH_MOTION_TRIAL=1 tools/package-linux.sh first." >&2
+        exit 1
+    fi
+fi
 if [[ ! -x $game ]]; then
     echo "Build Rushyard with tools/package-linux.sh first." >&2
     exit 1

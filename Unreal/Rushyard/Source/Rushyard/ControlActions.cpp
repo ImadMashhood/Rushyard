@@ -11,12 +11,12 @@ void AYardHUD::AdjustControl(int Delta)
             Swap(ContextKeys[I],ContextKeys[MenuRow]);
         ContextKeys[MenuRow]=Next;
     }
-    else if(MenuRow==3)SwapActionPad=!SwapActionPad;
+    else if(MenuRow==3)PadLayout=(PadLayout+Delta+3)%3;
     else if(MenuRow==4)JumpLayout=!JumpLayout;
     else if(MenuRow==5)
     {
         for(int I=0;I<3;++I)ContextKeys[I]=I;
-        SwapActionPad=JumpLayout=false;
+        PadLayout=0;JumpLayout=false;
     }
     else {EnterOverlay(EOverlay::Pause,3);return;}
     CueField(TEXT("Choose"),.45f);
@@ -25,13 +25,18 @@ void AYardHUD::AdjustControl(int Delta)
 void AYardHUD::ReadContextControls()
 {
     using P=Yard::PassPractice;
-    if(!GameFlow || Practice.ended || Contest.Racing || Contest.Striking())return;
+    if((!GameFlow && !FootballPad()) || Practice.ended || Contest.Racing || Contest.Striking())return;
     auto Edge=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     const FKey Bindings[]={EKeys::F,EKeys::G,EKeys::LeftControl,EKeys::Z,EKeys::U,EKeys::MiddleMouseButton};
-    const bool MainAction=Edge(Bindings[ContextKeys[0]]) || Edge(SwapActionPad?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_LeftShoulder);
-    const bool PlayBall=Edge(Bindings[ContextKeys[1]]) || Edge(EKeys::Gamepad_RightTrigger);
+    const bool Modern=FootballPad();
+    const bool Keyboard=Edge(Bindings[ContextKeys[0]]);
+    const bool LegacyAction=!Modern && Edge(SwapPad()?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_LeftShoulder);
+    const bool ThrowAway=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_RightThumbstick));
+    const bool Swat=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_FaceButton_Left));
+    const bool PlayBall=Edge(Bindings[ContextKeys[1]]) || Edge(EKeys::Gamepad_FaceButton_Top) || (!Modern && Edge(EKeys::Gamepad_RightTrigger));
     ProtectHeld=ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
-        (PlayerOwner->IsInputKeyDown(Bindings[ContextKeys[2]]) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger));
+        (PlayerOwner->IsInputKeyDown(Bindings[ContextKeys[2]]) ||
+         PlayerOwner->IsInputKeyDown(Modern?EKeys::Gamepad_RightShoulder:EKeys::Gamepad_LeftTrigger));
     if(Practice.phase==P::Ready)
     {
         const bool Shift=Edge(EKeys::M)||Edge(EKeys::Gamepad_DPad_Left);
@@ -63,7 +68,7 @@ void AYardHUD::ReadContextControls()
         }
         return;
     }
-    if(!PlayCorner && Practice.phase==P::Reading && MainAction && !Game.committed &&
+    if(!PlayCorner && Practice.phase==P::Reading && ThrowAway && !Game.committed &&
         (RunCall<0 && (!Yard::Calls::relay(Practice.script)||RelayStep<0)) &&
         !Backfield.exchange && !DuelMoves[0].Kind)
     {
@@ -73,12 +78,17 @@ void AYardHUD::ReadContextControls()
         Practice.type=P::Bullet;
         return;
     }
-    if(PlayCorner && Practice.phase==P::Flight && !HasPick() && (MainAction || PlayBall))
+    if(PlayCorner && Practice.phase==P::Flight && !HasPick() && ((Swat && (!Modern || Practice.airborne || Keyboard)) || PlayBall))
     {
         auto& Defender=CoverFor(UserCorner);
-        if(Defender.active && !Defender.stopped())Defender.playIntent=MainAction?-1:1;
+        if(Defender.active && !Defender.stopped())
+        {
+            Defender.playIntent=PlayBall?1:-1;
+            Defender.two=PlayBall;
+            if(PlayBall)AirDivePressed=false;
+        }
     }
-    if(ControlSeat==1 && MainAction && Game.clock>=NextShed)
+    if(ControlSeat==1 && (Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_LeftShoulder))) && Game.clock>=NextShed)
     {
         const int I=UserSlot(),J=Game.block[I].other;
         if(J>=0 && Game.block[I].age>.06f)
@@ -92,6 +102,12 @@ void AYardHUD::ReadContextControls()
             NextShed=Game.clock+.68f;
         }
     }
+    if(Modern && ControlSeat==1 && PassDuel() && !Backfield.fumbled &&
+       Edge(EKeys::Gamepad_RightShoulder) && Game.clock>StripUntil+.42f)
+    {
+        StripSlot=UserSlot();
+        StripUntil=Game.clock+.32f;
+    }
     if(ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
-       Physical.Tick<0 && (Edge(EKeys::L)||Edge(SwapActionPad?EKeys::Gamepad_LeftShoulder:EKeys::Gamepad_FaceButton_Right)) && StyleBeat<=0)CallFlourish();
+       Physical.Tick<0 && (Edge(EKeys::L)||Edge((Modern || SwapPad())?EKeys::Gamepad_LeftShoulder:EKeys::Gamepad_FaceButton_Right)) && StyleBeat<=0)CallFlourish();
 }

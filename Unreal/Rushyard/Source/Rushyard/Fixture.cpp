@@ -10,11 +10,14 @@ using Chain=Yard::PracticeSeries;
 
 void AYardHUD::StartFixture()
 {
+    Equipment.ResetMatch();
     if(Tracks)TurfWear.Reset();
     MatchClock.start(Choice[0],Choice[1]);
+    // Decode both benches before kickoff so a new face never stalls a live play.
+    for(int Club:Choice)for(int I=0;I<10;++I)PortraitAtlas(Squads.player(Club,I));
     OpeningDefense=PlayCorner;
     LocalClub=Choice[int(PlayCorner)];
-    Downs={};Stats={};Downs.home=Choice[0];BreakNotice=0;
+    Downs={};Stats={};Downs.home=Squads.active?Squads.clubs[0]:Choice[0];BreakNotice=0;
     PutUnit(Choice[1],35*Yard::YardMetres,true);
     StartKick(ST::Kickoff);
 }
@@ -96,8 +99,7 @@ bool AYardHUD::FixtureTick(float Dt)
         {
             if(OK)
             {
-                Choice[0]=M.openingReceiver;Choice[1]=M.other;PlayCorner=OpeningDefense;
-                StartFixture();
+                OpenHome();
             }
             return true;
         }
@@ -317,7 +319,7 @@ void AYardHUD::TickKick(float Dt)
         if(Stick.length()<=.19f)Stick={};
         if(Stick.length()>1)Stick=Stick.unit();
         if(PlayCorner)Stick=ViewToField(Stick);
-        if(Key(EKeys::Tab)||Key(EKeys::Gamepad_RightThumbstick))
+        if(Key(EKeys::Tab)||Key(FootballPad()?EKeys::Gamepad_FaceButton_Right:EKeys::Gamepad_RightThumbstick))
             KickUser=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickUser,PlayCorner);
         Game.ctrl=KickUser;
         if(PlayCorner && !K.goal() && K.stage!=ST::Loose && (Key(EKeys::F)||Key(EKeys::Gamepad_FaceButton_Top)))K.fair=true;

@@ -10,6 +10,9 @@ source=base/'Unreal/Rushyard/Source/Rushyard'
 clubs=json.loads((base/'league.json').read_text())['conferences'][0]['divisions'][2]['teams']
 values=re.findall(r'\{([0-9,]+)\}, // (.*)',(source/'Ratings.h').read_text())
 physical=re.findall(r'\{"[^"]+",\d+,([0-9.]+),([0-9.]+)\}',(source/'Rosters.h').read_text())
+# This archive pairs South players with their original forty scouting reports.
+physical=physical[:40]
+values=values[:40]
 assert len(physical)==40
 rows=[line.strip('|').split('|') for line in (docs/'afd-south-ratings.md').read_text().splitlines() if line.startswith('|') and '](' in line]
 assert len(rows)==len(values)==40

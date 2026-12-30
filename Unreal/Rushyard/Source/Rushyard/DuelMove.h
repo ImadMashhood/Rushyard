@@ -5,7 +5,7 @@
 // One clock drives displacement, the skeleton and the whistle at 60 Hz.
 struct FDuelMove
 {
-    enum EKind : uint8 { Idle, CutLeft, Retreat, CutRight, Dive, Spin, Hurdle };
+    enum EKind : uint8 { Idle, CutLeft, Retreat, CutRight, Dive, Spin, Hurdle, HitStick };
     EKind Kind=Idle;
     int Frame=0, Windup=0;
     float Speed=0, SideSign=0, EntryYaw=0;
@@ -101,10 +101,49 @@ struct FDuelMove
         }
     }
 
+    bool Driving() const { return Kind==HitStick; }
+    bool PowerHit() const { return Driving() && Momentum>0 && Frame<=13; }
+
+    // Choose once at the button edge. Lead a crossing runner, then commit
+    // to that line so a late change of direction can still beat the tackle.
+    void BeginHit(const Yard::Man& Tackler,const Yard::Man& Target,Yard::V Stick,
+                  float ViewYaw,float StartYaw,float Strength)
+    {
+        const auto Gap=Target.p-Tackler.p;
+        const float Distance=Gap.length();
+        const float Lead=FMath::Clamp((Distance-.55f)/12.f,0.f,.23f);
+        const auto Aim=(Gap+Target.v*Lead).unit();
+        if(Distance>1.95f || Chain())
+        {
+            if(Stick.length()<.2f)Stick=Aim;
+            else if(Distance<4.5f && Yard::Drive::dot(Stick.unit(),Aim)>.55f)
+                Stick=(Stick.unit()*.38f+Aim*.62f).unit();
+            Begin(Dive,Stick,Tackler.v,ViewYaw,StartYaw);
+            return;
+        }
+        *this=FDuelMove{};
+        Kind=HitStick;
+        Entry=Tackler.v;
+        EntryYaw=StartYaw;
+        Axis=Aim.length()>.5f?Aim:Gap.unit();
+        const float Approach=Yard::Drive::dot(Entry,Axis);
+        // A planted wrap gets a short step. A running hit drives through
+        // the pads, with only forward momentum contributing to the burst.
+        Momentum=FMath::SmoothStep(1.5f,5.8f,Approach);
+        Speed=(Momentum>0?6.f+2.85f*Momentum:4.25f)*FMath::Clamp(.8f+.2f*Strength,.92f,1.1f);
+    }
+
     void Advance(Yard::Man& Player,float Dt,Yard::V Steering={})
     {
         ++Frame;
-        if (Spinning())
+        if (Driving())
+        {
+            const float Plant=FMath::SmoothStep(0.f,4.f,float(Frame));
+            const float Exit=FMath::SmoothStep(12.f,22.f,float(Frame));
+            Player.v=(Entry*(1-Plant)+Axis*(Speed*Plant))*(1-Exit)+Steering*(6.6f*Exit);
+            if(Frame>=22) Kind=Idle;
+        }
+        else if (Spinning())
         {
             const float T=SpinPhase();
             // Carry momentum through the plant. Start moving off the

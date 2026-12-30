@@ -462,14 +462,20 @@ class Pair:
                 if not hasattr(self,'triple'):
                     from triple import Triple
                     self.triple=Triple(self.net)
-                return self.triple.update(cmd)
-            from single import Single
-            match=bool(cmd[9])
-            if not hasattr(self,'singles'):
-                self.singles={}
-            if match not in self.singles:
-                self.singles[match]=Single(self.net,match=match)
-            return self.singles[match].update(cmd)
+                solver=self.triple
+            else:
+                from single import Single
+                match=bool(cmd[9])
+                if not hasattr(self,'singles'):
+                    self.singles={}
+                if match not in self.singles:
+                    self.singles[match]=Single(self.net,match=match)
+                solver=self.singles[match]
+            reply=solver.update(cmd)
+            # Legacy probes and missed tackles keep the original packet size.
+            if cmd[9]>=2 and reply[0]>=0:
+                return np.concatenate((reply,solver.equipment.impulse.ravel()))
+            return reply
         if cmd[0]==2:
             if self.disabled[0]:
                 raise ValueError("Cannot resume a passive runner")

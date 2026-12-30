@@ -222,20 +222,8 @@ def pitch():
         a[:, :, j] = (a[:, :, j] * wash + stripe).clip(0, 255)
     grain(Image.fromarray(a), "Pitch", 1.26)
     if os.getenv("FOUNDRY_PITCH_ONLY"): return
-    ends = Image.new("RGB", (2048, 1024))
-    d = ImageDraw.Draw(ends)
-    for n, (name, code, col, accent) in enumerate(teams):
-        y = n * 256
-        d.rectangle((0, y, 2048, y + 255), col)
-        for side in [-1, 1]:
-            for k in range(3):
-                x = 1024 + side * (928 - k * 35)
-                d.polygon([(x,y), (x+side*65,y+128), (x,y+255),
-                           (x-side*21,y+255), (x+side*44,y+128), (x-side*21,y)],
-                          accent if k==1 else ink)
-            badge(ends,n,(1024+side*731,y+128),197)
-        word(ends, name, (420, y + 36, 1208, 184), cream, 0.09, ink, 12)
-    grain(ends, "Endzones", 1.4)
+    import subprocess
+    subprocess.run(["node", root / "tools/refresh-clubs.cjs"], check=True)
     apron = Image.new("RGB", (4096, 2048), "#182e39")
     d = ImageDraw.Draw(apron)
     for side in (-1, 1):

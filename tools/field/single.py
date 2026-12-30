@@ -4,6 +4,7 @@ import os
 import numpy as np
 import mujoco as mj
 from field import world
+from equipment import Equipment, shoulder_arch
 from fast_scan import Scanner, scan_pairs
 from landing import Landing
 from air_read import RotationRead
@@ -57,6 +58,8 @@ def pads(root, match=False):
             turf=0 if name.endswith(('Shin','Leg','Hand','ForeArm','Foot','Arm','Head')) else 8
             pad.set('conaffinity',str((4>>i)|turf))
         body.append(pad)
+        if match and name.endswith('Shoulder'):
+            shoulder_arch(body,i,4>>i)
         if match and name[3:] in ('RightShin','LeftShin'):
             # Cover the uncovered gap at the joint between thigh and shin.
             knee=deepcopy(pad)
@@ -89,6 +92,10 @@ class Single(Pair):
         self.pad_weight[[40,48]] = .80            # thighs
         self.trained = None
         self.live_controls = match
+        self.equipment = Equipment(self.m,2)
+        self.report_gear = False
+        self.strength = 1.
+        self.drive_hit = False
         self.audit = bool(os.environ.get("RUSH_WRAP_AUDIT"))
         self.body = self.m.geom_bodyid
         self.runner_geoms = (self.body>0)&(self.body<=53)
@@ -282,6 +289,12 @@ class Single(Pair):
         self.reach_wrap = bool(self.live_controls and self.dive & 2 and not
                                (kick or self.coverage or self.slam))
         self.wrap_until = 0
+        self.wrap_attempt = self.live_controls and not (kick or self.coverage or self.slam)
+        self.squeeze = np.clip(.20+.80*self.strength,.78,1.48)
+        if self.drive_hit:
+            self.squeeze *= 1.065
+        elif self.reach_wrap:
+            self.squeeze *= 1.045
         self.contacts = 1
         self.remainder = 8-step
         self.intent = velocity[0].copy()
@@ -330,6 +343,8 @@ class Single(Pair):
     def masks(self):
         # Small sensors extend from each helmet in the local face direction.
         # The helmets themselves have solid ellipsoids, no protruding cage.
+        if self.equipment.missing:
+            return False
         d=self.d
         a,b=d.xpos[17],d.xpos[70]
         delta=b-a
@@ -366,28 +381,29 @@ class Single(Pair):
                 self.record_contact(a,b,p)
             if self.coverage:
                 continue
-            # Square body checks can establish a short pad hold before the
-            # arms close. Glancing hits still require sustained hand contact.
-            if (self.square and self.tick<8 and not self.grips and
-                a in (1,4,7,10,20,23,30,33) and b-53 in (1,4,7,10,20,23,30,33)):
+            if self.disabled[1] or self.resumed or self.downed[1]!=999 or self.tick<self.anchor_lock:
+                continue
+            # A shoulder can pinch the jersey while the hands close. Only
+            # accept an actual pad/body contact, never a head or foot.
+            diving = self.reach_wrap and self.tick < 26
+            if ((self.square or self.drive_hit or diving) and self.tick<8 and not self.grips and
+                a in (1,4,7,10,20,30,23,33,40,48) and b-53 in (1,4,7,10,20,30,23,33)):
                 self.grips[2]=(a,b,*(d.xmat[i].reshape(3,3).T@(p-d.xpos[i]) for i in (a,b)))
                 self.square=False
             # A diving defender can hook a lower leg. Never attach to a
             # helmet, a shoe or empty space, even with a perfect dive angle.
-            diving = self.reach_wrap and self.tick < 24
-            if b-53 not in (24,27,34,37) or (a not in (1,4,7,10,40,48) and not (diving and a in (41,49))):
+            if b-53 not in (24,27,34,37) or (a not in (1,4,7,10,20,30,23,33,40,48) and not (diving and a in (41,49))):
                 continue
             arm = int(b-53>=34)
             current[arm] = self.previous.get(arm,0)+1
-            required = (1 if b-53 in (27,37) else 2) if diving else 3
-            if (current[arm]>=required and arm not in self.grips and not self.disabled[1] and
-                    self.downed[1]==999 and self.tick>=self.anchor_lock):
+            required = 1 if diving or self.drive_hit else 2
+            if current[arm]>=required and arm not in self.grips:
                 def anchor(i):
                     return d.xmat[i].reshape(3,3).T @ (p-d.xpos[i])
                 self.hand_only=False
                 self.grips[arm] = (a,b,anchor(a),anchor(b))
-                if diving:
-                    self.wrap_until = self.tick+14
+                if self.wrap_attempt:
+                    self.wrap_until = self.tick+(15 if diving else 9 if self.drive_hit else 5)
         self.previous = current
         if scan is None:
             floor=d.contact
@@ -406,15 +422,15 @@ class Single(Pair):
                 if self.slam and i==1:
                     self.injured|=2
 
-    def close_dive_arms(self):
+    def close_wrap_arms(self):
         # Drive arms only following physical contact. React the forces at
         # the shoulders of the same body until a genuine hand anchor forms.
         d = self.d
-        if (not self.reach_wrap or self.tick >= 21 or self.downed[1]!=999 or
+        if (not self.wrap_attempt or self.coverage or self.tick >= 24 or self.downed[1]!=999 or
                 self.disabled[1] or self.resumed or self.tick < self.anchor_lock or
                 (self.tick-self.last_touch>4 and not self.grips)):
             return
-        trunk = d.xpos[[1,7,10,40,48,41,49]]
+        trunk = d.xpos[[1,7,10,40,48,41,49] if self.reach_wrap else [1,7,10,40,48]]
         for arm, shoulder, wrist in ((0,76,80),(1,86,90)):
             if arm in self.grips:
                 continue
@@ -427,7 +443,7 @@ class Single(Pair):
             if np.linalg.norm(gap)>.46 or np.linalg.norm(aim-d.xpos[shoulder])>.78:
                 continue
             push = 510*gap - 9*(d.cvel[wrist,3:]-d.cvel[shoulder,3:])
-            push *= min(1.,105/max(.01,np.linalg.norm(push)))
+            push *= min(self.squeeze,115/max(.01,np.linalg.norm(push))) * (1. if self.drive_hit or self.reach_wrap else 0.5)
             d.xfrc_applied[wrist,:3] += push
             d.xfrc_applied[shoulder,:3] -= push
 
@@ -454,12 +470,13 @@ class Single(Pair):
                     factor=max(.56,1.27+.22*both+.29*help_now-.39*self.advantage-.014*wear)
                 # A stationary wrap can have near-zero anchor separation
                 # indefinitely. Only shed that hold on supported feet.
-                exhausted=(self.fight_ticks>=(88 if both else 55)-16*self.advantage
+                exhausted=(self.fight_ticks>=(88 if both else 55)*self.squeeze-16*self.advantage
                            and self.tick>=self.assisted_until and self.lean<27
                            and d.qpos[2]>.78 and abs(d.qvel[2])<1.)
             if not temporary and self.tick < self.wrap_until:
-                factor *= 1. + .32*min(1.,(self.wrap_until-self.tick)/5.)
-            stretched=np.linalg.norm(gap)>(.2 if temporary else .135*factor)
+                factor *= 1. + .22*min(1.,(self.wrap_until-self.tick)/5.)
+            factor *= self.squeeze
+            stretched=np.linalg.norm(gap)>(.2*self.squeeze if temporary else .135*factor)
             if ((temporary and (self.tick>15 or len(self.grips)>1)) or
                 self.disabled[1] or self.resumed or hold<=0 or stretched or exhausted):
                 del self.grips[arm]
@@ -469,8 +486,8 @@ class Single(Pair):
             def speed(i,p):
                 v = d.cvel[i]
                 return v[3:]+np.cross(v[:3],p-d.subtree_com[self.m.body_rootid[i]])
-            force = gap*2700+25*(speed(b,y)-speed(a,x))
-            force *= hold*min(1.,(455 if temporary else 275*factor)/max(np.linalg.norm(force),.01))
+            force = (gap*2700+25*(speed(b,y)-speed(a,x)))*self.squeeze
+            force *= hold*min(1.,(455*self.squeeze if temporary else 275*factor)/max(np.linalg.norm(force),.01))
             for i,f,p in ((a,force,x),(b,-force,y)):
                 mj.mj_applyFT(self.m,d,f,np.zeros(3),p,i,d.qfrc_applied)
             self.last_touch = self.tick
@@ -568,7 +585,7 @@ class Single(Pair):
             ground.roll_clear(self)
         # The two most recent poses precede the frame being rendered.
         # Integrate the contact fraction as well as the next whole frame.
-        self.close_dive_arms()
+        self.close_wrap_arms()
         steps = 8+self.remainder
         self.remainder = 0
         for k in range(steps):
@@ -579,6 +596,8 @@ class Single(Pair):
                     rise.support(self)
             self.grip()
             mj.mj_step(m,d)
+            if self.report_gear:
+                self.equipment.sample(m,d)
             if self.coverage:
                 # Reject explosive spin from intersecting catch poses.
                 # Keep unrelated finishes and return tackles unaffected.
@@ -641,6 +660,9 @@ class Single(Pair):
                 self.steady=0
 
     def update(self,cmd):
+        self.report_gear = cmd[9]>=2
+        self.equipment.fit(self.m,cmd[9])
+        self.equipment.impulse.fill(0)
         poses = cmd[HEADER:HEADER+4*WIDTH].reshape(2,2,WIDTH)
         self.event=0
         self.down_fraction=1.
@@ -652,6 +674,10 @@ class Single(Pair):
         if self.coverage and cmd[0]==3 and flags & 1024:
             self.pressure_limit,self.load=map(float,cmd[HEADER+4*WIDTH:])
         if cmd[0]==3:
+            # Header 9 = 2 + six kit bits, seven strength bits, drive bit.
+            profile=max(0,int(cmd[9])-2)
+            self.strength=(((profile>>6)&127) or 80)/80.
+            self.drive_hit=bool(profile & 8192) and not self.coverage
             code=(flags>>17)&127
             self.rating=code-64 if code and self.live_controls and not self.coverage else None
             self.finish=(flags>>12)&3

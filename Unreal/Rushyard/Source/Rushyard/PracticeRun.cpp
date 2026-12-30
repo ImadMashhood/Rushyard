@@ -10,6 +10,8 @@ int AYardHUD::UserSlot() const
     if(!PlayCorner && AirSelection>=0 && Game.passing && Practice.airborne)return AirSelection;
     if(HasPick()) return PlayCorner ? Game.carrier : Backfield.chosen;
     if(PlayCorner) return UserCorner;
+    if(Practice.phase==Yard::PassPractice::Miss && Game.receiver>0 && Game.receiver<Yard::lineupSize())
+        return Game.receiver;
     return Game.passing && Practice.airborne ? Game.receiver : Game.carrier;
 }
 
@@ -24,6 +26,8 @@ void AYardHUD::LiveRun(int Carrier,bool Picked,int Rusher)
         if(Practice.attempts>0)--Practice.attempts;
         Game.travel=Game.duration=0;
     }
+    if(Picked || MatchClock.kickRun || Backfield.spills)
+        Recap.ReturnStart=Game.m[Carrier].p.y;
     if(Picked && !Backfield.spills)Backfield.interceptedBy=Carrier;
     Backfield.pickInGoal=Picked && !MatchClock.kickRun && !Backfield.spills &&
         Game.m[Carrier].p.y>=Yard::FieldLength;
@@ -89,6 +93,8 @@ void AYardHUD::LiveRun(int Carrier,bool Picked,int Rusher)
     }
     if(Rusher>=0 && PlayCorner && UserCorner==Rusher && CoverMove.Kind)
     {
+        // The live tackle pair now owns the airborne defender's pose.
+        if(CoverMove.Diving())Physical.Recovery[Rusher]={};
         DuelMoves[1]=CoverMove;CoverMove={};
     }
     Game.ctrl=UserSlot();
@@ -324,7 +330,10 @@ void AYardHUD::Traffic(float Dt)
         const bool Released=Primary && Physical.Releases[Physical.Actor[1]].Runner==Physical.Actor[0] &&
                             Physical.Releases[Physical.Actor[1]].Until>Game.clock;
         // Preserve the solver's approach distance, including legal hurdles.
-        if(Primary && !Released && !RepCall && !B.fumbled && Physical.Tick<0 &&
+        const bool RouteBump=!PassDuel() && !B.fumbled && !RepCall &&
+            (Practice.phase==Yard::PassPractice::Reading || Practice.phase==Yard::PassPractice::Flight) &&
+            ((Game.eligible(I) && Yard::defense(J)) || (Game.eligible(J) && Yard::defense(I)));
+        if(Primary && !RouteBump && !Released && !RepCall && !B.fumbled && Physical.Tick<0 &&
            (Physical.Socket>=0 || PassDuel()) && !Fixed[I] && !Fixed[J] &&
            (PassDuel() || Practice.phase==Yard::PassPractice::Reading || Game.passing) &&
            Game.block[I].other<0 && Game.block[J].other<0 &&
@@ -335,7 +344,7 @@ void AYardHUD::Traffic(float Dt)
         // A prone player occupies the line from shins to shoulder pads.
         const auto Gap=Delta+Closest(J,Delta*(-1.f))-Closest(I,Delta);
         const bool Pile=Low[I] || Low[J];
-        const float Radius=Pile?.64f:Primary && !Released && !RepCall && !B.fumbled?.44f:.73f;
+        const float Radius=Pile?.64f:RouteBump?.74f:Primary && !Released && !RepCall && !B.fumbled?.44f:.73f;
         const auto Prior=B.prior[J]-B.prior[I];
         const auto DA=A.p-PadShapes[I].root, DD=D.p-PadShapes[J].root;
         const bool Volumes=B.havePrior && PadShapes[I].count && PadShapes[J].count &&
@@ -386,6 +395,15 @@ void AYardHUD::Traffic(float Dt)
         if(Closing>0)
         {
             const auto Brake=N*(Closing*(Brush?.19f:1.04f));
+            // Give an upright route runner a shoulder to slip around instead of
+            // driving both players into the same head-on contact next frame.
+            if(RouteBump && !Pile && !Iter && !Brush && Closing>1.25f)
+            {
+                const Yard::V Across{-N.y,N.x};
+                const float Side=Yard::Drive::dot(A.v-D.v,Across)<0?-1.f:1.f;
+                const auto Slip=Across*(Side*FMath::Min(2.8f,Closing*.42f));
+                A.v=A.v+Slip*WA;D.v=D.v-Slip*(1-WA);
+            }
             A.v=A.v-Brake*WA;D.v=D.v+Brake*(1-WA);
         }
         if(Brush || Iter || Closing<1.25f || (B.bump[I]>0 && B.bump[J]>0))continue;
@@ -408,7 +426,7 @@ void AYardHUD::Traffic(float Dt)
             // Keep primary tackle ownership and the dead-ball rules intact.
             const bool Trip=(Pile && Closing>4.f) || (!RepCall && !Game.passing && !Friendly &&
                 BalanceState.reserve<.06f && Closing>4.2f && K!=Physical.Actor[1]);
-            if((Trip || (Diving && Closing>4.6f)) && K!=Game.carrier && !Physical.Recovery[K].Active())
+            if(!RouteBump && (Trip || (Diving && Closing>4.6f)) && K!=Game.carrier && !Physical.Recovery[K].Active())
             {
                 // The arriving player takes a separate fall. Keep the
                 // original tackle alive, including during the whistle.
@@ -494,13 +512,15 @@ void AYardHUD::SpillCheck(float Dt)
         if(Physical.Tick<0){B.draw=-1;B.burst=B.diveContact=false;return;}
         if(Physical.Tick>6 || B.gather>0 || Practice.downOnCatch())return;
         B.diveContact|=Physical.DiveMask!=0 || DuelMoves[0].Diving() || DuelMoves[1].Diving();
-        B.burst|=B.diveContact || (BigHit.Fired && BigHit.Event!=FHitStick::Cooked);
+        B.burst|=B.diveContact || Physical.DriveHit || (BigHit.Fired && BigHit.Event!=FHitStick::Cooked);
         // A single random draw per contact, evaluated against growing shock.
         if(B.draw<0)B.draw=PassCheck || PassFilm ?
             (!B.spills && FParse::Param(FCommandLine::Get(),TEXT("ForceSpill"))?0.f:.5f) : FMath::FRand();
         B.velocityChange=FMath::Max(B.velocityChange,(B.entrySpeed-Game.m[Runner].v).length());
         B.chance=B.fumbleRisk(Game.ability(Runner),Game.ability(Other),Runner==0,B.burst,B.closing,B.velocityChange);
-        if(GameFlow && Runner==UserSlot())B.chance*=1.f-.50f*BallCover;
+        if((GameFlow || FootballPad()) && Runner==UserSlot())B.chance*=1.f-.50f*BallCover;
+        if(FootballPad() && Other==UserSlot() && Other==StripSlot && Game.clock<StripUntil)
+            B.chance=FMath::Min(1.f,B.chance*1.45f);
         if(Physical.Tick==1 || Physical.Tick==6 || B.draw<B.chance)
             UE_LOG(LogTemp,Display,TEXT("Spill check risk=%.4f big=%d roll=%.3f closing=%.2f change=%.2f"),
                    B.chance,int(B.burst),B.draw,B.closing,B.velocityChange);
@@ -564,6 +584,7 @@ void AYardHUD::RoutePaint()
     // Independent ground sections keep the endpoints in field coordinates.
     for(int Layer=0;Layer<3;++Layer)
     {
+        if(Layer==1 && PlayCorner){FieldGuide->ClearMeshSection(1);continue;}
         TArray<FVector> Vertices,Normals;
         TArray<int32> Indices;
         auto Strip=[&](Yard::V A,Yard::V B,float Width)

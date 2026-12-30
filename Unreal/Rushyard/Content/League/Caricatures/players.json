@@ -1,0 +1,3042 @@
+[
+  {
+    "id": 0,
+    "name": "Will Suckerson Jr",
+    "jersey": "94",
+    "position": "EDGE",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Derek Stingy JR",
+    "jersey": "24",
+    "position": "CB",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Danielle Cummer",
+    "jersey": "86",
+    "position": "EDGE",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 3,
+    "name": "BJ Pound",
+    "jersey": "7",
+    "position": "QB",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Nico Cummins",
+    "jersey": "12",
+    "position": "WR",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Dalton Sucks",
+    "jersey": "88",
+    "position": "TE",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Jalen Kweefre",
+    "jersey": "22",
+    "position": "CB",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      398,
+      397,
+      392,
+      395
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Kalamari Lassiter",
+    "jersey": "14",
+    "position": "CB",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      792,
+      397,
+      386,
+      395
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Azeez Albehere",
+    "jersey": "53",
+    "position": "MLB",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1184,
+      397,
+      401,
+      395
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Braden Dicks",
+    "jersey": "77",
+    "position": "RT",
+    "club": "Houston Mexicans",
+    "division": "South",
+    "code": "HOU",
+    "colors": [
+      "B51B38",
+      "FFAC42"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Jonathan Swift",
+    "jersey": "94",
+    "position": "RB",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      393
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Sauce Gardener",
+    "jersey": "24",
+    "position": "CB",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      393
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Fartious Wart SR",
+    "jersey": "86",
+    "position": "CB",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      393
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Beenhard Rainmann",
+    "jersey": "72",
+    "position": "LT",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      393
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Alex Piss",
+    "jersey": "12",
+    "position": "WR",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      393
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Tanor Tortolini",
+    "jersey": "88",
+    "position": "C",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1,
+      396,
+      392,
+      396
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Grover Poopwart",
+    "jersey": "22",
+    "position": "DT",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      395,
+      396,
+      397,
+      396
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Cumnhim Cyminum",
+    "jersey": "14",
+    "position": "FS",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      794,
+      396,
+      395,
+      396
+    ]
+  },
+  {
+    "id": 18,
+    "name": "DidntGetMeAnyFantasyPoints Warren",
+    "jersey": "53",
+    "position": "TE",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1191,
+      396,
+      397,
+      396
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Anthony Suckyason Sr.",
+    "jersey": "5",
+    "position": "QB",
+    "club": "Indianapolis Incests",
+    "division": "South",
+    "code": "IND",
+    "colors": [
+      "3430AE",
+      "B4D7FF"
+    ],
+    "rect": [
+      1590,
+      396,
+      392,
+      396
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Jessie Beats IX",
+    "jersey": "94",
+    "position": "FS",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Josh Allen III",
+    "jersey": "24",
+    "position": "EDGE",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Trevor Ballsdance",
+    "jersey": "16",
+    "position": "QB",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Fuksade Oldloon",
+    "jersey": "72",
+    "position": "MLB",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Travis Barker",
+    "jersey": "12",
+    "position": "CB",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 25,
+    "name": "George Washington",
+    "jersey": "88",
+    "position": "WR",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Butthole Tootin",
+    "jersey": "22",
+    "position": "RB",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Suckomi Meyers",
+    "jersey": "14",
+    "position": "WR",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      794,
+      397,
+      393,
+      395
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Jourdan Spellmirite",
+    "jersey": "53",
+    "position": "CB",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1189,
+      397,
+      396,
+      395
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Antonio Cumson",
+    "jersey": "77",
+    "position": "SS",
+    "club": "Jacksonville Cougars",
+    "division": "South",
+    "code": "JAX",
+    "colors": [
+      "007467",
+      "FFBD65"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Tony Polehard",
+    "jersey": "94",
+    "position": "RB",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Peter Scrotumski",
+    "jersey": "24",
+    "position": "LG",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Andrew Tate",
+    "jersey": "86",
+    "position": "WR",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 33,
+    "name": "JC Christian",
+    "jersey": "72",
+    "position": "RT",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 34,
+    "name": "Credric Gay",
+    "jersey": "12",
+    "position": "MLB",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Quandale Dingle",
+    "jersey": "88",
+    "position": "WR",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 36,
+    "name": "John Sucklin-Myers",
+    "jersey": "22",
+    "position": "DT",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 37,
+    "name": "Cam Wart",
+    "jersey": "1",
+    "position": "QB",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      794,
+      397,
+      391,
+      395
+    ]
+  },
+  {
+    "id": 38,
+    "name": "Cody Farton",
+    "jersey": "53",
+    "position": "MLB",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1187,
+      397,
+      398,
+      395
+    ]
+  },
+  {
+    "id": 39,
+    "name": "Cor'dale Fokk",
+    "jersey": "77",
+    "position": "CB",
+    "club": "Tennessee Triggers",
+    "division": "South",
+    "code": "TEN",
+    "colors": [
+      "67CCFE",
+      "FF4E5C"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 40,
+    "name": "Josh Alien",
+    "jersey": "17",
+    "position": "QB",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 41,
+    "name": "James Crook XI",
+    "jersey": "4",
+    "position": "RB",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 42,
+    "name": "Bonjour Rouusseau",
+    "jersey": "15",
+    "position": "EDGE",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 43,
+    "name": "Dion Across",
+    "jersey": "73",
+    "position": "LT",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1191,
+      1,
+      388,
+      394
+    ]
+  },
+  {
+    "id": 44,
+    "name": "DJ Poor",
+    "jersey": "2",
+    "position": "WR",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1581,
+      1,
+      401,
+      394
+    ]
+  },
+  {
+    "id": 45,
+    "name": "Terrel Cumtard",
+    "jersey": "8",
+    "position": "MLB",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 46,
+    "name": "Khalid Shaker",
+    "jersey": "10",
+    "position": "WR",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      398,
+      397,
+      367,
+      395
+    ]
+  },
+  {
+    "id": 47,
+    "name": "Spencers Store",
+    "jersey": "79",
+    "position": "RT",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      767,
+      397,
+      422,
+      395
+    ]
+  },
+  {
+    "id": 48,
+    "name": "Connor McGrecker",
+    "jersey": "66",
+    "position": "C",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 49,
+    "name": "Aman Hooker",
+    "jersey": "37",
+    "position": "SS",
+    "club": "Buffalo Chickens",
+    "division": "East",
+    "code": "BUF",
+    "colors": [
+      "1742B7",
+      "F54943"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 50,
+    "name": "Beer Brewer",
+    "jersey": "55",
+    "position": "C",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1,
+      1,
+      401,
+      394
+    ]
+  },
+  {
+    "id": 51,
+    "name": "Jordyn Woods",
+    "jersey": "20",
+    "position": "OLB",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      404,
+      1,
+      388,
+      394
+    ]
+  },
+  {
+    "id": 52,
+    "name": "De'von Eye'Came",
+    "jersey": "28",
+    "position": "RB",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      794,
+      1,
+      382,
+      394
+    ]
+  },
+  {
+    "id": 53,
+    "name": "Zach Sizzler",
+    "jersey": "92",
+    "position": "DT",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1178,
+      1,
+      406,
+      394
+    ]
+  },
+  {
+    "id": 54,
+    "name": "Chop Cockinson",
+    "jersey": "44",
+    "position": "EDGE",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1586,
+      1,
+      396,
+      394
+    ]
+  },
+  {
+    "id": 55,
+    "name": "Jacoff Rodriguez",
+    "jersey": "10",
+    "position": "MLB",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 56,
+    "name": "Patrick  Wall",
+    "jersey": "52",
+    "position": "LT",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      398,
+      397,
+      385,
+      395
+    ]
+  },
+  {
+    "id": 57,
+    "name": "Ollie Kickflip II",
+    "jersey": "0",
+    "position": "RB",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      785,
+      397,
+      385,
+      395
+    ]
+  },
+  {
+    "id": 58,
+    "name": "Laidman Proctor",
+    "jersey": "74",
+    "position": "LG",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1176,
+      397,
+      405,
+      395
+    ]
+  },
+  {
+    "id": 59,
+    "name": "Malik Willdicks",
+    "jersey": "2",
+    "position": "QB",
+    "club": "Miami Cubans",
+    "division": "East",
+    "code": "MIA",
+    "colors": [
+      "008088",
+      "FF8B3F"
+    ],
+    "rect": [
+      1583,
+      397,
+      399,
+      395
+    ]
+  },
+  {
+    "id": 60,
+    "name": "Christion Islamez",
+    "jersey": "0",
+    "position": "CB",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 61,
+    "name": "Drake Marvinsroom",
+    "jersey": "10",
+    "position": "QB",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 62,
+    "name": "Mike Owninu",
+    "jersey": "71",
+    "position": "RG",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 63,
+    "name": "Cumton Williams",
+    "jersey": "97",
+    "position": "DT",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 64,
+    "name": "AJ Whites",
+    "jersey": "1",
+    "position": "WR",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 65,
+    "name": "Carlton Browns VI",
+    "jersey": "7",
+    "position": "CB",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 66,
+    "name": "Hunter Deer",
+    "jersey": "85",
+    "position": "TE",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 67,
+    "name": "Kevin Bytard XII",
+    "jersey": "31",
+    "position": "FS",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      794,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 68,
+    "name": "Soup Campbell",
+    "jersey": "66",
+    "position": "LT",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 69,
+    "name": "RHhonda Stevensburg",
+    "jersey": "38",
+    "position": "RB",
+    "club": "New England Nationalists",
+    "division": "East",
+    "code": "NE",
+    "colors": [
+      "122453",
+      "FA4045"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 70,
+    "name": "Mikka Dikzpatrick",
+    "jersey": "29",
+    "position": "SS",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 71,
+    "name": "DeLuigi Davis",
+    "jersey": "56",
+    "position": "MLB",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 72,
+    "name": "Garrett Billson",
+    "jersey": "5",
+    "position": "WR",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 73,
+    "name": "Breece Alley",
+    "jersey": "20",
+    "position": "RB",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 74,
+    "name": "Joe Trippin",
+    "jersey": "66",
+    "position": "RG",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 75,
+    "name": "David Barely",
+    "jersey": "31",
+    "position": "EDGE",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 76,
+    "name": "Armand Moanbou",
+    "jersey": "70",
+    "position": "RT",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 77,
+    "name": "Gaylon Allen",
+    "jersey": "0",
+    "position": "RB",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      794,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 78,
+    "name": "Dylan Fartham",
+    "jersey": "64",
+    "position": "LG",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 79,
+    "name": "Geno Dicks",
+    "jersey": "7",
+    "position": "QB",
+    "club": "New York Planes",
+    "division": "East",
+    "code": "NYJ",
+    "colors": [
+      "006449",
+      "C6FFB0"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 80,
+    "name": "Lamar Jackhim",
+    "jersey": "8",
+    "position": "QB",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 81,
+    "name": "Derrick Lewis",
+    "jersey": "22",
+    "position": "RB",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 82,
+    "name": "Roquan Shit",
+    "jersey": "0",
+    "position": "MLB",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 83,
+    "name": "Bile Cumilton",
+    "jersey": "14",
+    "position": "FS",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 84,
+    "name": "Bamdi Madbukele",
+    "jersey": "92",
+    "position": "DT",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 85,
+    "name": "Gay Flowers",
+    "jersey": "4",
+    "position": "WR",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 86,
+    "name": "Trey Hendickson",
+    "jersey": "91",
+    "position": "EDGE",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 87,
+    "name": "Ronnie Cumley",
+    "jersey": "79",
+    "position": "LT",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      794,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 88,
+    "name": "Ryan Azul",
+    "jersey": "64",
+    "position": "C",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 89,
+    "name": "Kate Wigglins",
+    "jersey": "2",
+    "position": "CB",
+    "club": "Baltimore Murderers",
+    "division": "North",
+    "code": "BAL",
+    "colors": [
+      "522090",
+      "E8BB60"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 90,
+    "name": "Da'Mar Chase",
+    "jersey": "1",
+    "position": "WR",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 91,
+    "name": "Joe Butole",
+    "jersey": "9",
+    "position": "QB",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      398,
+      1,
+      391,
+      394
+    ]
+  },
+  {
+    "id": 92,
+    "name": "Dexter Morgan III",
+    "jersey": "97",
+    "position": "DT",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      791,
+      1,
+      396,
+      394
+    ]
+  },
+  {
+    "id": 93,
+    "name": "TShirt Piggins",
+    "jersey": "5",
+    "position": "WR",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1189,
+      1,
+      396,
+      394
+    ]
+  },
+  {
+    "id": 94,
+    "name": "Amarius Whims",
+    "jersey": "71",
+    "position": "RT",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 95,
+    "name": "Josh Allen",
+    "jersey": "93",
+    "position": "DT",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 96,
+    "name": "Boy Many",
+    "jersey": "53",
+    "position": "EDGE",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      398,
+      397,
+      386,
+      395
+    ]
+  },
+  {
+    "id": 97,
+    "name": "DJ Turntable II",
+    "jersey": "0",
+    "position": "CB",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      786,
+      397,
+      391,
+      395
+    ]
+  },
+  {
+    "id": 98,
+    "name": "Chase Whites",
+    "jersey": "30",
+    "position": "RB",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1179,
+      397,
+      406,
+      395
+    ]
+  },
+  {
+    "id": 99,
+    "name": "Mike Guesski",
+    "jersey": "88",
+    "position": "TE",
+    "club": "Cincinnati Bagels",
+    "division": "North",
+    "code": "CIN",
+    "colors": [
+      "CE430D",
+      "FFFFF0"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 100,
+    "name": "Denzel Wart",
+    "jersey": "21",
+    "position": "CB",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 101,
+    "name": "Cartson Schwishinger",
+    "jersey": "49",
+    "position": "MLB",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 102,
+    "name": "Sucky WIllicums",
+    "jersey": "5",
+    "position": "OLB",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 103,
+    "name": "Harold Fanny Jr",
+    "jersey": "44",
+    "position": "TE",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 104,
+    "name": "Song Verse",
+    "jersey": "8",
+    "position": "EDGE",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 105,
+    "name": "Grant Midic",
+    "jersey": "9",
+    "position": "SS",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 106,
+    "name": "Mason Numbers",
+    "jersey": "94",
+    "position": "DT",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 107,
+    "name": "Elgton John",
+    "jersey": "74",
+    "position": "C",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      794,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 108,
+    "name": "Quinshon Jerkins",
+    "jersey": "10",
+    "position": "RB",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 109,
+    "name": "Deshaun Cockson",
+    "jersey": "4",
+    "position": "QB",
+    "club": "Cleveland Blacks",
+    "division": "North",
+    "code": "CLE",
+    "colors": [
+      "522B20",
+      "FF762B"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 110,
+    "name": "DJ Cock",
+    "jersey": "90",
+    "position": "EDGE",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 111,
+    "name": "Cam Gayward",
+    "jersey": "97",
+    "position": "DT",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 112,
+    "name": "Bailin Banksey",
+    "jersey": "5",
+    "position": "FS",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 113,
+    "name": "Zach Hoffman",
+    "jersey": "54",
+    "position": "C",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 114,
+    "name": "Jamel Bean",
+    "jersey": "35",
+    "position": "CB",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 115,
+    "name": "Jaylen Ballin",
+    "jersey": "30",
+    "position": "RB",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 116,
+    "name": "Alex Dicksmith",
+    "jersey": "56",
+    "position": "EDGE",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      397,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 117,
+    "name": "Donkey Kong Metcalf",
+    "jersey": "4",
+    "position": "WR",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      794,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 118,
+    "name": "Kenny McCumquick",
+    "jersey": "66",
+    "position": "LG",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1190,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 119,
+    "name": "Rednose Rudolph",
+    "jersey": "2",
+    "position": "QB",
+    "club": "Pittsburgh Schmeaters",
+    "division": "North",
+    "code": "PIT",
+    "colors": [
+      "1A202B",
+      "FFC230"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 120,
+    "name": "Cum Meinerz",
+    "jersey": "77",
+    "position": "RG",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 121,
+    "name": "Garett Balls",
+    "jersey": "72",
+    "position": "LT",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 122,
+    "name": "Pat Curtain II",
+    "jersey": "2",
+    "position": "CB",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 123,
+    "name": "Dik Bonito",
+    "jersey": "15",
+    "position": "EDGE",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 124,
+    "name": "Zach Allen",
+    "jersey": "99",
+    "position": "DT",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 125,
+    "name": "Sukinona Hotanga",
+    "jersey": "9",
+    "position": "SS",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 126,
+    "name": "Alex Singlecom",
+    "jersey": "49",
+    "position": "MLB",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      398,
+      397,
+      385,
+      395
+    ]
+  },
+  {
+    "id": 127,
+    "name": "Braydon Boned",
+    "jersey": "22",
+    "position": "FS",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      785,
+      397,
+      404,
+      395
+    ]
+  },
+  {
+    "id": 128,
+    "name": "Jonathon Pooper",
+    "jersey": "0",
+    "position": "EDGE",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1191,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 129,
+    "name": "Bo Dix",
+    "jersey": "10",
+    "position": "QB",
+    "club": "Denver Potheads",
+    "division": "West",
+    "code": "DEN",
+    "colors": [
+      "D4471A",
+      "9DD4F8"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 130,
+    "name": "Creed Humpfree",
+    "jersey": "52",
+    "position": "C",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 131,
+    "name": "Kenneth Runner",
+    "jersey": "9",
+    "position": "RB",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 132,
+    "name": "Patrick Star",
+    "jersey": "15",
+    "position": "QB",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      794,
+      1,
+      380,
+      394
+    ]
+  },
+  {
+    "id": 133,
+    "name": "Gay Smith",
+    "jersey": "65",
+    "position": "RG",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1176,
+      1,
+      403,
+      394
+    ]
+  },
+  {
+    "id": 134,
+    "name": "Travis Swift",
+    "jersey": "87",
+    "position": "TE",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1581,
+      1,
+      401,
+      394
+    ]
+  },
+  {
+    "id": 135,
+    "name": "Chris Boned",
+    "jersey": "95",
+    "position": "DT",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1,
+      397,
+      404,
+      395
+    ]
+  },
+  {
+    "id": 136,
+    "name": "True Transquill",
+    "jersey": "23",
+    "position": "OLB",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      407,
+      397,
+      385,
+      395
+    ]
+  },
+  {
+    "id": 137,
+    "name": "Jasmin Rice",
+    "jersey": "4",
+    "position": "WR",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      794,
+      397,
+      392,
+      395
+    ]
+  },
+  {
+    "id": 138,
+    "name": "George Suckopolis",
+    "jersey": "56",
+    "position": "EDGE",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1188,
+      397,
+      386,
+      395
+    ]
+  },
+  {
+    "id": 139,
+    "name": "Mansoor Wrestler",
+    "jersey": "5",
+    "position": "CB",
+    "club": "Kansas City Cherokee Chicksaw Chickataw Navajo",
+    "division": "West",
+    "code": "KC",
+    "colors": [
+      "C51633",
+      "FFBB1F"
+    ],
+    "rect": [
+      1576,
+      397,
+      406,
+      395
+    ]
+  },
+  {
+    "id": 140,
+    "name": "Brock Boswer",
+    "jersey": "89",
+    "position": "TE",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1,
+      1,
+      395,
+      388
+    ]
+  },
+  {
+    "id": 141,
+    "name": "Maxx Cocky",
+    "jersey": "98",
+    "position": "EDGE",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      398,
+      1,
+      394,
+      388
+    ]
+  },
+  {
+    "id": 142,
+    "name": "Kolton Cocksy",
+    "jersey": "74",
+    "position": "LT",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      388
+    ]
+  },
+  {
+    "id": 143,
+    "name": "Tyler Lindercum",
+    "jersey": "65",
+    "position": "C",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1191,
+      1,
+      393,
+      388
+    ]
+  },
+  {
+    "id": 144,
+    "name": "Ashton Meaty",
+    "jersey": "2",
+    "position": "RB",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1586,
+      1,
+      396,
+      388
+    ]
+  },
+  {
+    "id": 145,
+    "name": "Jeremy Linn",
+    "jersey": "11",
+    "position": "SS",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1,
+      391,
+      395,
+      401
+    ]
+  },
+  {
+    "id": 146,
+    "name": "Bigol Johnson",
+    "jersey": "3",
+    "position": "CB",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      398,
+      391,
+      394,
+      401
+    ]
+  },
+  {
+    "id": 147,
+    "name": "Micheal Meyers III",
+    "jersey": "87",
+    "position": "TE",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      794,
+      391,
+      395,
+      401
+    ]
+  },
+  {
+    "id": 148,
+    "name": "Nokobe Cream",
+    "jersey": "17",
+    "position": "MLB",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1191,
+      391,
+      394,
+      401
+    ]
+  },
+  {
+    "id": 149,
+    "name": "Retardo Mendoza",
+    "jersey": "15",
+    "position": "QB",
+    "club": "Las Vegas Rappers",
+    "division": "West",
+    "code": "LV",
+    "colors": [
+      "171A21",
+      "C4CEDB"
+    ],
+    "rect": [
+      1587,
+      391,
+      395,
+      401
+    ]
+  },
+  {
+    "id": 150,
+    "name": "Dawin James Jr",
+    "jersey": "3",
+    "position": "SS",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1,
+      1,
+      393,
+      394
+    ]
+  },
+  {
+    "id": 151,
+    "name": "Rashad Plater",
+    "jersey": "70",
+    "position": "LT",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      396,
+      1,
+      396,
+      394
+    ]
+  },
+  {
+    "id": 152,
+    "name": "Joe ALtaccount",
+    "jersey": "76",
+    "position": "RT",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      794,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 153,
+    "name": "Khalil Cack",
+    "jersey": "52",
+    "position": "EDGE",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1191,
+      1,
+      394,
+      394
+    ]
+  },
+  {
+    "id": 154,
+    "name": "Thomas Jefferson",
+    "jersey": "23",
+    "position": "SS",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1587,
+      1,
+      395,
+      394
+    ]
+  },
+  {
+    "id": 155,
+    "name": "O'Mario Hampton",
+    "jersey": "8",
+    "position": "RB",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1,
+      397,
+      395,
+      395
+    ]
+  },
+  {
+    "id": 156,
+    "name": "Laid McCocky",
+    "jersey": "15",
+    "position": "WR",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      398,
+      397,
+      394,
+      395
+    ]
+  },
+  {
+    "id": 157,
+    "name": "Daiyan Penly",
+    "jersey": "0",
+    "position": "OLB",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      794,
+      397,
+      393,
+      395
+    ]
+  },
+  {
+    "id": 158,
+    "name": "Dante Infernoson",
+    "jersey": "26",
+    "position": "CB",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1189,
+      397,
+      396,
+      395
+    ]
+  },
+  {
+    "id": 159,
+    "name": "Justin Squirther",
+    "jersey": "10",
+    "position": "QB",
+    "club": "Los Angeles Richers",
+    "division": "West",
+    "code": "LAC",
+    "colors": [
+      "0066B7",
+      "FFD83F"
+    ],
+    "rect": [
+      1587,
+      397,
+      395,
+      395
+    ]
+  }
+]

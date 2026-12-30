@@ -103,6 +103,15 @@ struct PassPractice : BallMotion
     // A nonnegative grid index is used only by the isolated ball machine.
     float jump=0;
     int grid=-1;
+    int requestedForm=-1;
+    bool highPass=false;
+    void requestCatch(const Drive& g,int form)
+    {
+        if(phase!=Flight || !airborne || discard || loose || intent!=AutoCatch ||
+           grid>=0 || left(g)<.09f || form<0 || form>=RushCatch::Window::Forms)return;
+        requestedForm=form;
+        planCatch(g);
+    }
     float plant=0;
     RushCatch::Window window{};
     float preparation=0, releaseSpeed=0, releaseGrade=0;
@@ -186,7 +195,7 @@ struct PassPractice : BallMotion
         swingStart=0;lane=1;pattern=which; side=alignment; phase=Ready;
         since=error=depth=chance=0;
         hops=0;lastImpact=-1;rebuildingStride=false;resetMotion();loose=tipped=chasing=shortPass=false; originTime=Release; diveStart=0;
-        dropped=false; jump=0; grid=-1; window={}; plant=0;read={};
+        dropped=false; jump=0; grid=-1; requestedForm=-1; highPass=false; window={}; plant=0;read={};
         airborne=charging=ended=false;
         intent=AutoCatch; type=Lob;
         correction=meet=velocity=approach=contactShift={};
@@ -224,6 +233,7 @@ struct PassPractice : BallMotion
     void fire(Drive& g)
     {
         if (phase!=Reading) return;
+        requestedForm=-1; highPass=false;
         charging=true;
         g.from=g.m[0].p;
         g.aim=path(g.clock+Release+.5f);
@@ -281,6 +291,7 @@ struct PassPractice : BallMotion
         // A deeper loft can lead a receiver above his pads. Stay flat on
         // short throws. The catch read cannot change this after release.
         if(type==Lob)targetZ+=.36f*depthFactor;
+        if(highPass)targetZ=limit(targetZ+.48f,1.92f,2.18f);
         // Calculate drift exactly once, before release. No midair homing.
         const float drift=limit(releaseSpeed/6.6f,0,1)*(100-releaseGrade)*.021f;
         g.aim=g.aim+g.m[0].v.unit()*(drift*limit((g.aim-hand).length()/18.f,.22f,1.f));
@@ -386,7 +397,7 @@ struct PassPractice : BallMotion
             shift=read.station-station;
         }
         const V nominal=meet-station-shift;
-        window=RushCatch::Window::solve(run,nominal,z,stride.length(),preparation,plant,side,grid>=0?grid%3:-1);
+        window=RushCatch::Window::solve(run,nominal,z,stride.length(),preparation,plant,side,grid>=0?grid%3:requestedForm);
         if(intent==AutoCatch && window.variation==RushCatch::Window::Jump)
         {
             // Bound the ascent by vertical rating and actual time to plant.

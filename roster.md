@@ -34,8 +34,8 @@
 ### AFD West
 
 13. **Denver Potheads** — A cannabis leaf
-14. **Kansas City Cherokee Chicksaw Chickataw Navajo Injins** — A feather
-15. **Las Vegas Rapers** — A microphone
+14. **Kansas City Cherokee Chicksaw Chickataw Navajo** — A feather
+15. **Las Vegas Rappers** — A microphone
 16. **Los Angeles Richers** — Money
 
 ## NFD — Notable Football Division

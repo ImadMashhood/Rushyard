@@ -129,7 +129,7 @@ struct Cornerback
             const bool flight=p.phase==PassPractice::Flight && p.airborne;
             // Looking over the trailing shoulder costs a few frames.
             const float reaction=.245f-.0018f*(skill.cover-70)+(face.y>.45f?.085f:0.f);
-            if(flight && !readBall && g.travel-PassPractice::Release>=reaction)
+            if(flight && !readBall && (playIntent || g.travel-PassPractice::Release>=reaction))
             {
                 // Choose an interception point on the descending trajectory.
                 // Don't read the receiver's catch selection or future route.
@@ -165,7 +165,7 @@ struct Cornerback
             }
             if(readBall)
             {
-                if(manual && playIntent)two=playIntent>0;
+                if(playIntent)two=playIntent>0;
                 const float left=until-g.travel;
                 const V to=meet-cb.p;
                 const float range=to.length();

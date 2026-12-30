@@ -99,7 +99,11 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
     Tap(EKeys::Enter,1772);
     if(F==1780)
     {
-        Test(MatchClock.period==1 && KickActive && Kicks.kind==ST::Kickoff && !Downs.points[Off],TEXT("rematch"));
+        Test(Overlay==EOverlay::Home && !CanResume,TEXT("new game returns to lineup flow"));
+        FromHome=false;EnterOverlay(EOverlay::Off);
+        Choice[0]=MatchClock.openingReceiver;Choice[1]=MatchClock.other;PlayCorner=OpeningDefense;
+        StartFixture();
+        Test(MatchClock.period==1 && KickActive && Kicks.kind==ST::Kickoff && !Downs.points[Off],TEXT("fresh kickoff"));
         PlayCorner=true;
         StartKick(ST::FieldGoal);
     }

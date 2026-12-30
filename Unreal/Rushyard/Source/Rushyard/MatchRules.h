@@ -11,7 +11,8 @@ struct MatchRules
     Screen screen=Field;
     bool enabled=false,tryPlay=false,kickRun=false,safetyKick=false;
     int openingReceiver=0,other=1,period=1,scoring=-1,otLeg=0,otFirst=-1;
-    int breaks[4]={3,3,3,3};
+    int breaks[MatchSlots]{};
+    MatchRules(){resetTimeouts(3);}
     float seconds=QuarterLength,runoff=0;
     bool overtime()const{return period>4;}
     int rival(int club)const{return club==openingReceiver?other:openingReceiver;}

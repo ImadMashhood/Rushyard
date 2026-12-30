@@ -1,5 +1,6 @@
 #pragma once
 #include "Drive.h"
+#include "Rosters.h"
 
 namespace Yard
 {
@@ -9,7 +10,7 @@ namespace Yard
 struct PracticeSeries
 {
     static constexpr float Twenty=20*YardMetres, Ten=10*YardMetres;
-    int points[4]{}, down=1, home=-1;
+    int points[MatchSlots]{}, down=1, home=-1;
     float spot=Twenty, target=Twenty+Ten;
     enum Outcome { Pending, NextDown, Converted, OnDowns, Takeaway, Scored, Returned, Touchback, Safety } result=Pending;
     bool change=false;

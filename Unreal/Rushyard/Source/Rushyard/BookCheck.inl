@@ -16,7 +16,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
             FInputDeviceId::CreateFromInternalId(0),K,F==At?IE_Pressed:IE_Released,F==At?1.f:0.f,false,FPlatformTime::Cycles64()));
     };
     const bool Shots=!FParse::Param(FCommandLine::Get(),TEXT("nullrhi"));
-    if(Shots && (F==13 || F==26 || F==127 || F==144 || F==156 || F==224 || F==310))
+    if(Shots && (F==13 || F==26 || F==59 || F==127 || F==144 || F==156 || F==224 || F==310))
         FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Call-%d.png"),F),true,false);
     Send(EKeys::E,16);Send(EKeys::Down,18);Send(EKeys::Right,20);Send(EKeys::F,22);Send(EKeys::G,24);
     Send(EKeys::BackSpace,27);
@@ -30,16 +30,31 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
         PlayCorner=Seat==1;Downs={};PassReset(false);Practice.snap(Game);LiveRun(3);
         Game.m[3].p={0,Game.spot+2};Game.m[9].p={.24f,Game.spot+3.9f};
         ControlSeat=Seat;
+        if(Style==FDuelContest::Moss)
+        {
+            Game.ball=Game.m[3].p+Yard::V{.1f,.9f};
+            Game.z=2.12f;
+        }
         if(At==78)
         {
             DuelMoves[1].Kind=FDuelMove::Dive;
             DuelMoves[1].Speed=10;DuelMoves[1].Threat=true;
             DuelMoves[1].Frame=DuelMoves[1].Windup;
         }
+        if(Style==FDuelContest::Double)Game.m[10].p={-1.f,Game.spot+3.5f};
+        // The input fixture teleports actors. Refresh the poses before freezing
+        // the contest, as the live camera reads the rendered torso positions.
+        AnimatePlayers(1.f/60);
         BeginSpecial(Style,3,9,Style==FDuelContest::Double?10:-1);
     };
     Race(55,FDuelContest::Moss,0);
-    if(F==56)Verify(!Contest.Racing,TEXT("no tap prompt on Moss"));
+    if(F==56)Verify(Contest.Racing && Contest.Beat<0,TEXT("Moss waits for X before contact"));
+    if(F==60 || F==107 || F==258)
+    {
+        const auto Center=(Landmarks[Contest.Actors[0]][14]+Landmarks[Contest.Actors[1]][14])*.5;
+        const auto Aim=(Center-Follow->GetActorLocation()).GetSafeNormal();
+        Verify((Aim|Follow->GetActorForwardVector())>.93,TEXT("tap camera holds participants"));
+    }
     Race(63,FDuelContest::Clothesline,1);
     if(F==64)Verify(Contest.Racing && Contest.Beat<0,TEXT("crossing Hit Stick waits for X before stomp"));
     Race(78,FDuelContest::Classic,0);
@@ -102,7 +117,8 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("BookCheck")) &&
         if(F==At+126)
         {
             UE_LOG(LogTemp,Display,TEXT("Sack rep call=%d y=%.2f spot=%.2f down=%d eligible=%d"),RepCall,Game.m[0].p.y,Game.spot,Downs.down,int(Backfield.sackEligible));
-            if(RepCall==Yard::Sack)Verify(Downs.down==2 && Downs.spot<Game.spot && Stats.Player[Choice[1]][Game.m[UserCorner].id].Sacks>0,TEXT("credited sack for loss"));
+            if(RepCall==Yard::Sack)Verify(Recap.Kind==FPlayRecap::Sack && Recap.Club==Choice[1] &&
+                Recap.Player==Squads.player(Choice[1],Game.m[UserCorner].id) && Downs.down==2 && Downs.spot<Game.spot && Stats.Player[Choice[1]][Game.m[UserCorner].id].Sacks>0,TEXT("credited sack for loss"));
         }
     }
     if(F==2405)

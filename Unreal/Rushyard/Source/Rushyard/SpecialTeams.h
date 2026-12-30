@@ -314,7 +314,7 @@ struct SpecialTeams
         float threat=0;
         if(!fair)for(int j=0;j<lineupSize();++j)
             if(offense(j) && g.block[j].other<0)threat=hi(threat,limit(1-(g.m[j].p-g.ball).length()*.36f,0,1));
-        const float risk=.012f+.0011f*(100-g.ability(returner).hands)+.11f*stretch+.15f*threat;
+        const float risk=.05f+.08f*hi(0.f,stretch-.65f)+.12f*hi(0.f,threat-.55f);
         seed=1664525u*seed+1013904223u;
         if((seed>>8)*(1.f/16777216)<risk)
         {

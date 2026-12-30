@@ -11,7 +11,7 @@ struct Scrimmage
     static constexpr int Offense[]={1,2,6,3,0,4,5,CenterSlot};
     static constexpr int Defense[]={8,7,13,10,9,11,12,DeepSlot};
     static constexpr int PlayersOnField[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,CenterSlot,DeepSlot};
-    static bool line(int j){return j==4 || j==5 || j==11 || j==12 || j==CenterSlot;}
+    static bool line(int j){return j==4 || j==5 || j==11;}
     bool spread=false,eight=false;
     // Ordinary running only. A catch retains entry momentum through the
     // gather and collisions still use the measured velocity at contact.
@@ -25,24 +25,21 @@ struct Scrimmage
     int seals=0;
     float lunge[16]{};
     int escortTarget[16]{};
-    // Mirror the two edges. Both ends work through real blocks before
-    // pursuing the quarterback. A rollout changes their approach angle.
+    // Two guards and one nose tackle. The old eighth center slot is a
+    // fullback off the line, with the second end playing linebacker.
     void alignLine(Drive& g) const
     {
-        if(eight)g.m[CenterSlot].p={0,g.spot-.54f};
-        for(int j:{4,5})
-        {
-            float sign=j==4?-1.f:1.f;
-            g.m[j].p={sign*1.12f,g.spot-.55f};
-            g.m[j+7].p={sign*1.68f,g.spot+.79f};
-        }
+        g.m[4].p={-.82f,g.spot-.55f};
+        g.m[5].p={ .82f,g.spot-.55f};
+        g.m[11].p={0,g.spot+.79f};
+        g.m[12].p={3.1f,g.spot+3.85f};
+        if(eight)g.m[CenterSlot].p={1.85f,g.spot-2.35f};
     }
     void pocket(Drive& g,float dt,int user,int busy,bool released,bool cpuPocket=false)
     {
         const auto& qb=g.m[0];
-        for(int j:{4,5})
         {
-            const int end=j+7;
+            const int j=4,end=11;
             auto& guard=g.m[j];auto& rush=g.m[end];
             for(int k:{j,end})
             {
@@ -50,14 +47,14 @@ struct Scrimmage
                 g.m[k].contact=hi(0,g.m[k].contact-dt);
             }
             const float sign=j==4?-1.f:1.f;
-            const bool occupied=(busy&(1<<end)) || rush.down>0 || g.block[end].other==CenterSlot;
+            const bool occupied=(busy&(1<<end)) || rush.down>0 || (g.block[end].other>=0 && g.block[end].other!=j);
             if(occupied || guard.down>0 || (busy&(1<<j)))g.detach(j,.15f);
             if(g.block[j].other>=0)
             {
                 guard.p=guard.p+guard.v*dt;
                 rush.p=rush.p+rush.v*dt;
                 g.resolveBlocks(dt,j);
-                continue;
+                return;
             }
             const V arm=qb.p+qb.v*.31f;
             const V gap=rush.p-qb.p;
@@ -74,7 +71,7 @@ struct Scrimmage
                 if(released) aim=g.ball+V{sign*1.5f,-.65f};
                 approach(rush,aim,7.25f+.016f*(g.ability(end).impact-70),24,dt);
             }
-            if(guard.down>0 || (busy&(1<<j)))continue;
+            if(guard.down>0 || (busy&(1<<j)))return;
             // Slide into the lane between the pads and the passer. No lock
             // from behind, after a shed, or on a player already in flight.
             const V point=rush.p+(arm-rush.p).unit()*.72f;
@@ -97,13 +94,15 @@ struct Scrimmage
             }
         }
     }
-    // The center drops inside the guards and picks up a free rusher.
-    // A guard cannot also constrain the same defender. When the rush wins
-    // inside, the center has to turn and keep up just like any other blocker.
+    // The other guard picks up a blitz or a free nose. The fullback
+    // stays deeper to protect the passer on 8v8 downs.
     void protectMiddle(Drive& g,float dt,int busy,bool released)
     {
-        if(!eight)return;
-        const int c=CenterSlot;
+        pickUp(g,dt,busy,released,5);
+        if(eight)pickUp(g,dt,busy,released,CenterSlot);
+    }
+    void pickUp(Drive& g,float dt,int busy,bool released,int c)
+    {
         auto& center=g.m[c];
         auto& seal=g.block[c];
         seal.shed=hi(0,seal.shed-dt);
@@ -121,13 +120,13 @@ struct Scrimmage
             return;
         }
         const V qb=g.m[0].p;
-        V target={limit(qb.x*.52f,-3.4f,3.4f),lo(g.spot-.55f,qb.y+2.5f)};
+        V target={limit(qb.x*.52f+.85f,-3.4f,3.4f),lo(g.spot-.55f,qb.y+(c==5?2.5f:1.1f))};
         if(released)target=V{g.ball.x*.25f,g.spot+1.4f};
         int mark=-1;float best=7.f;
         if(!released)for(int j:Defense)
         {
             const auto& d=g.m[j];
-            if(!defender(j) || d.down>0 || (busy&(1<<j)) || g.block[j].other>=0)continue;
+            if(!defender(j) || d.down>0 || (busy&(1<<j)) || g.block[j].other>=0 || (j==11 && d.p.y>g.spot && c==5))continue;
             const V lane=qb-d.p;
             const float cost=lane.length()+.3f*(d.p-center.p).length();
             if(cost>=best || Drive::dot(d.v,lane.unit())<.4f)continue;

@@ -15,10 +15,15 @@ m = u.MaterialEditingLibrary
 textures = {}
 market_only = os.getenv("FOUNDRY_MARKET_ONLY")
 wear_only = os.getenv("FOUNDRY_WEAR_ONLY")
+impact_only = os.getenv("FOUNDRY_IMPACT_ONLY")
 for path in [*sorted(root.glob("*.png")), *sorted((root/"mud").glob("*.jpg"))]:
     if market_only and path.stem!="Market": continue
+    if os.getenv("FOUNDRY_ENDZONES_ONLY") and path.stem!="Endzones": continue
     if os.getenv("FOUNDRY_PITCH_ONLY") and path.stem!="Pitch": continue
     name = "T_" + path.stem
+    if impact_only:
+        textures[path.stem] = lib.load_asset(folder + "/" + name)
+        continue
     if wear_only and path.suffix!=".jpg":
         if path.stem in ("Pitch","Endzones","Fibre","Filament","Clean","Soil"):
             textures[path.stem] = lib.load_asset(folder + "/" + name)
@@ -63,8 +68,10 @@ for key in (
     "Fans",
     "Light",
     "GameKit",
+    "Mist",
 ):
-    if os.getenv("FOUNDRY_PITCH_ONLY"): break
+    if impact_only and key not in ("Pitch","Endzones","FieldPaint","Mist"): continue
+    if os.getenv("FOUNDRY_PITCH_ONLY") or os.getenv("FOUNDRY_ENDZONES_ONLY"): break
     if market_only and key not in ("Market","Fans"): continue
     if wear_only and key not in ("Pitch","Endzones","GameKit","FieldPaint"): continue
     name = "M_" + key
@@ -113,6 +120,32 @@ for key in (
         return result
 
     masks=u.MaterialSamplerType.SAMPLERTYPE_MASKS
+    if key=="Mist":
+        mat.set_editor_property("blend_mode",u.BlendMode.BLEND_TRANSLUCENT)
+        mat.set_editor_property("shading_model",u.MaterialShadingModel.MSM_UNLIT)
+        mat.set_editor_property("two_sided",True)
+        uv=node("TextureCoordinate",-1220,500)
+        state=node("TextureCoordinate",-1220,800,coordinate_index=1)
+        # A bead is a transparent lens with a narrow reflection of the
+        # stadium lights. Larger drops keep a dim underside and a bright rim.
+        lens=shader("Liquid lens and reflection", """
+float2 q=UV*2.-1.;
+float r2=dot(q,q);
+float z=sqrt(saturate(1.-r2));
+float rim=pow(1.-z,2.);
+float glint=exp2(-12.*dot(q-float2(-.25,-.36),q-float2(-.25,-.36)));
+float lower=exp2(-8.*dot(q-float2(.15,.58),q-float2(.15,.58)));
+float sheen=glint+.43*lower+.29*rim;
+float edge=1.-smoothstep(.52,1.,r2);
+float3 water=float3(.19,.23,.25)+float3(1.1,1.21,1.31)*sheen;
+float3 red=float3(.092,.0018,.0035)*(.54+.63*z)+.31*glint;
+return float4(lerp(water,red,State.y),State.x*edge*lerp(.16+.76*sheen,.89,State.y));
+""",dict(UV=uv,State=state),u.CustomMaterialOutputType.CMOT_FLOAT4)
+        prop(shader("Reflected light","return Lens.rgb;",dict(Lens=lens)),"EMISSIVE_COLOR")
+        prop(shader("Droplet coverage","return Lens.a;",dict(Lens=lens),u.CustomMaterialOutputType.CMOT_FLOAT1),"OPACITY")
+        lib.save_loaded_asset(mat,False)
+        u.log("FOUNDRY " + name)
+        continue
     if key=="GameKit":
         mat.set_editor_property("used_with_skeletal_mesh",True)
         tint=node("VectorParameter",-930,0,parameter_name="Color",default_value=u.LinearColor(1,1,1,1))
@@ -246,10 +279,27 @@ float2 grass=Fibre.xy*(1.-.57*Dent.r)+drag*.42;
 float2 clay=Detail.xy*(.89-.49*Water);
 return normalize(float3(lerp(grass,clay,Exposed)+Bank.xy*.29,lerp(Fibre.z,1.,Exposed)));
 """,dict(Dent=field,Fibre=normal,Bank=relief,Detail=nrm,Exposed=mask,Water=wet))
+            # Two independent channels store retained pigment and the
+            # short-lived surface film. Both follow the same displaced turf.
+            stain=node("TextureObjectParameter",-1200,3150,texture=textures["Clean"],
+                       parameter_name="Stains",sampler_type=masks)
+            film=shader("Capillary edges on grass blades","""
+float2 film=Texture2DSampleLevel(Stain,StainSampler,UV,0.).rg;
+float fibre=saturate(.48+1.45*(Blade.r-.45)+.42*Normal.x-.33*Normal.y);
+float transfer=saturate(film.x*(.66+.75*fibre));
+return float2(smoothstep(.018,.82,transfer),film.y*(.52+.48*fibre));
+""",dict(Stain=stain,UV=uv,Blade=grain,Normal=normal),u.CustomMaterialOutputType.CMOT_FLOAT2)
+            color=shader("Pigment beneath grass tips","""
+float light=dot(Surface,float3(.28,.58,.14));
+float3 pigment=lerp(float3(.038,.006,.0027),float3(.116,.0016,.0031),Film.y);
+float3 dyed=pigment*(.35+1.95*sqrt(saturate(light)))*(.45+Blade.r);
+float3 below=Surface*float3(.41,.055,.043);
+return lerp(Surface,dyed+below*(1.-.85*Film.y),Film.x);
+""",dict(Surface=color,Film=film,Blade=grain))
             prop(shader("Wet clay roughness",
-                        "return lerp(.94,lerp(.37+.34*Detail.g,.105+.08*Detail.g,Water),Exposed);",
-                        dict(Detail=arm,Water=wet,Exposed=mask),scalar),"ROUGHNESS")
-            prop(shader("Water glints","return lerp(.076,.61,Water);",dict(Water=wet),scalar),"SPECULAR")
+                        "return lerp(lerp(.94,lerp(.37+.34*Detail.g,.105+.08*Detail.g,Water),Exposed),.21,Film.y);",
+                        dict(Detail=arm,Water=wet,Exposed=mask,Film=film),scalar),"ROUGHNESS")
+            prop(shader("Water glints","return lerp(.076,.61,max(Water,Film.y));",dict(Water=wet,Film=film),scalar),"SPECULAR")
             if key=="Pitch":
                 prop(shader("Divot depth","return float3(0.,0.,-.50*Dent.r-1.84*Dent.g+.90*Bank.z);",
                             dict(Dent=field,Bank=relief)),"WORLD_POSITION_OFFSET")

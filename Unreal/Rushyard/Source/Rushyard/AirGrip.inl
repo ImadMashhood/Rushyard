@@ -114,6 +114,14 @@
                             Goal = FMath::Lerp(Goal,Back,double(Load));
                             Goal = FMath::Lerp(Goal,ForwardSlot,double(Send)) +
                                    FVector::UpVector*(17*(1-PassCue.sidearm)*4*Send*(1-Send));
+                            if(DynamicMotion && PassLab && !ThrowHit)
+                            {
+                                // Delay extension along the throwing lane, keeping the lateral
+                                // helmet clearance and the final release target intact.
+                                const float Loaded=Release*(Practice.type==PassDrill::Bullet?.50f:.43f);
+                                const float Lag=Send-RushAdapt::extension(ThrowTime,Loaded,Release);
+                                Goal-=Facing.RotateVector(FVector(68,-16,64*PassCue.depth))*Lag;
+                            }
                             Goal = FMath::Lerp(Goal,AcrossBody,double(End));
                             BendHint = FMath::Lerp(BendHint, Outward-FVector::UpVector*.19-ChestFront*.4,
                                 double(Load*(1-End)));
@@ -207,6 +215,10 @@
                     const float Wide = Ease(11,26,FMath::Abs(float(M.AirCatch.Y)));
                     if (Receiving && M.AirCatch.Y*Sgn < 0)
                         BlendArm *= 1-Wide*(1-Ease(.72f,1.f,AirReach));
+                    // The outside glove leads even after the chest has turned
+                    // far enough that the target is centred between the pads.
+                    const float Lead=ReachCue.lead*Sgn;
+                    BlendArm+=Lead>0 ? Lead*.56f*(1-BlendArm) : Lead*.32f*BlendArm;
                     BendHint += ChestFront*(.38*Ease(10,22,-float(M.AirCatch.Z)));
                     if (CatchPose.Weight>0)
                     {

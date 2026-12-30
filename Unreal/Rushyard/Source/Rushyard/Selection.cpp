@@ -15,7 +15,8 @@ int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive) const
         if(!PracticeActive(J) || Locked || Committed || Physical.Recovery[J].Active())
             Unavailable|=1u<<J;
     }
-    return Yard::Selection::closest(Game,Target,Current,Defensive,Unavailable);
+    const bool Targeted=Defensive && Game.passing && Practice.airborne && !Practice.loose && !Practice.tipped && !Backfield.fumbled;
+    return Yard::Selection::closest(Game,Targeted?Game.m[Game.receiver].p:Target,Current,Defensive,Unavailable,Targeted);
 }
 
 void AYardHUD::SelectNearest()
@@ -51,7 +52,7 @@ void AYardHUD::SelectNearest()
     Game.ctrl=Next;
     // During coverage the defense keeps the original field orientation.
     // Only an actual transfer after a completed pass can reframe pursuit.
-    if(PlayCorner && !Return && !Backfield.fumbled && !Flight && Practice.releaseGrade>0 &&
+    if(FieldView()==FieldViews::Classic && PlayCorner && !Return && !Backfield.fumbled && !Flight && Practice.releaseGrade>0 &&
        Practice.phase==Yard::PassPractice::Complete)
     {
         const auto Line=Game.m[Game.carrier].p-Game.m[Next].p;
@@ -128,22 +129,6 @@ void AYardHUD::DrawSelection()
             Screen(Front*Base+Side*Span),Layer?Accent:Border);
     }
     Canvas->K2_DrawTriangle(nullptr,MoveTemp(Tris));
-    if(ShowNames && !KickActive && !Game.passing && !Backfield.fumbled && Game.carrier>=0 &&
-       Game.carrier<Yard::lineupSize() && Practice.phase!=Yard::PassPractice::Miss)
-    {
-        const int J=Game.carrier;
-        const auto& Man=Game.m[J];
-        const auto NameAt=Project(FVector(Man.p.y*100,Man.p.x*100,0));
-        const float X=(NameAt.X-LeftEdge)/HudScale,Y=(NameAt.Y-TopEdge)/HudScale+48;
-        if(X>60 && X<1540 && Y>125 && Y<883)
-        {
-            FString Name=UTF8_TO_TCHAR(Yard::Players[Choice[Yard::defense(J)?1:0]][Man.id].name);
-            int32 Space;
-            if(Name.FindChar(' ',Space))Name=Name.Mid(Space+1);
-            Slab(X-66,Y-12,132,24,6,FLinearColor(.01f,.022f,.04f,.74f));
-            Caption(Name.ToUpper(),X,Y,FMath::Clamp(180.f/FMath::Max(1,Name.Len()),12.f,17.f),FLinearColor::White,true);
-        }
-    }
 }
 
 void AYardHUD::DrawLandingRing(Yard::V Spot)
