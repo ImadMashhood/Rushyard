@@ -1,0 +1,21 @@
+name: Multiplayer relay
+on:
+  push:
+    branches: [rushyard/windows-soma-cpu-online-20261230]
+    paths: ['tools/match-link/**', '.github/workflows/relay-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relay:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/match-link
+      - name: Build the Windows game bridge
+        run: cargo build --locked --release --manifest-path tools/match-link/Cargo.toml --target-dir tools/match-link/target
+      - name: Verify host and guest through the public relay without direct IP
+        run: python tools/match-link/check.py
