@@ -4,14 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 echo "Saving isolated test logs in $work"
-for name in match-squads narrow-practice body-stability field-sequence expression-capture receiver-film receiver-bank pass-practice stride-dynamics kick-motion celebration-ball pad-sweep expression-plan flourish-moves reaction-moves score-moves turf-rut kit-wear match-rules selection context-controls field-pad special-teams practice-series offline-tackle air-dives flight-gloves playbook football-motion catch-read hurdle-handoff interception-shot; do
+for name in training match-squads narrow-practice body-stability field-sequence expression-capture receiver-film receiver-bank pass-practice stride-dynamics kick-motion celebration-ball pad-sweep expression-plan flourish-moves reaction-moves score-moves turf-rut kit-wear match-rules selection context-controls field-pad special-teams practice-series offline-tackle air-dives flight-gloves playbook football-motion catch-read hurdle-handoff interception-shot; do
     "${CXX:-g++}" -std=c++20 -O1 "tools/$name-test.cpp" -o "$work/$name"
     "$work/$name"
 done
 for size in 7 8; do
     args=(-UseFixedTimeStep -FPS=60 -nullrhi -unattended -nosound -NoCrashDialog -stdout -FullStdOutLogOutput)
     if [[ $size == 8 ]]; then args+=(-NarrowEight); fi
-    for check in FrontCheck SwitchCheck FieldCameraCheck FixtureCheck EmotionCheck; do
+    for check in FrontCheck TrainingCheck SwitchCheck FieldCameraCheck FixtureCheck EmotionCheck; do
         log="$work/$check$size.log"
         timeout 160 "./Play Rushyard.sh" "${args[@]}" -UserDir="$work/$check$size" "-$check" >"$log" 2>&1
         grep -F "$check complete failures=0" "$log" || { grep -F "$check FAIL" "$log"; exit 1; }

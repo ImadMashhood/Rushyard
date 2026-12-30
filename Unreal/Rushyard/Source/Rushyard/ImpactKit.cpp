@@ -1,4 +1,5 @@
 #include "ImpactKit.h"
+#include "Perimeter.h"
 
 void FImpactKit::ResetMatch()
 {
@@ -45,7 +46,16 @@ void FImpactKit::FLoose::Advance(float Dt,int Part)
         const double H=FMath::Min(double(Dt),1./180);
         Dt-=H;
         Velocity.Z-=981.*H;
-        FVector X=Pose.GetLocation()+Velocity*H;
+        const FVector Start=Pose.GetLocation();
+        FVector X=Start+Velocity*H;
+        Yard::V P{float(X.Y*.01),float(X.X*.01)},V{float(Velocity.Y*.01),float(Velocity.X*.01)};
+        float Height=float(X.Z*.01),Up=float(Velocity.Z*.01);
+        if(Yard::Arena.resolve({float(Start.Y*.01),float(Start.X*.01)},float(Start.Z*.01),P,Height,V,Up,float(Radius.Y*.01)))
+        {
+            X=FVector(P.y*100,P.x*100,Height*100);
+            Velocity=FVector(V.y*100,V.x*100,Up*100);
+            Spin*=.75;
+        }
         FQuat Q=Pose.GetRotation();
         const double W=Spin.Size();
         if(W>.0001)Q=(FQuat(Spin/W,W*H)*Q).GetNormalized();

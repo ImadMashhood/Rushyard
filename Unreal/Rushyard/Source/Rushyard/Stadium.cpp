@@ -229,7 +229,9 @@ void Ground(Batch& F,Batch& Deck,Batch& Paint,Batch& Hardware,Batch* Posts)
                 Hardware.Box(Foot+U*4,18,60,7,Steel);
                 Hardware.Box(Foot+Y*D*28+U*63,6,6,56,Chrome);
             }
+            Yard::Arena.add({float(Bench.Y*.01),float(Bench.X*.01)},{.31f,3.175f},.94f);
             V Cart=Bench+S*X*428;
+            Yard::Arena.add({float(Cart.Y*.01),float(Cart.X*.01)},{.36f,.78f},1.23f);
             Hardware.Box(Cart+U*32,150,62,45,Ink);
             Hardware.Box(Cart+U*56,156,66,6,Chrome);
             for(double J:{-1.,1.})
@@ -242,6 +244,7 @@ void Ground(Batch& F,Batch& Deck,Batch& Paint,Batch& Hardware,Batch* Posts)
                 Hardware.Tube(Cart+X*J*57-Y*35+U*10,Cart+X*J*57+Y*35+U*10,10,Ink);
             }
             V Case=Bench-S*X*422;
+            Yard::Arena.add({float(Case.Y*.01),float(Case.X*.01)},{.43f,.72f},.95f);
             Hardware.Box(Case+U*34,140,83,68,Coal);
             Hardware.Box(Case+U*60,143,85,4,Steel);
             for(int K:{-54,54})Hardware.Box(Case+X*K+U*34,4,86,68,Chrome);
@@ -291,7 +294,9 @@ void Sidelines(Batch& Props)
         Box(Head+U*3+F*13,16,9,1.2,Ink);
         Box(Hip+F*16+U*30,9,1,13,0xd9d6c4);
         Box(Hip+F*16.6+U*34,9,1,3,0x32528b);
+        Yard::Arena.add({float(Foot.Y*.01),float(Foot.X*.01)},{.24f,.24f},float(Head.Z*.01+.13));
         const V Lens=Head+F*43+R*6;
+        if(Photo || Broadcast)Yard::Arena.add({float(Lens.Y*.01),float(Lens.X*.01)},{.37f,.37f},float(Lens.Z*.01+.2),Broadcast?0.f:float(Lens.Z*.01-.15));
         for(int D:{-1,1})
         {
             V Shoe=Foot+R*D*Rand.FRandRange(12,23)+F*D*10;
@@ -859,6 +864,7 @@ void AYardHUD::BuildStadium(AActor* Rig,USceneComponent* Base)
     Batch Turf,Floor,SidelineGear,LED,Glow,Iron,Stone,Sky,Market;
     Batch Posts[2];
     Batch WhitePaint;
+    Yard::Arena.reset();
     Ground(Turf,Floor,WhitePaint,SidelineGear,Posts);
     Sidelines(SidelineGear);
     SkyDome(Sky);

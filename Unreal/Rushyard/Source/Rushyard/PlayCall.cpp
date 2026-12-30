@@ -183,7 +183,7 @@ bool AYardHUD::CallTick(float Dt)
     Dt=FMath::Min(Dt,.067f);
     auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     const bool Accept=Key(EKeys::Enter)||Key(EKeys::SpaceBar)||Key(EKeys::Gamepad_FaceButton_Bottom);
-    const bool ChangeSide=Key(EKeys::V)||Key(EKeys::Gamepad_Special_Left);
+    const bool ChangeSide=!Training.active() && (Key(EKeys::V)||Key(EKeys::Gamepad_Special_Left));
     if(!Gathering())
     {
         if(!Practice.ended && Practice.phase==P::Ready)
@@ -253,7 +253,7 @@ bool AYardHUD::CallTick(float Dt)
        Key(EKeys::Gamepad_FaceButton_Top) || Key(EKeys::Gamepad_Special_Left))UsingPad=true;
     else if(Key(EKeys::Q)||Key(EKeys::E)||Key(EKeys::Left)||Key(EKeys::Right)||
             Key(EKeys::A)||Key(EKeys::D)||Key(EKeys::F))UsingPad=false;
-    const int Groups=Sheet::size(PlayCorner)/8;
+    const int Groups=Training.active()?4:Sheet::size(PlayCorner)/8;
     auto OpenFolder=[&](int Next)
     {
         Next=(Next+Groups)%Groups;
@@ -280,7 +280,7 @@ bool AYardHUD::CallTick(float Dt)
         SavedMirror[Team]=Flipped;
         SavePreferences();CueField(TEXT("Choose"),.5f);
     }
-    const bool Quick=Favorite[Team]>=0 && Favorite[Team]<Sheet::size(PlayCorner) &&
+    const bool Quick=Favorite[Team]>=0 && Favorite[Team]<Groups*8 &&
         (Key(EKeys::R)||Key(EKeys::Gamepad_RightTrigger));
     if(Quick)
     {
@@ -374,7 +374,7 @@ void AYardHUD::DrawCalls()
     const int Club=Choice[PlayCorner?1:0];
     DrawStrip();
     Panel(-2200,455,6000,900,Ink);
-    for(int J=0;J<Sheet::size(PlayCorner)/8;++J)
+    for(int J=0;J<(Training.active()?4:Sheet::size(PlayCorner)/8);++J)
     {
         const float X=67+J*175;
         if(J==Folder)Slab(X,471,161,44,9,Volt);
@@ -504,6 +504,13 @@ void AYardHUD::DrawCalls()
     const auto& Skill=Game.ability(Slot);
     const auto& Line=Stats.Player[Club][Game.m[Slot].id];
     FString Athlete=RosterName(Squads.player(Club,Game.m[Slot].id));
+    if(Training.active())
+    {
+        Caption(TEXT("PICK A PASS PLAY"),284,846,19,Muted,true,false);
+        Caption(Athlete.ToUpper(),940,846,FMath::Clamp(360.f/Athlete.Len(),13.f,21.f),White,true);
+        Caption(FString::Printf(TEXT("PASS %d     /     %d COMPLETIONS"),Skill.pass,Training.successes),1304,846,19,Volt,true);
+        return;
+    }
     Caption(FString::Printf(TEXT("DRIVE    PLAYS %d     YDS %.0f     FIRST DOWNS %d"),
         Stats.DrivePlays,Stats.DriveYards,Stats.Firsts),284,846,18,Muted,true,false);
     Panel(771,831,2,30,PanelInk);

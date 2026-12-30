@@ -4,9 +4,13 @@ Both field sizes use the **Football** layout. RS and LS mean right and left stic
 
 ## Before kickoff
 
-Choose **Standard** for club rosters or **Draft** to build a ten-player roster. Select your team, opponent and opening side. In Draft, left and right change clubs. **A / Enter** picks a player, then the CPU randomly takes another available player. **X / Backspace** undoes the last round.
+Choose **Kickoff** for club rosters or **Draft** to build a ten-player roster. Use up and down to select your team, opponent, opening side or lineup. Left and right change the highlighted setting. Use Xbox **X** or keyboard **R** for a random club. In Draft, left and right change clubs. **A / Enter** picks a player, then the CPU randomly takes another available player. **X / Backspace** undoes the last round.
 
 On each lineup screen, highlight a position and press **A / Enter** to browse your roster. Confirm to assign or swap. Left and right on a position perform a quick swap. Choose **Set Defense** and then **Start Game**. Each unit can use the same players once each. Both field sizes use two guards and one nose tackle across the line of scrimmage.
+
+## Training
+
+Choose **Training** on the home screen. Highlight **Running Back** and use left and right for offense or defense. Select **Passing** for the quarterback drill. Use the two club rows to set the matchup. Press **A / Enter** on a drill to start. Running starts automatically at the whistle. Passing opens the playbook for each attempt. After ten attempts, press **A / Enter** to replay or **B / Backspace** for the training menu.
 
 ## Playbook and pre-snap
 
@@ -80,9 +84,9 @@ Release the right stick to center between moves. RT restores full field speed. A
 
 Press **X** to dive at the QB before release. Once the pass is in the air, **B / Tab** selects the available defender nearest the targeted receiver. If you already control that defender, you stay with them. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
 
-Run into the carrier for a wrap. A dive commits to the current line. A swat tells the selected defender to bat the pass away. An interception attempt uses both hands and still needs actual glove contact. Protecting the ball trades speed for lower fumble risk. Use **L** or **LB** with room to run. The game chooses from 30 flourishes based on pace, steering, space and nearby teammates. They cost 10% of top speed while active. A cut, contact, another skill move or protecting the ball cancels the gesture.
+Run into the carrier for a wrap. Hold **A** behind a fleeing runner to keep pursuit speed as you reach. Press **X** while chasing to launch toward the runner. A dive commits to the current line. A well-timed **X** just after rear contact tightens the wrap once. A swat tells the selected defender to bat the pass away. An interception attempt uses both hands and still needs actual glove contact. Protecting the ball trades speed for lower fumble risk. Use **L** or **LB** with room to run. The game chooses from 30 flourishes based on pace, steering, space and nearby teammates. They cost 10% of top speed while active. A cut, contact, another skill move or protecting the ball cancels the gesture.
 
-Move the mouse or right stick to look around on defense, including before the snap, during field goal defense and on kick returns. WASD or left stick moves relative to that view. During a live carry, hold LT to look with RS. In Broadcast the horizontal view stays fixed along the sideline. Standard looks downfield from behind the offense on both sides. Classic keeps the original defensive angle and pans on a switch after a catch. A confirmed interception still gets its own return orbit.
+Move the mouse or right stick to look around on defense, including before the snap, during field goal defense and on kick returns. WASD or left stick moves relative to that view. During a live carry, hold LT to look with RS. In Broadcast the horizontal view stays fixed along the sideline. Standard looks downfield from behind the offense on both sides. Classic keeps the original defensive angle and pans on a switch after a catch. Fielding a kick resets the tilt and switches to the ball carrier’s camera preset. Kick coverage uses the defensive preset. A confirmed interception still gets its own return orbit.
 
 The gold and white ring shows where a pass, kickoff or punt would first touch the turf if untouched. Tips and loose balls clear the marker. The circular X contest appears on 15% of eligible Hit Stick approaches, including crossing hits and double teams.
 

@@ -569,6 +569,7 @@ void AYardHUD::OneTick(float Dt)
         if (!Settled) AnimatePlayers(H);
         // Carry the solved hip velocity and planted-foot blend across a
         // change of primary opponent on the first frame after recovery.
+        if(Training.running() && !RepCall)WatchEscape(H);
         if(PassLab && !WasResumed && Physical.Resumed && !Physical.Grounded)
             Backfield.recoverySteps=13;
         if(PassCheck && DuelMoves[0].SoloRise && Physical.Flying && Physical.Flight[0]%15==0)
@@ -747,7 +748,11 @@ void AYardHUD::DriveRep(float H)
             // Steer into a normal physical wrap or commit to an up-stick hit.
             const auto Aim=(Gap+RB.v*.085f).unit();
             const float Pace=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_RightTrigger)?1.f:.83f;
-            Main=Power ? Aim : (Main*.28f+Aim*.72f).unit()*(Wrap?.78f:Pace);
+            // Throttling to a planted wrap pace lets a fleeing carrier
+            // outrun the defender's arms. Keep sprint speed in pursuit.
+            const bool Trailing=Wrap && Yard::Drive::dot(RB.v,Gap.unit())>2.5f;
+            const float Approach=Trailing?1.f:Wrap?.78f:Pace;
+            Main=Power ? Aim : (Main*.28f+Aim*.72f).unit()*Approach;
         }
         else if(!UserDefense && Power && Main.length()>.2f)Main=Main.unit();
     }
@@ -825,6 +830,12 @@ void AYardHUD::DriveRep(float H)
                 Current={};
             if (!Current.Kind) DuelRequests[0]=FDuelMove::Spin;
         }
+        // A button edge just after first contact should tighten the live
+        // wrap. Restarting the dive here would discard both physical poses.
+        if(!Route && ControlSeat==1 && DuelRequests[1]==FDuelMove::HitStick &&
+           Physical.Tick>=0 && Physical.Tick<12 && !Physical.Grounded &&
+           !Physical.Resumed && !Physical.DefenderDown)
+            Physical.DriveHit=true;
         for (int N=0; N<(Route?1:2); ++N)
         {
             if (DuelRequests[N] && !(N && (DB.down>0 || Game.block[StopperSlot].other>=0 || Contest.Stunned())) &&
@@ -1301,6 +1312,8 @@ void AYardHUD::DriveRep(float H)
     {
         // The runner attacks upfield, independent of the defender's camera.
         Runner=Yard::V{FMath::Clamp(-RB.p.x*.055f,-.35f,.35f),PassLab && HasPick()?-1.f:1.f}.unit();
+        if(Training.kind==Yard::TrainingSet::Stop)
+            Runner=Yard::V{.43f*FMath::Sin(.8f*Training.rep+1.65f*RepTime)-RB.p.x*.055f,1.f}.unit();
         if(GameFlow && PlayCorner && RunnerSlot==0 && EscapeLane.y>RB.p.y+.5f && !HasPick())
             Runner=(EscapeLane-RB.p).unit();
         if (!RunnerAI.tick) ++DefenseReps;
@@ -1446,7 +1459,7 @@ void AYardHUD::RepCamera(float Dt)
     const bool Defense=ControlSeat==1;
     // During a contested catch the DB wins possession before the return
     // state is set. Do not let the route-tracking camera fight the orbit.
-    const bool CoverView=PassLab && PlayCorner && !HasPick() && !(Contest.Special() && PickShot.slot>=0);
+    const bool CoverView=PassLab && FieldDefense() && (MatchClock.kickRun || !HasPick()) && !(Contest.Special() && PickShot.slot>=0);
     if(CoverView && Practice.phase!=Yard::PassPractice::Ready)
     {
         // The ball and receiver can pass behind the user without rotating
@@ -1785,6 +1798,7 @@ void AYardHUD::RunOut(float Dt)
 {
     auto& B=Backfield;
     B.afterWhistle+=Dt;
+    if(B.fumbled && RepCall==Yard::Out)B.looseStep(Game,Dt);
     if(Personality.now.team())AdvanceParty(Dt);
     const bool Score=RepCall==Yard::Touchdown;
     const int Carrier=Game.carrier;

@@ -197,7 +197,16 @@ void AYardHUD::Pursuit(float Dt)
             UE_LOG(LogTemp,Display,TEXT("Return block escort=%d pursuer=%d carrier=%d duration=%.2f"),
                 Guard,Joined,Game.carrier,Game.block[Guard].duration);
     }
-    const int Next=Return?Backfield.pursuer(Game,Old):
+    // A user diving from the second pursuit lane may already be flying
+    // independently. The live pair can sweep that pose until it lands.
+    const int User=UserSlot();
+    const auto& Solo=Physical.Recovery[User];
+    const bool Reaching=ControlSeat==1 && Old!=User && CoverMove.Diving() &&
+        !CoverMove.Landed() && !Solo.Ground && !Solo.Fade && !Solo.Released &&
+        Game.block[User].other<0 && Physical.Tick<0 &&
+        (Game.m[User].p-Game.m[Game.carrier].p).length()<2.15f &&
+        (Game.m[Old].p-Game.m[Game.carrier].p).length()>.95f;
+    const int Next=Reaching?User:Return?Backfield.pursuer(Game,Old):
         Backfield.nearest(Game,Game.carrier,DeepCorner.active,Old);
     const auto Near=(Game.m[Next].p-Game.m[Game.carrier].p).length();
     const auto Far=(Game.m[Old].p-Game.m[Game.carrier].p).length();
@@ -209,7 +218,7 @@ void AYardHUD::Pursuit(float Dt)
         (Physical.Tick>=12 && Physical.Recovering && !Physical.Grounded && Far>1.55f && Near<1.15f &&
          Physical.Result.Body[0].Hip[2]>.74f && !DuelMoves[0].Hurdling());
     if(Old!=Next && !Physical.Grounded && !Backfield.fumbled && Game.m[Next].down<=0 &&
-       !Physical.Recovery[Next].Active() &&
+       (Reaching || !Physical.Recovery[Next].Active()) &&
        ((!Physical.ProneFrames && Physical.Tick<0 && !DuelMoves[1].Kind) || FollowUp) &&
        (Contest.Beat<0 || Contest.Released) && !Contest.Racing)
     {
@@ -234,6 +243,23 @@ void AYardHUD::Pursuit(float Dt)
 
     Game.ctrl=UserSlot();
     const auto& Carrier=Game.m[Game.carrier];
+    // Reserve one supporting shoulder. Rank remaining pursuers once so
+    // their assignments do not depend on who moved first this tick.
+    int ChaseOrder[8]{},Rank[16]{},Total=0;
+    float Cost[16]{};
+    for(int J:Yard::Scrimmage::PlayersOnField)
+    {
+        const auto& M=Game.m[J];
+        if(J==Physical.Actor[1] || J==Physical.Helper || !PracticeActive(J) ||
+            Yard::defense(J)==Return || M.down>0 || Physical.Recovery[J].Active() ||
+            Game.block[J].other>=0)continue;
+        const auto Gap=Carrier.p-M.p;
+        Cost[J]=(Gap+(Carrier.v-M.v)*.15f).length()-(J==Game.ctrl && Gap.length()<3.f?2.f:0.f);
+        int K=Total++;
+        while(K && Cost[ChaseOrder[K-1]]>Cost[J]){ChaseOrder[K]=ChaseOrder[K-1];--K;}
+        ChaseOrder[K]=J;
+    }
+    for(int K=0;K<Total;++K)Rank[ChaseOrder[K]]=K+(Physical.Helper>=0);
     for(int J : Yard::Scrimmage::PlayersOnField)
     {
         if(J==Game.carrier || J==Physical.Helper || J==Physical.Actor[1] || !PracticeActive(J))continue;
@@ -247,13 +273,29 @@ void AYardHUD::Pursuit(float Dt)
                 const float Lead=FMath::Clamp((Gap.length()-.8f)/13.f,0.f,.44f);
                 const float Speed=Yard::defense(J)?CoverFor(J).speedFor(Game):J==0?6.7f:7.95f;
                 const bool LastMan=!Return && (J==9 || J==Yard::DeepSlot) && M.p.y>Carrier.p.y;
-                const auto Aim=Backfield.spread?Backfield.cutoff(Carrier,M,Speed,Return?-1:1,LastMan):Carrier.p+Carrier.v*Lead;
+                auto Aim=Backfield.spread?Backfield.cutoff(Carrier,M,Speed,Return?-1:1,LastMan):Carrier.p+Carrier.v*Lead;
+                if(Rank[J] && Backfield.spread)
+                {
+                    const int ChaseRank=Rank[J];
+                    const float Side=(ChaseRank&1?1.f:-1.f)*(Game.m[ChaseOrder[0]].p.x<Carrier.p.x?1.f:-1.f);
+                    const float Across=Side*(1.6f+.48f*((ChaseRank-1)/2));
+                    const float Up=(Return?-1.f:1.f)*(ChaseRank<3?.7f:ChaseRank<5?2.4f:-1.2f);
+                    const float Blend=1.f-FMath::SmoothStep(4.f,10.f,Gap.length());
+                    Aim=Aim*(1-Blend)+(Carrier.p+Carrier.v*.23f+Yard::V{Across,Up})*Blend;
+                    Aim.x=FMath::Clamp(Aim.x,-Yard::Sideline+.4f,Yard::Sideline-.4f);
+                }
+                if(Training.running() && Gap.length()>6.f)
+                {
+                    const auto Zone=Training.zone[J];
+                    const float Move=FMath::Clamp(Zone.y-Carrier.p.y-4.f,0.f,3.f)/3.f;
+                    Aim=Aim*(1-Move)+(Zone+Yard::V{FMath::Clamp(-Gap.x*.32f,-2.3f,2.3f),0})*Move;
+                }
                 const auto Pad=(M.p-Aim).unit()*.20f;
                 Backfield.approach(M,Aim+Pad,Speed,29,Dt);
             }
             // A second shoulder can contribute while the first wrap is live.
             // The solver still owns the hips, grips and down determination.
-            if(Physical.Tick>=0 && !Physical.Grounded && !Physical.Resumed &&
+            if((!Rank[J] || J==Game.ctrl) && Physical.Tick>=0 && !Physical.Grounded && !Physical.Resumed &&
                 Gap.length()<(Physical.Recovering?1.13f:.92f) && Backfield.cooldown[J]<=0)
             {
                 const auto Axis=Gap.unit();
@@ -280,6 +322,7 @@ void AYardHUD::Traffic(float Dt)
     const auto& Slots=Yard::Scrimmage::PlayersOnField;
     bool Fixed[16]{},Low[16]{};
     Yard::V Spine[16]{};
+    float Weight[16]{},Width[16]{};
     for(int I:Slots)
     {
         if(!PracticeActive(I))continue;
@@ -291,6 +334,9 @@ void AYardHUD::Traffic(float Dt)
         auto& BalanceState=B.stability[I];
         const auto& Motion=Movers[I];
         const int Supports=int(Motion.Planted[0] || Motion.Supporting[0]) + 2*int(Motion.Planted[1] || Motion.Supporting[1]);
+        Width[I]=CapWidth[I]>0?CapWidth[I]:1.f;
+        Weight[I]=Yard::Pads::resistance(Width[I],Game.force[Yard::defense(I)][M.id],
+            int(bool(Supports&1))+int(bool(Supports&2)));
         BalanceState.step(Dt,Supports,Fixed[I]);
         const int Mark=Game.block[I].other;
         if(Mark>=0 && Mark!=BalanceState.opponent)
@@ -333,11 +379,17 @@ void AYardHUD::Traffic(float Dt)
         const bool RouteBump=!PassDuel() && !B.fumbled && !RepCall &&
             (Practice.phase==Yard::PassPractice::Reading || Practice.phase==Yard::PassPractice::Flight) &&
             ((Game.eligible(I) && Yard::defense(J)) || (Game.eligible(J) && Yard::defense(I)));
+        // An independent launch is marked fixed while the pair still tests
+        // its glove sweep. A second separation here pushes the runner past it.
+        if(Primary && PassDuel() && Physical.Socket>=0 && Physical.Tick<0 &&
+           DuelMoves[1].AirTick()>0 && !DuelMoves[1].Landed() && !RepCall && !B.fumbled &&
+           !Physical.Recovery[Physical.Actor[1]].Ground)continue;
         if(Primary && !RouteBump && !Released && !RepCall && !B.fumbled && Physical.Tick<0 &&
            (Physical.Socket>=0 || PassDuel()) && !Fixed[I] && !Fixed[J] &&
            (PassDuel() || Practice.phase==Yard::PassPractice::Reading || Game.passing) &&
            Game.block[I].other<0 && Game.block[J].other<0 &&
-           (Delta.length()>.42f || DuelMoves[0].Hurdling() || DuelMoves[1].Hurdling()))continue;
+           ((Delta.length()>.42f && (!B.havePrior || Yard::Drive::dot(Delta,B.prior[J]-B.prior[I])>0)) ||
+            DuelMoves[0].Hurdling() || DuelMoves[1].Hurdling()))continue;
         auto Closest=[&](int K,Yard::V Gap){
             return Spine[K]*FMath::Clamp(Yard::Drive::dot(Gap,Spine[K]),-.66f,.55f);
         };
@@ -359,12 +411,15 @@ void AYardHUD::Traffic(float Dt)
             AirMoves[I].Diving() || AirMoves[J].Diving() ||
             (DuelMoves[0].Hurdling() && (I==Game.carrier || J==Game.carrier)) ||
             (DuelMoves[1].Hurdling() && (I==Physical.Actor[1] || J==Physical.Actor[1]));
-        const float Buffer=Volumes?(Airborne?0.f:FMath::Min(.52f,Radius)):Radius;
-        const float Core=Buffer-Gap.length();
-        const bool Direct=Touch.depth>0 && Touch.depth>Core;
+        const float Size=.5f*(Width[I]+Width[J]);
+        const float Buffer=Volumes?(Airborne?0.f:FMath::Min(.52f,Radius)*Size):Radius*Size;
+        const auto Entry=(!Iter && !Airborne && B.havePrior && Yard::Pads::sq(Prior-Delta)<2.25f)?
+            Yard::Pads::intercept(Prior,Delta,Buffer):Yard::Pads::Touch{};
+        const float Core=FMath::Max(Entry.depth,Buffer-Gap.length());
+        const bool Direct=Entry.depth<=0 && Touch.depth>0 && Touch.depth>Core;
         if(!Direct && Core<=0)continue;
         const bool Brush=Direct && Touch.brush;
-        const auto N=Direct?Touch.normal:Gap.length()>.005f?Gap.unit():B.havePrior && Prior.length()>.005f?Prior.unit():Yard::V{1,0};
+        const auto N=Entry.depth>0?Entry.normal:Direct?Touch.normal:Gap.length()>.005f?Gap.unit():B.havePrior && Prior.length()>.005f?Prior.unit():Yard::V{1,0};
         const float Depth=Direct?FMath::Min(.125f,Touch.depth):Core;
         if(Fixed[I] && Fixed[J])
         {
@@ -389,7 +444,7 @@ void AYardHUD::Traffic(float Dt)
             continue;
         }
         const float Closing=Yard::Drive::dot(A.v-D.v,N);
-        const float WA=Fixed[I]?0.f:Fixed[J]?1.f:.5f;
+        const float WA=Fixed[I]?0.f:Fixed[J]?1.f:Weight[J]/(Weight[I]+Weight[J]);
         const auto Separation=N*Depth;
         A.p=A.p-Separation*WA; D.p=D.p+Separation*(1-WA);
         if(Closing>0)
@@ -449,6 +504,11 @@ void AYardHUD::Traffic(float Dt)
             M.p.x=FMath::Clamp(M.p.x,-Edge,Edge);
             if(FMath::Abs(M.p.x)>=Edge-.01f && M.v.x*M.p.x>0)M.v.x=0;
             if(!PassDuel() && B.bump[I]<=0)M.contact=FMath::Max(0.f,M.contact-Dt);
+        }
+        if(B.havePrior && !Fixed[I])
+        {
+            float Z=.72f,Up=0;
+            Yard::Arena.resolve(B.prior[I],Z,M.p,Z,M.v,Up,.32f*Width[I],true);
         }
         B.prior[I]=M.p;
     }

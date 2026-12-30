@@ -34,5 +34,40 @@ def test_dive_wrap():
         print('offset', side, 'grip substeps', sim.grip_steps if out[0] >= 0 else 0)
 
 
+def test_pursuit_wrap():
+    sim = Single(engine(False), match=True)
+    # At 60 Hz the closing distances are about 2.5 cm running and 7 cm diving.
+    for dive in (False, True):
+        for side in (0., .18, .65):
+            packet = np.zeros(HEADER + 4*WIDTH, dtype='<f4')
+            packet[0], packet[3], packet[8], packet[9] = 3, 1, 1/60, 2 + (80 << 6)
+            packet[12] = 256 | (2 if dive else 0) | (64 << 17)
+            packet[4:8] = (6, 0, 10 if dive else 7.4, 0)
+            entry = poses(-.55, -.48) if dive else poses(-.4, -.375)
+            entry[:, 1, 1] = side
+            tilt = Rotation.from_euler("Y", .9 if dive else .18)
+            entry[:, 1, 3:].reshape(2, 21, 4)[:] = tilt.as_quat()
+            packet[HEADER:] = entry.ravel()
+            for tick in range(30):
+                reply = sim.update(packet)
+                assert np.isfinite(reply).all()
+                if reply[0] < 0:
+                    break
+                assert sim.rear_wrap
+                packet[:2] = 4, tick+2
+                packet[12] = 256
+                if not dive and side == 0:
+                    # Repeated X inputs during initial contact apply one boost.
+                    packet[9] = 2 + (80 << 6) + 8192
+                    if tick >= 1:
+                        assert np.isclose(sim.squeeze, 1.04 * 1.065)
+            if side == .65:
+                assert reply[0] == -1 and tick == 0
+            else:
+                assert reply[0] == 30 and sim.wrap_until >= 19 and sim.grip_steps > 100
+    print("Rear grabs, pursuit dives, late X and wide misses passed")
+
+
 if __name__ == '__main__':
     test_dive_wrap()
+    test_pursuit_wrap()

@@ -3,7 +3,7 @@ void AYardHUD::OpenHome()
 {
     ReadRoster();
     FromHome=true;EditingRole=-1;
-    CanResume=MatchClock.enabled && MatchClock.screen!=Yard::MatchRules::Final;
+    CanResume=Training.active() || (MatchClock.enabled && MatchClock.screen!=Yard::MatchRules::Final);
     StartOnDefense=MatchClock.enabled?OpeningDefense:PlayCorner;
     const int HomeClub=MatchClock.enabled?LocalClub:Choice[int(PlayCorner)];
     PendingTeams[0]=Squads.brand(HomeClub);
@@ -13,6 +13,7 @@ void AYardHUD::OpenHome()
 
 void AYardHUD::StartSelectedGame()
 {
+    Training={};
     Squads=PendingSquads;Squads.active=true;
     FromHome=false;PackageIndex=0;
     Choice[0]=Squads.clubs[int(StartOnDefense)];
@@ -30,8 +31,9 @@ bool AYardHUD::FrontInput()
     const bool Home=Overlay==Page::Home,Teams=Overlay==Page::Teams,Draft=Overlay==Page::Draft;
     const int Unit=Overlay==Page::StopUnit;
     const bool Picking=EditingRole>=0;
-    const int Count=Home?5:Teams?4:Draft || Picking?10:Backfield.eight?9:8;
-    const float Top=Home?313:Teams?281:244,Height=Home?82:Teams?101:55;
+    const bool Drills=Overlay==Page::Drills;
+    const int Count=Home?6:Drills?4:Teams?4:Draft || Picking?10:Backfield.eight?9:8;
+    const float Top=Home?313:Drills?299:244,Height=Home?77:Drills?108:55;
     if(Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_DPad_Right))UsingPad=true;
     if(Key(EKeys::Escape)||Key(EKeys::Gamepad_FaceButton_Right)||Key(EKeys::RightMouseButton))
     {
@@ -41,6 +43,7 @@ bool AYardHUD::FrontInput()
             if(CanResume){FromHome=false;EnterOverlay(Page::Pause,1);}
             else EnterOverlay(Page::Quit);
         }
+        else if(Drills)EnterOverlay(Page::Home,2);
         else if(Teams)EnterOverlay(Page::Home,int(DraftMode));
         else if(Draft)EnterOverlay(Page::Teams,3);
         else if(Unit)EnterOverlay(Page::AttackUnit,Count-1);
@@ -54,8 +57,8 @@ bool AYardHUD::FrontInput()
     if(PlayerOwner->GetMousePosition(MX,MY) && HudScale>0)
     {
         MX=(MX-LeftEdge)/HudScale;MY=(MY-TopEdge)/HudScale;
-        const int Hover=FMath::FloorToInt((MY-Top)/Height);
-        if(MX>=75 && MX<=(Home?640:Teams?725:986) && Hover>=0 && Hover<Count)
+        const int Hover=Teams?(MY<176 || MY>790?-1:MY<665?int(MX<800):MX<800?2:3):FMath::FloorToInt((MY-Top)/Height);
+        if(MX>=75 && MX<=(Home?640:Teams?1525:Drills?825:986) && Hover>=0 && Hover<Count)
         {
             Click=LeftClick;
             if(Click || (PointerX>=0 && (MX!=PointerX || MY!=PointerY)))MenuRow=Hover;
@@ -77,7 +80,27 @@ bool AYardHUD::FrontInput()
         const int Id=PendingSquads.pool[0][--PendingSquads.round];
         PoolPage=Id/10;MenuRow=Id%10;CueField(TEXT("Back"),.5f);return true;
     }
+    if(Teams && MenuRow<2 && (Key(EKeys::R) || Key(EKeys::Gamepad_FaceButton_Left)))
+    {
+        int& Club=PendingTeams[MenuRow];
+        Club=(Club+FMath::RandRange(1,Yard::ClubCount-1))%Yard::ClubCount;
+        CueField(TEXT("Tick"),.5f);return true;
+    }
     if(!Select && !Change)return true;
+    if(Drills)
+    {
+        if(!MenuRow && Click && MX>388)DrillDefense=!DrillDefense;
+        else if(MenuRow<2 && Select)
+            StartTraining(MenuRow?Yard::TrainingSet::Pass:DrillDefense?Yard::TrainingSet::Stop:Yard::TrainingSet::Run);
+        else if(!MenuRow && Change)DrillDefense=!DrillDefense;
+        else if(MenuRow>=2)
+        {
+            int& Club=PendingTeams[MenuRow-2];
+            Club=(Club+(Change?Change:MX<580?-1:1)+Yard::ClubCount)%Yard::ClubCount;
+        }
+        CueField(TEXT("Tick"),.45f);
+        return true;
+    }
     if(Picking)
     {
         if(Select)
@@ -91,13 +114,13 @@ bool AYardHUD::FrontInput()
     if(Home && Select)
     {
         if(MenuRow<2){DraftMode=MenuRow==1;EnterOverlay(Page::Teams);}
-        else EnterOverlay(MenuRow==2?Page::Settings:MenuRow==3?Page::Controls:Page::Quit);
+        else EnterOverlay(MenuRow==2?Page::Drills:MenuRow==3?Page::Settings:MenuRow==4?Page::Controls:Page::Quit);
     }
     else if(Teams)
     {
         if(MenuRow<3)
         {
-            if(!Change)Change=Click && MX<450?-1:1;
+            if(!Change)Change=Click && MX<(MenuRow==0?1175:425)?-1:1;
             if(MenuRow==2)StartOnDefense=!StartOnDefense;
             else
             {
@@ -161,10 +184,10 @@ void AYardHUD::DrawFront()
     };
     Photo(0,0,0,1600,900);
     Panel(0,0,1600,900,FLinearColor(.002f,.005f,.012f,Home?.26f:.83f));
-    if(Home || Teams)
+    if(Home || Overlay==Page::Drills)
     {
-        Slab(-200,-10,Home?855:944,930,122,Coal);
-        Slab(Home?655:744,-10,6,930,122,Volt);
+        Slab(-200,-10,Home?855:1025,930,122,Coal);
+        Slab(Home?655:825,-10,6,930,122,Volt);
     }
     for(int K=0;K<3;++K)Slab(85+K*18,53,11,31,11,Volt);
     Caption(Home?TEXT("AFD    /    16 CLUBS"):TEXT("RUSHYARD"),155,69,25,Paper,true,false);
@@ -183,8 +206,8 @@ void AYardHUD::DrawFront()
     {
         Caption(TEXT("RUSHYARD"),80,185,133,White,true,false);
         Caption(TEXT("GAME MODE"),91,276,19,Volt,true,false);
-        const TCHAR* Labels[]={TEXT("STANDARD"),TEXT("DRAFT"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("QUIT GAME")};
-        for(int I=0;I<5;++I)Row(I,313,82,541,Labels[I]);
+        const TCHAR* Labels[]={TEXT("KICKOFF"),TEXT("DRAFT"),TEXT("TRAINING"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("QUIT GAME")};
+        for(int I=0;I<6;++I)Row(I,313,77,541,Labels[I]);
         const int Club=PendingTeams[0];
         const int Frame[]={1,3,0,2};
         Slab(941,172,389,705,109,ClubInk[Club]);
@@ -193,42 +216,102 @@ void AYardHUD::DrawFront()
         if(Club<4)Photo(1,872,132,570,760,Frame[Club]*.25f,.25f);
         Slab(782,717,772,116,17,Coal);
         const TCHAR* Tips[]={TEXT("Pick a club and set both starting units."),TEXT("Choose from all 160 players. The CPU drafts after you."),
-            TEXT("Adjust cameras, sound and field markers."),TEXT("View gamepad controls and keyboard bindings."),TEXT("Return to the desktop.")};
+            TEXT("Ten attempts. Run, tackle or throw for points."),TEXT("Adjust cameras, sound and field markers."),TEXT("View gamepad controls and keyboard bindings."),TEXT("Return to the desktop.")};
         Caption(Labels[MenuRow],825,752,27,Volt,true,false);
         Caption(Tips[MenuRow],825,799,25,Paper,false,false);
         if(CanResume)Help=UsingPad?TEXT("D-PAD   Navigate       A   Select       B   Return to pause"):TEXT("ARROWS   Navigate       ENTER   Select       ESC   Return to pause");
     }
-    else if(Teams)
+    else if(Overlay==Page::Drills)
     {
-        Caption(DraftMode?TEXT("DRAFT"):TEXT("STANDARD"),80,172,95,White,true,false);
-        const TCHAR* Labels[]={TEXT("YOUR TEAM"),TEXT("OPPONENT"),TEXT("OPENING DRIVE"),DraftMode?TEXT("DRAFT PLAYERS"):TEXT("SET LINEUP")};
+        Caption(TEXT("TRAINING"),80,184,100,White,true,false);
+        Caption(TEXT("SKILL GAMES    /    10 ATTEMPTS"),89,257,21,Volt,true,false);
+        const TCHAR* Rows[]={TEXT("RUNNING BACK"),TEXT("PASSING"),TEXT("YOUR CLUB"),TEXT("OPPONENT")};
         for(int I=0;I<4;++I)
         {
-            const auto C=Row(I,281,101,624,Labels[I]);
-            if(I==3)break;
-            const float Y=328+101*I;
-            Caption(TEXT("<"),389,Y,25,C,true);
-            Caption(I==2?(StartOnDefense?TEXT("DEFENSE"):TEXT("OFFENSE")):City[PendingTeams[I]],530,Y,26,C,true);
-            Caption(TEXT(">"),667,Y,25,C,true);
+            const auto Color=Row(I,299,108,722,Rows[I]);
+            if(I==1)Caption(TEXT("QUARTERBACK"),602,456,27,Color,true);
+            else
+            {
+                Caption(TEXT("<"),433,350+I*108,27,Color,true);
+                Caption(I?City[PendingTeams[I-2]]:DrillDefense?TEXT("DEFENSE"):TEXT("OFFENSE"),602,350+I*108,29,Color,true);
+                Caption(TEXT(">"),774,350+I*108,27,Color,true);
+            }
         }
+        const bool Passing=MenuRow==1;
+        const int Club=PendingTeams[MenuRow==3];
+        Crest(Club,1170,308,310);
+        Slab(851,501,673,229,22,Coal);
+        Caption(Passing?TEXT("THREAD THE NEEDLE"):DrillDefense?TEXT("OPEN FIELD"):TEXT("BEAT THE ZONE"),909,554,54,White,true,false);
+        Caption(Passing?TEXT("Pick a play and complete the pass."):DrillDefense?TEXT("One on one. Bring down the back."):TEXT("Beat five defenders to the end zone."),911,620,24,Paper,false,false);
+        Caption(Passing?TEXT("100  CATCH     /     250  TIGHT COVERAGE"):DrillDefense?TEXT("200  TAKEDOWN"):TEXT("100  DODGE     /     150  BREAK     /     300  TD"),913,678,24,Volt,true,false);
+        Help=UsingPad?TEXT("D-PAD   Select / change side          A   Start          B   Back"):TEXT("ARROWS   Select / change side          ENTER   Start          ESC   Back");
+    }
+    else if(Teams)
+    {
+        Caption(DraftMode?TEXT("DRAFT"):TEXT("KICKOFF"),800,119,75,White,true);
+        Yard::MatchSquads Preview;
+        Preview.reset(PendingTeams[0],PendingTeams[1],false);
         for(int T=0;T<2;++T)
         {
+            const bool Hot=MenuRow==T;
             const int Club=PendingTeams[T];
-            const float Y=220+T*233;
-            Slab(893-34*T,Y,591,219,33,ClubInk[Club]);
-            Crest(Club,1015-34*T,Y+110,188);
-            Caption(T?TEXT("CPU   /   AWAY"):TEXT("YOU   /   HOME"),1143-34*T,Y+41,20,Volt,true,false);
-            Caption(City[Club],1143-34*T,Y+88,27,Paper,true,false);
-            if(FCString::Strlen(Nick[Club])>20)
+            const float X=T?432:1168, Sign=T?1.f:-1.f;
+            const auto Accent=Hot?Volt:Dim;
+            const auto& Kit=South::Colors[Club];
+            auto Swatch=[](const char* Code){return Ink(UTF8_TO_TCHAR(Code));};
+            Slab(X-343,181,686,469,27,Coal);
+            Slab(X-341,183,682,369,25,ClubInk[Club]);
+            Slab(X-343,177,686,Hot?9:3,1,Accent);
+            Caption(T?TEXT("AWAY    /    CPU"):TEXT("HOME    /    YOU"),X,221,25,White,true);
+            // Mirror the shell, keeping the printed club mark readable.
+            if(Art[7])
             {
-                const FString Full=Nick[Club];
-                Caption(Full.Left(17),1140-34*T,Y+132,29,White,true,false);
-                Caption(Full.Mid(18),1140-34*T,Y+171,26,White,true,false);
+                const float U=(Club%4+int(!T))*.25f,V=(Club/4)*.25f;
+                DrawTexture(Art[7].Get(),LeftEdge+(X-170)*HudScale,TopEdge+244*HudScale,
+                    340*HudScale,255*HudScale,U,V,.25f*Sign,.25f);
+                Crest(Club,X-55*Sign,356,111);
             }
-            else if(Club==14)VegasName(1140-34*T,Y+152,53);
-            else Caption(Nick[Club],1140-34*T,Y+152,FMath::Min(53.f,610.f/FCString::Strlen(Nick[Club])),White,true,false);
+            else Crest(Club,X,375,240);
+            const float Edge=X-Sign*226;
+            int Off=0,Def=0;
+            for(int I=0;I<Count;++I)
+            {
+                const auto& A=Yard::Scouting[Club][Preview.starter[T][0][I]];
+                const auto& D=Yard::Scouting[Club][Preview.starter[T][1][I]];
+                Off+=!I?A.pass:I<4?A.hands:I==4?A.secure:A.impact;
+                Def+=(D.tackle+D.cover+D.impact)/3;
+            }
+            const int Grades[]={(Off+Def)/(Count*2),Off/Count,Def/Count};
+            const TCHAR* Units[]={TEXT("OVR"),TEXT("OFF"),TEXT("DEF")};
+            for(int I=0;I<3;++I)
+            {
+                Panel(Edge-40,264+I*78,80,70,Coal);
+                Caption(FString::FromInt(Grades[I]),Edge,289+I*78,34,I?White:Volt,true);
+                Caption(Units[I],Edge,319+I*78,15,Paper,true);
+            }
+            const auto Base=Swatch(T?Kit.Light:Kit.Jersey),Trim=Swatch(T?Kit.RoadTrim:Kit.Trim);
+            Panel(X-76,510,152,19,Coal);
+            Panel(X-74,512,87,15,Base);
+            Panel(X+13,512,20,15,Trim);
+            Panel(X+33,512,41,15,Swatch(T?Kit.RoadPants:Kit.Pants));
+            Caption(City[Club],X,575,20,Accent,true);
+            if(Club==14)VegasName(X-80,615,45);
+            else Caption(Nick[Club],X,615,FMath::Min(48.f,820.f/FCString::Strlen(Nick[Club])),White,true);
+            Caption(TEXT("<"),X-299,600,36,Accent,true);
+            Caption(TEXT(">"),X+299,600,36,Accent,true);
         }
-        Caption(TEXT("LEFT / RIGHT    CHANGE SELECTION"),91,733,20,Dim,true,false);
+        Disc(800,396,50,Coal);
+        Caption(TEXT("AT"),800,396,39,Volt,true);
+        for(int T=0;T<2;++T)
+        {
+            const float X=T?1168:432;
+            const bool Hot=MenuRow==T+2;
+            Slab(X-334,691,668,84,12,Hot?Volt:MutedInk);
+            Caption(T?(DraftMode?TEXT("DRAFT PLAYERS   >"):TEXT("SET LINEUP   >")):
+                StartOnDefense?TEXT("<    KICK FIRST    >"):TEXT("<    RECEIVE FIRST    >"),X,733,33,Hot?Coal:Paper,true);
+        }
+        Help=UsingPad?TEXT("UP / DOWN   Focus      LEFT / RIGHT   Change      X   Random team      A   Select      B   Back"):
+            TEXT("UP / DOWN   Focus      LEFT / RIGHT   Change      R   Random team      ENTER   Select      ESC   Back");
     }
     else
     {
@@ -343,4 +426,43 @@ void AYardHUD::DrawFront()
         }
     }
     Caption(Help,87,851,20,Paper,false,false);
+}
+
+void AYardHUD::DrawTraining()
+{
+    using Session=Yard::TrainingSet;
+    const auto& T=Training;
+    const TCHAR* Mode=T.kind==Session::Run?TEXT("BEAT THE ZONE"):T.kind==Session::Stop?TEXT("OPEN FIELD"):TEXT("PASSING");
+    if(T.stage==Session::Results)
+    {
+        Panel(-2000,-1000,6000,4000,FLinearColor(.007f,.015f,.03f,.8f));
+        Slab(355,135,860,625,54,Coal);
+        Slab(409,135,860,10,1,Volt);
+        Caption(Mode,800,220,41,Paper,true);
+        Caption(TEXT("10 ATTEMPTS COMPLETE"),800,275,22,Dim,true);
+        Caption(FString::Printf(TEXT("%d PTS"),T.points),800,397,127,Volt,true);
+        const TCHAR* Label=T.kind==Session::Run?TEXT("TOUCHDOWNS"):T.kind==Session::Stop?TEXT("TAKEDOWNS"):TEXT("COMPLETIONS");
+        Caption(FString::Printf(TEXT("%d / 10   %s"),T.successes,Label),800,525,37,Paper,true);
+        if(T.kind!=Session::Stop)Caption(FString::Printf(TEXT("%d   %s"),T.awards,T.kind==Session::Run?
+            TEXT("DODGES & BREAKS"):TEXT("TIGHT WINDOW PASSES")),800,586,26,Dim,true);
+        Caption(UsingPad?TEXT("A   PLAY AGAIN          B   TRAINING"):TEXT("ENTER   PLAY AGAIN          BACKSPACE   TRAINING"),800,692,23,Volt,true);
+        return;
+    }
+    const float Y=T.running()?839.f:65.f;
+    Slab(430,Y-33,720,66,13,Coal);
+    Caption(Mode,583,Y,29,Paper,true);
+    Caption(FString::Printf(TEXT("REP   %02d / 10"),T.rep),803,Y,27,Dim,true);
+    Caption(FString::Printf(TEXT("%d PTS"),T.points),1030,Y,31,Volt,true);
+    if(T.stage==Session::Countdown)
+    {
+        Disc(800,310,75,Coal);
+        Caption(FString::FromInt(FMath::CeilToInt(T.time)),800,310,98,Volt,true);
+    }
+    else if(T.flash>0 || T.stage==Session::Between)
+    {
+        const TCHAR* Labels[]={TEXT(""),TEXT("DODGE"),TEXT("BROKEN TACKLE"),TEXT("TOUCHDOWN"),TEXT("TAKEDOWN"),
+            TEXT("COMPLETE"),TEXT("TIGHT COVERAGE"),TEXT("NO SCORE"),TEXT("INTERCEPTED"),TEXT("SACKED")};
+        Slab(580,129,430,60,10,Coal);
+        Caption(FString::Printf(TEXT("%s    +%d"),Labels[T.last],T.added),800,159,32,Volt,true);
+    }
 }

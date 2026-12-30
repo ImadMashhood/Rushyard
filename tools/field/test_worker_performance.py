@@ -115,7 +115,7 @@ def row_test(ref, opt):
         assert np.isfinite(b).all() and b.shape == a.shape
         worst = max(worst, float(np.max(np.abs(a - b))))
     print("Batch sizes 1-16, maximum motor difference in radians", worst)
-    assert set(opt.graphs) == {1, 2, 3, 14, 16} and worst < 0.001
+    assert set(opt.graphs) == {1, 2, 3, 6, 10, 14, 16} and worst < 0.001
 
 
 def rate_test():

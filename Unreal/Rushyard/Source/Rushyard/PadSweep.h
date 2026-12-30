@@ -16,6 +16,30 @@ struct Body
 };
 struct Touch { V normal{}; float depth=0; bool brush=false; };
 inline float sq(V a){return a.x*a.x+a.y*a.y;}
+// Resolve the first contact along the incoming path. A normal from the
+// final positions alone can separate crossed athletes in the wrong order.
+inline Touch intercept(V start,V end,float radius)
+{
+    const V d=end-start;
+    const float a=sq(d), b=Drive::dot(start,d), c=sq(start)-radius*radius;
+    if(a<1e-8f || b>=0 || b*b<a*c)return {};
+    if(c<0)
+    {
+        // A previous scrum may already have compressed the standing
+        // buffer. Preserve side ordering even from that starting point.
+        if(sq(start)<.0001f || Drive::dot(start,end)>0)return {};
+        const auto normal=start.unit();
+        return {normal,radius-Drive::dot(end,normal),false};
+    }
+    const float t=(-b-__builtin_sqrtf(b*b-a*c))/a;
+    if(t>1 || t<-.001f)return {};
+    const V normal=(start+d*t).unit();
+    return {normal,hi(0,radius-Drive::dot(end,normal)),false};
+}
+inline float resistance(float width,float power,int feet)
+{
+    return width*width*limit(power,.7f,1.4f)*(1.f+.1f*feet);
+}
 inline Touch test(const Body& a,const Body& b,V da,V db,const Body* priorA=nullptr,const Body* priorB=nullptr)
 {
     Touch hit;
