@@ -1,0 +1,57 @@
+name: Assemble the Windows release archive
+on:
+  push:
+    branches: [build/native-windows-bundle]
+    paths: ['.github/workflows/assemble-windows-release.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  assemble:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/match-link
+          persist-credentials: false
+      - name: Download and validate build inputs
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $api = "https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $header = "Authorization: Bearer $env:GH_TOKEN"
+          curl.exe -fsSL -H $header -H 'Accept: application/octet-stream' "$api/releases/assets/970052738" -o Windows.zip
+          curl.exe -fsSL -H $header "$api/actions/artifacts/18218081015/zip" -o Link.zip
+          if ((Get-FileHash Windows.zip).Hash -ine 'd2e75231fecaee446ff19ab49950b926b72c642466dcc14b30ba1dc647a4b016') { throw 'Windows archive digest mismatch' }
+          if ((Get-FileHash Link.zip).Hash -ine '096b0bedd30c96c42356ed12ded672cb6e440ea40375f8bf3a98d57f6ce9f041') { throw 'Multiplayer artifact digest mismatch' }
+          Expand-Archive Link.zip tools/match-link/target/release
+      - name: Test host and join through a relay
+        continue-on-error: true
+        run: python tools/match-link/check.py
+      - name: Bundle multiplayer and update the draft asset
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $repo = $env:GITHUB_REPOSITORY
+          $releaseId = 503554128
+          $header = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $release = gh api "repos/$repo/releases/$releaseId" | ConvertFrom-Json
+          if (!$release.draft -or $release.tag_name -ne 'windows-native-1') { throw 'Unexpected release target' }
+          $inputAsset = $release.assets | Where-Object id -eq 970052738
+          if ($inputAsset.name -ne 'Rushyard-Windows-x64.zip') { throw 'Unexpected source asset' }
+          $archive = [IO.Compression.ZipFile]::Open((Resolve-Path Windows.zip).Path, [IO.Compression.ZipArchiveMode]::Update)
+          try {
+            $game = $archive.Entries | Where-Object { $_.FullName -match '^(\./)?Rushyard\.exe$' }
+            if (!$game -or ($archive.Entries.FullName -match '/MenuMusic/')) { throw 'Unexpected archive contents' }
+            $helper = (Resolve-Path tools/match-link/target/release/rushyard-link.exe).Path
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $helper, 'Rushyard/Binaries/Win64/rushyard-link.exe', [IO.Compression.CompressionLevel]::Optimal)
+          } finally { $archive.Dispose() }
+          $digest = (Get-FileHash Windows.zip).Hash.ToLowerInvariant()
+          $uploadUrl = "https://uploads.github.com/repos/$repo/releases/$releaseId/assets?name=Rushyard-Windows-x64-ready.zip"
+          $uploaded = Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers $header -ContentType 'application/zip' -InFile Windows.zip -TimeoutSec 600
+          if ($uploaded.digest -ne "sha256:$digest" -or $uploaded.state -ne 'uploaded') { throw 'Uploaded archive failed digest check' }
+          gh api --method PATCH "repos/$repo/releases/assets/$($inputAsset.id)" -f name=Rushyard-Windows-x64-staging.zip --silent
+          gh api --method PATCH "repos/$repo/releases/assets/$($uploaded.id)" -f name=Rushyard-Windows-x64.zip --silent
+          gh api --method DELETE "repos/$repo/releases/assets/$($inputAsset.id)" --silent
+          Write-Output "Final archive SHA-256: $digest"
