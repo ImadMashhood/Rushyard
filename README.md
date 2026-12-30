@@ -2,7 +2,7 @@
 
 ## Install and play on Windows
 
-1. Open [Releases](https://github.com/ImadMashhood/Rushyard/releases) and look under **Assets** for **Rushyard-Windows-CPU.zip** (850 MB). If it is missing, this version has not been published yet. GitHub’s **Code → Download ZIP** contains source files only.
+1. **[Download Rushyard-Windows-CPU.zip](https://github.com/ImadMashhood/Rushyard/releases/download/windows-cpu-1/Rushyard-Windows-CPU.zip)** (795 MiB) or find it under **Assets** on the [Windows release page](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-cpu-1). GitHub’s **Code → Download ZIP** contains source files only.
 2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 2.3 GB for the download and extraction.
 3. Open the extracted folder and double-click **Rushyard.exe**. Leave **Engine**, **Rushyard** and **SOMA** together. Give the game a moment to load the motion model.
 
