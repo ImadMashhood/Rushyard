@@ -36,7 +36,9 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FieldCameraCheck")) &&
         if(Frame==At+6)
         {
             Expect(Practice.phase==Yard::PassPractice::Ready && FieldView()==I && FieldRange>0,TEXT("pre-snap cycle"));
-            Expect(FMath::Abs(Follow->GetCameraComponent()->FieldOfView-FieldViews::Views[I].Fov)<.01f,TEXT("lens"));
+            const bool Downfield=I==FieldViews::Standard || I==FieldViews::Wide;
+            Expect(FMath::Abs(Follow->GetCameraComponent()->FieldOfView-FieldViews::Views[I].Fov-(Downfield?8.f:0.f))<.01f,TEXT("lens"));
+            if(Downfield)Expect(FMath::Abs(Follow->GetActorRotation().Pitch)<FieldViews::Views[I].Tilt,TEXT("lower downfield angle"));
             if(I==FieldViews::Broadcast)Expect(ViewToField({1,0}).y>.99f,TEXT("sideline steering"));
             if(I==FieldViews::All22)
             {

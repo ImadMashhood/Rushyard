@@ -83,7 +83,9 @@ class AYardHUD : public AHUD
     TUniquePtr<FArchive> MusicFile;
     int TrackIndex=0;
     FString NowPlaying;
+    double MenuSongStartedAt=0;
     void MenuMusic();
+    void DrawNowPlaying();
     UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> RoarLoop;
     UPROPERTY(Transient)
@@ -109,6 +111,14 @@ class AYardHUD : public AHUD
     FMatchLink MatchNet;
     bool RoomTick();
     void RoomPublish();
+    int OnlineLineupUnit=-1;
+ Yard::DraftFlow LocalDraft{};
+ Yard::MatchSquads OnlineDraftSquads{};
+ int DraftCue=-1;
+ int DraftInput();
+ void DraftAudio(const Yard::DraftFlow& Flow);
+ void DrawDraft(const Yard::DraftFlow& Flow,const Yard::MatchSquads& Teams,int Seat);
+ void DrawDraftCoin(int Winner,bool Tails,float Age,bool Draft);
     void RoomApply();
     void RoomDraw();
     void RoomExit();
@@ -379,7 +389,7 @@ class AYardHUD : public AHUD
     void StageTeam(float Dt);
     void AlignDefender(Yard::V Stick,float Dt);
     int ReadPocket() const;
-    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit, Drills };
+    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit, Drills, CoinToss };
     Yard::TrainingSet Training{};
     bool DrillDefense=false;
     void StartTraining(Yard::TrainingSet::Kind Kind);
@@ -392,6 +402,10 @@ class AYardHUD : public AHUD
     int PoolPage=0, EditingRole=-1;
     void OpenHome();
     void DrawFront();
+    void DrawLineup(int Unit,bool Online);
+    bool LineupInput(int Unit);
+    void DrawCoinToss(int Receiving,int Kicking,bool Tails,float Age);
+    void BeginCoinToss();
     bool FrontInput();
     void StartSelectedGame();
     EOverlay Overlay=EOverlay::Off;

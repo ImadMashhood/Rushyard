@@ -70,6 +70,9 @@ void AYardHUD::BeginPlay()
 {
     Super::BeginPlay();
     Physical.Connect();
+#if PLATFORM_WINDOWS
+    if(!Physical.CheckWorker())return;
+#endif
     SetActorTickEnabled(true);
     for (int T = 0; T < Yard::ClubCount; T++)
     {
@@ -480,6 +483,9 @@ void AYardHUD::ClearSightline()
 void AYardHUD::Tick(float DT)
 {
     Super::Tick(DT);
+#if PLATFORM_WINDOWS
+    if(!Physical.CheckWorker())return;
+#endif
     if (!Follow || !PlayerOwner)
         return;
 #if !UE_BUILD_SHIPPING

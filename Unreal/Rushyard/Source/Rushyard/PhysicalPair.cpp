@@ -4,15 +4,129 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
+#elif PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#include "Misc/MessageDialog.h"
+#include "Misc/Paths.h"
+#include "HAL/FileManager.h"
 #endif
+
+#if PLATFORM_WINDOWS
+namespace
+{
+int64 PipePacket(HANDLE Pipe,void* Data,SIZE_T Bytes,bool Write)
+{
+    if(!Pipe || Bytes>MAX_uint32)return -1;
+    OVERLAPPED Operation{};
+    Operation.hEvent=::CreateEventW(nullptr,true,false,nullptr);
+    if(!Operation.hEvent)return -1;
+    const BOOL Started=Write?::WriteFile(Pipe,Data,DWORD(Bytes),nullptr,&Operation):
+        ::ReadFile(Pipe,Data,DWORD(Bytes),nullptr,&Operation);
+    DWORD Transferred=0;
+    bool Ready=false;
+    if(Started || ::GetLastError()==ERROR_IO_PENDING)
+    {
+        const DWORD Timeout=FParse::Param(FCommandLine::Get(),TEXT("YardOneFrames"))?2000:150;
+        Ready=::GetOverlappedResultEx(Pipe,&Operation,&Transferred,Timeout,false)!=0;
+        if(!Ready)
+        {
+            ::CancelIoEx(Pipe,&Operation);
+            ::GetOverlappedResult(Pipe,&Operation,&Transferred,true);
+        }
+    }
+    ::CloseHandle(Operation.hEvent);
+    return Ready?int64(Transferred):-1;
+}
+}
+#endif
+
+int64 FPhysicalPair::SendPacket(const void* Data,SIZE_T Bytes)
+{
+#if PLATFORM_LINUX
+    return ::send(Socket,Data,Bytes,MSG_NOSIGNAL);
+#elif PLATFORM_WINDOWS
+    return PipePacket(WorkerPipe,const_cast<void*>(Data),Bytes,true);
+#else
+    return -1;
+#endif
+}
+
+int64 FPhysicalPair::ReceivePacket(void* Data,SIZE_T Capacity)
+{
+#if PLATFORM_LINUX
+    return ::recv(Socket,Data,Capacity,0);
+#elif PLATFORM_WINDOWS
+    return PipePacket(WorkerPipe,Data,Capacity,false);
+#else
+    return -1;
+#endif
+}
 
 void FPhysicalPair::Close()
 {
 #if PLATFORM_LINUX
     if (Socket>=0) ::close(Socket);
+#elif PLATFORM_WINDOWS
+    if(WorkerPipe)::CloseHandle(WorkerPipe);
+    WorkerPipe=nullptr;
+    if(WorkerProcess.IsValid())
+    {
+        if(FPlatformProcess::IsProcRunning(WorkerProcess))
+            FPlatformProcess::TerminateProc(WorkerProcess);
+        FPlatformProcess::CloseProc(WorkerProcess);
+        WorkerProcess.Reset();
+    }
 #endif
     Socket=-1; PendingMask=ReadyMask=0;
 }
+#if PLATFORM_WINDOWS
+bool FPhysicalPair::LaunchWorker(FString& Path)
+{
+    const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../SOMA"));
+    const FString Python=Root/TEXT("runtime/python.exe");
+    const FString Entry=Root/TEXT("tools/field/windows_worker.py");
+    const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    WorkerLog=FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/(TEXT("SOMA-")+Id+TEXT(".log")));
+    IFileManager::Get().MakeDirectory(*FPaths::GetPath(WorkerLog),true);
+    if(!FPaths::FileExists(Python) || !FPaths::FileExists(Entry))
+    {
+        WorkerLog=TEXT("Missing bundled SOMA runtime in ")+Root;
+        return false;
+    }
+    Path=TEXT("\\\\.\\pipe\\LOCAL\\Rushyard-SOMA-")+Id;
+    const FString Args=FString::Printf(TEXT("-I -B -u \"%s\" \"%s\" \"%s\" %u"),
+        *Entry,*WorkerLog,*Path,FPlatformProcess::GetCurrentProcessId());
+    WorkerProcess=FPlatformProcess::CreateProc(*Python,*Args,false,true,true,nullptr,0,*Root,nullptr);
+    if(!WorkerProcess.IsValid())return false;
+    UE_LOG(LogTemp,Display,TEXT("Starting SOMA. Worker log: %s"),*WorkerLog);
+    const double Deadline=FPlatformTime::Seconds()+90;
+    while(FPlatformTime::Seconds()<Deadline && FPlatformProcess::IsProcRunning(WorkerProcess))
+    {
+        if(::WaitNamedPipeW(*Path,100))return true;
+        FPlatformProcess::Sleep(.04f);
+    }
+    Close();
+    return false;
+}
+
+bool FPhysicalPair::CheckWorker()
+{
+    if(!FPlatformProperties::RequiresCookedData())return true;
+    if(WorkerFailed)return false;
+    DWORD Available=0;
+    if(Socket>=0 && WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,nullptr) &&
+        (!WorkerProcess.IsValid() || FPlatformProcess::IsProcRunning(WorkerProcess)))return true;
+    WorkerFailed=true;
+    Close();
+    const FString Info=TEXT("The SOMA physics worker could not start or stopped responding. " 
+        "Extract the entire game folder, including SOMA and its runtime.\n\n")+WorkerLog;
+    UE_LOG(LogTemp,Error,TEXT("%s"),*Info);
+    if(!FApp::IsUnattended())FMessageDialog::Open(EAppMsgType::Ok,FText::FromString(Info));
+    FPlatformMisc::RequestExitWithStatus(false,1);
+    return false;
+}
+#endif
+
 void FPhysicalPair::Connect()
 {
     // The practice handoff, dive and interception paths also address pose slots
@@ -41,6 +155,40 @@ void FPhysicalPair::Connect()
         return;
     }
     UE_LOG(LogTemp,Display,TEXT("SOMA contact channel connected"));
+#elif PLATFORM_WINDOWS
+    FString Path;
+    if(WorkerFailed || WorkerPipe)return;
+    if(!FParse::Value(FCommandLine::Get(),TEXT("YardPair="),Path))
+    {
+        if(!FPlatformProperties::RequiresCookedData() || !LaunchWorker(Path))return;
+    }
+    if(!Path.StartsWith(TEXT("\\\\.\\pipe\\")))return;
+    HANDLE Pipe=::CreateFileW(*Path,GENERIC_READ|GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);
+    DWORD Mode=PIPE_READMODE_MESSAGE;
+    if(Pipe==INVALID_HANDLE_VALUE || !::SetNamedPipeHandleState(Pipe,&Mode,nullptr,nullptr))
+    {
+        if(Pipe!=INVALID_HANDLE_VALUE)::CloseHandle(Pipe);
+        UE_LOG(LogTemp,Warning,TEXT("Could not connect to the SOMA named pipe"));
+        return;
+    }
+    WorkerPipe=Pipe;
+    // A negative count is a profiled CPU warmup from the bundled SOMA worker.
+    const float Probe[]={8.f,1.f};
+    float Reply[3]{};
+    if(FPlatformProperties::RequiresCookedData() &&
+        (SendPacket(Probe,sizeof(Probe))!=sizeof(Probe) || ReceivePacket(Reply,sizeof(Reply))!=sizeof(Reply) ||
+         Reply[0]!=8.f || Reply[1]!=1.f || !FMath::IsFinite(Reply[2]) || Reply[2]>-1))
+    {
+        UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm CPU inference"));
+        Close();
+        return;
+    }
+    if(FPlatformProperties::RequiresCookedData())
+        UE_LOG(LogTemp,Display,TEXT("SOMA CPU warmup confirmed: %.0f CPU operations"),-Reply[2]);
+    Socket=0;
+    UE_LOG(LogTemp,Display,TEXT("SOMA contact channel connected"));
+#else
+    UE_LOG(LogTemp,Display,TEXT("SOMA worker unavailable on this platform; using local contact physics"));
 #endif
 }
 
@@ -78,7 +226,7 @@ void FPhysicalPair::Step(const Yard::Drive& G,float Dt,bool Reset,bool Exclude)
         Weight=Actor[0]<0?0:Exit*(1-FMath::SmoothStep(0.f,1.f,Fade));
         return;
     }
-#if PLATFORM_LINUX
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
     const bool Init=!Escape && (Recovering || Tick<0 || Actor[0]!=G.carrier || Actor[1]!=W.lead || Now<Tick);
     if (!Init && Tick==Now && (!Down || Result.Counter[2])) return;
     struct FRequest { float Header[13]; FPhysicalPose Frame[2][2]; };
@@ -115,8 +263,8 @@ void FPhysicalPair::Step(const Yard::Drive& G,float Dt,bool Reset,bool Exclude)
     struct FRecoveryPacket { FPacket State; float Gate[5]; } Response{};
     FPacket& Reply=Response.State;
     const size_t Expected=Escape?sizeof(Response):sizeof(FPacket);
-    bool OK=ReadRecoveries() && ::send(Socket,&Request,Bytes,MSG_NOSIGNAL)==ssize_t(Bytes) &&
-        ::recv(Socket,&Response,sizeof(Response),0)==ssize_t(Expected) && Reply.Counter[0]==Now;
+    bool OK=ReadRecoveries() && SendPacket(&Request,Bytes)==int64(Bytes) &&
+        ReceivePacket(&Response,sizeof(Response))==int64(Expected) && Reply.Counter[0]==Now;
     for (const auto& B:Reply.Body)
     {
         if (B.Center().ContainsNaN() || FMath::Abs(B.Hip[2])>4) OK=false;
@@ -125,7 +273,7 @@ void FPhysicalPair::Step(const Yard::Drive& G,float Dt,bool Reset,bool Exclude)
     }
     if (!OK)
     {
-        UE_LOG(LogTemp,Warning,TEXT("SOMA transfer failed at %d, restoring local balance"),Now);
+        UE_LOG(LogTemp,Warning,TEXT("SOMA transfer failed at %d"),Now);
         Close(); return;
     }
     const bool Changed=Init || Reply.Counter[1]!=Result.Counter[1] || Reply.Counter[2]!=Result.Counter[2];
@@ -190,7 +338,7 @@ void FPhysicalPair::ResetOne(int Runner,int Defender,bool KeepSamples)
 
 void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
 {
-#if PLATFORM_LINUX
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
     Flying=false; Event=0;
     if (Socket<0 || Actor[0]<0 || Actor[1]<0 || Samples[Actor[0]].Delta<=0 || Samples[Actor[1]].Delta<=0) return;
     if(Playable && Tick<0 && !Kick && !Slam)
@@ -282,14 +430,14 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
     struct FReply { FPacket State; float Info[5]; FPhysicalPose Extra; } R{};
     static_assert(sizeof(R)==272*sizeof(float));
     const auto ReplySize=Triple?sizeof(R):185*sizeof(float);
-    const bool Sent=ReadRecoveries() && ::send(Socket,&Q,RequestSize,MSG_NOSIGNAL)==ssize_t(RequestSize);
+    const bool Sent=ReadRecoveries() && SendPacket(&Q,RequestSize)==int64(RequestSize);
     float Packet[272+27]{};
-    const auto Received=Sent?::recv(Socket,Packet,sizeof(Packet),0):-1;
+    const auto Received=Sent?ReceivePacket(Packet,sizeof(Packet)):-1;
     const int SocketError=Received<0?errno:0;
     FMemory::Memcpy(&R,Packet,ReplySize);
     const int Count=Triple?3:2;
-    const bool Gear=Playable && Received==ssize_t(ReplySize+9*Count*sizeof(float));
-    bool OK=Gear || Received==ssize_t(ReplySize);
+    const bool Gear=Playable && Received==int64(ReplySize+9*Count*sizeof(float));
+    bool OK=Gear || Received==int64(ReplySize);
     if(Gear)
     {
         const float* Forces=Packet+ReplySize/sizeof(float);
@@ -452,15 +600,15 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering)
 // glove contact and send the next protected kneel as the motor reference.
 void FPhysicalPair::SecureStep(Yard::V Velocity)
 {
-#if PLATFORM_LINUX
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
     if (Socket<0 || Actor[1]<0 || Tick>=59 || (Grounded && Tick>=40)) return;
     const auto& Frame=Samples[Actor[1]];
     if (Frame.Delta<=0) return;
     struct FSecure { float Header[5]; FPhysicalPose Prior,Goal; };
     const FSecure Request{{5.f,float(Tick+1),Frame.Delta,Velocity.y,-Velocity.x},Frame.Older,Frame.Last};
     FPacket Response{};
-    if (!ReadRecoveries() || ::send(Socket,&Request,sizeof(Request),MSG_NOSIGNAL)!=ssize_t(sizeof(Request)) ||
-        ::recv(Socket,&Response,sizeof(Response),0)!=ssize_t(sizeof(Response)) ||
+    if (!ReadRecoveries() || SendPacket(&Request,sizeof(Request))!=int64(sizeof(Request)) ||
+        ReceivePacket(&Response,sizeof(Response))!=int64(sizeof(Response)) ||
         Response.Counter[0]!=Tick+1 || Response.Counter[3]<1 ||
         Response.Body[0].Center().ContainsNaN())
     {
@@ -501,12 +649,12 @@ void FPhysicalPair::Detach(int I,int Delay,bool PassiveFall)
 
 bool FPhysicalPair::ReadRecoveries()
 {
-#if PLATFORM_LINUX
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
     if(!PendingMask) return true;
     FAnswer Packet[16];
     const int Count=FMath::CountBits(PendingMask);
     const auto Bytes=sizeof(FAnswer)*Count;
-    if(::recv(Socket,Packet,sizeof(Packet),0)!=ssize_t(Bytes)) return false;
+    if(ReceivePacket(Packet,sizeof(Packet))!=int64(Bytes)) return false;
     int Row=0;
     for(int I=0; I<16; ++I)
     {
@@ -531,7 +679,7 @@ bool FPhysicalPair::ReadRecoveries()
 
 void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
 {
-#if PLATFORM_LINUX
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
     if(Prefetch && (Socket<0 || PendingMask || ReadyMask)) return;
     if(!PendingMask && !ReadyMask)
     {
@@ -582,7 +730,7 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
     if(Count)
     {
         const auto Bytes=sizeof(float)+Count*sizeof(FRequest);
-        if(::send(Socket,&Request,Bytes,MSG_NOSIGNAL)!=ssize_t(Bytes) || (!Prefetch && !ReadRecoveries()))
+        if(SendPacket(&Request,Bytes)!=int64(Bytes) || (!Prefetch && !ReadRecoveries()))
         {
             UE_LOG(LogTemp,Error,TEXT("SOMA recovery batch failed"));
             Close(); ClearRecoveries(); return;

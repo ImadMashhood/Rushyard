@@ -101,6 +101,10 @@ struct FArmCue
 };
 } // namespace
 
+// MSVC's optimizer takes several minutes on this pose routine.
+#if PLATFORM_WINDOWS && !defined(__clang__)
+#pragma optimize("", off)
+#endif
 void AYardHUD::AnimatePlayers(float Dt)
 {
     for(int I=0;I<16;++I)
@@ -2602,6 +2606,10 @@ void AYardHUD::AnimatePlayers(float Dt)
     if(Dt>0 && ((OneHit && FieldControl) || SevenPair || (Seven && !Ready)))
         Physical.AdvanceRecoveries(Game,true);
 }
+
+#if PLATFORM_WINDOWS && !defined(__clang__)
+#pragma optimize("", on)
+#endif
 
 void AYardHUD::PoseEquipment(int I)
 {

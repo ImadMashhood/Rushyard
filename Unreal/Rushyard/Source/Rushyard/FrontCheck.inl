@@ -20,40 +20,81 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
     };
     const FKey A=EKeys::Gamepad_FaceButton_Bottom,Down=EKeys::Gamepad_DPad_Down,Right=EKeys::Gamepad_DPad_Right;
     Tap(EKeys::F6,7);Tap(EKeys::F6,13);Tap(EKeys::Gamepad_RightThumbstick,19);
+    Tap(EKeys::F6,22);Tap(EKeys::F6,27);
     if(F==25){Test(Overlay==EOverlay::Home,TEXT("launch menu"));Shot(TEXT("Menu-Home"));}
-    Tap(A,30);Tap(EKeys::Gamepad_DPad_Left,33);Tap(Down,36);Tap(Down,39);Tap(Right,42);Tap(Down,45);
+    Tap(A,30);Tap(EKeys::Gamepad_DPad_Left,33);Tap(Down,36);Tap(Down,39);
     if(F==49)Shot(TEXT("Menu-Teams"));
-    Tap(A,52);Tap(Right,55);Tap(EKeys::Up,58);
+    Tap(A,52);Tap(EKeys::Up,58);
     if(F==61){Test(Overlay==EOverlay::AttackUnit,TEXT("standard offense"));Shot(TEXT("Menu-Offense"));}
-    Tap(A,64);Tap(Right,67);Tap(EKeys::Up,70);
+        if(F==64){Test(MenuRow==3,TEXT("QB up selects the slot"));MenuRow=Backfield.eight?8:7;}
+    Tap(A,64);
     if(F==73){Test(Overlay==EOverlay::StopUnit,TEXT("standard defense"));Shot(TEXT("Menu-Defense"));}
+    if(F==76)MenuRow=Backfield.eight?8:7;
     Tap(A,76);
+    if(F==79)Test(Overlay==EOverlay::CoinToss,TEXT("coin toss before standard kickoff"));
+    if(F==80 && Overlay==EOverlay::CoinToss)MenuAge=1.85f;
     if(F==83)
     {
-        Test(KickActive && Squads.active && !Squads.draft && LocalClub==Yard::ClubCount-1 && OpeningDefense,TEXT("selected standard club kicks"));
-        Test(Game.m[0].id==Squads.starter[0][0][0],TEXT("standard starter"));
+        Test(KickActive && Squads.active && !Squads.draft && LocalClub==Yard::ClubCount-1 && MatchClock.openingReceiver==Squads.clubs[int(OpeningDefense)],TEXT("coin toss determines opening receiver"));
+        Test(Game.m[Yard::MatchSquads::Positions[0][0]].id==Squads.starter[Squads.team(Choice[0])][0][0],TEXT("standard starter"));
     }
-    Tap(EKeys::Escape,85);Tap(Down,88);Tap(A,91);
-    Tap(Down,94);Tap(A,97);Tap(EKeys::Up,100);Tap(A,103);
-    if(F==106)Test(Overlay==EOverlay::Draft && PendingSquads.round==0,TEXT("draft opens"));
-    Tap(Right,107);Tap(A,110);Tap(EKeys::Gamepad_FaceButton_Left,113);
-    if(F==116)Test(!PendingSquads.round,TEXT("undo both picks"));
-    for(int K=0;K<10;++K)
+    Tap(EKeys::Escape,85);Tap(Down,88);
+    if(F==91 && Overlay==EOverlay::Pause)MenuRow=1;
+    Tap(A,91);
+    Tap(Down,94);
+    if(F==97 && Overlay==EOverlay::Home)MenuRow=1;
+    Tap(A,97);Tap(EKeys::Up,100);
+    if(F==103 && Overlay==EOverlay::Teams)MenuRow=2;
+    Tap(A,103);
+    if(F==106)
     {
-        const int At=118+K*4;
-        if(F==At)
+        const bool DraftOpened=Overlay==EOverlay::Draft && PendingSquads.round==0;
+        Test(DraftOpened,TEXT("draft opens"));
+        if(!DraftOpened)
         {
-            int Id=(K*17+15)%Yard::PoolCount;
-            while(PendingSquads.owner(Id)>=0)Id=(Id+1)%Yard::PoolCount;
-            PoolPage=Id/10;MenuRow=Id%10;
+            UE_LOG(LogTemp,Display,TEXT("FrontCheck complete failures=%d"),Failures);
+            FPlatformMisc::RequestExit(false);
+            return;
         }
-        Tap(A,At);
     }
-    if(F==140)Shot(TEXT("Menu-Draft"));
-    if(F==158)Test(Overlay==EOverlay::AttackUnit && PendingSquads.round==10,TEXT("ten paired picks"));
+    if(F==107){Test(LocalDraft.Phase==Yard::DraftFlow::Coin,TEXT("draft coin precedes picking"));Shot(TEXT("Menu-Draft-Coin"));}
+    if(F==109 && Overlay==EOverlay::Draft){LocalDraft.First=1;LocalDraft.Age=2.f;}
+    if(F==111){Test(LocalDraft.Phase==Yard::DraftFlow::Round,TEXT("round announcement"));Shot(TEXT("Menu-Draft-Round"));}
+    if(F==112)LocalDraft.Age=.85f;
+    if(F==115){Test(LocalDraft.Phase==Yard::DraftFlow::Picking && LocalDraft.turn()==1,TEXT("coin winner picks first"));Shot(TEXT("Menu-Draft-Opponent"));}
+    if(F==116)LocalDraft.Age=.65f;
+    if(F==118){Test(LocalDraft.Phase==Yard::DraftFlow::Reveal && PendingSquads.picks[1]==1,TEXT("CPU selects a player"));Shot(TEXT("Menu-Draft-Reveal"));}
+    if(F==120)LocalDraft.Age=1.2f;
+    Tap(A,123);
+    if(F==128)Test(LocalDraft.Phase==Yard::DraftFlow::Reveal && PendingSquads.picks[0]==1,TEXT("human selects a player"));
+    if(F==133 && Overlay==EOverlay::Draft)
+    {
+        while(LocalDraft.Count<20)
+        {
+            if(LocalDraft.Phase!=Yard::DraftFlow::Picking)
+            {
+                LocalDraft.advance(2.f);
+                continue;
+            }
+            const int Seat=LocalDraft.turn(),Id=PendingSquads.draftCpu(Seat);
+            if(!PendingSquads.draftPlayer(Seat,Id))break;
+            LocalDraft.picked(Id);
+        }
+    }
+    if(F==134)LocalDraft.Age=1.2f;
+    if(F==158)
+    {
+        Test(Overlay==EOverlay::AttackUnit && PendingSquads.round==10,TEXT("both drafted lineups open after twenty unique picks"));
+        if(Overlay!=EOverlay::AttackUnit){FPlatformMisc::RequestExit(false);return;}
+    }
     Tap(A,159);Tap(Down,161);
     if(F==163){Test(EditingRole==0,TEXT("browse QB choices"));Shot(TEXT("Menu-Pick"));}
-    Tap(A,164);Tap(EKeys::Up,166);Tap(A,168);Tap(Right,170);Tap(EKeys::Up,172);Tap(A,175);
+    Tap(A,164);
+    if(F==168)MenuRow=Backfield.eight?8:7;
+    Tap(A,168);
+    if(F==175)MenuRow=Backfield.eight?8:7;
+    Tap(A,175);
+    if(F==178 && Overlay==EOverlay::CoinToss)MenuAge=1.85f;
     if(F==181)
     {
         Test(KickActive && Squads.active && Squads.draft && !FromHome,TEXT("draft kickoff"));

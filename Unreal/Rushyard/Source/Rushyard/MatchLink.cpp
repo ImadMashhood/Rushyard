@@ -1,4 +1,5 @@
 #include "MatchLink.h"
+#include "MatchSquads.h"
 #include "Sockets.h"
 #include "Misc/Compression.h"
 #include "SocketSubsystem.h"
@@ -101,7 +102,7 @@ void FMatchLink::Close(const FString& Info)
     Notice=Info;
     if(!Info.IsEmpty())State=Menu;
 }
-void FMatchLink::Listen(){Launch(true);}
+void FMatchLink::Listen(bool Draft){Launch(true);View.DraftMode=int(Draft);}
 void FMatchLink::Join()
 {
     if(Entry.Len()!=CodeLength){Notice=TEXT("Paste the full invitation from your host.");return;}
@@ -200,8 +201,9 @@ bool FMatchLink::Poll()
             const auto Edges=Remote.Keys.Edge;
             FMemory::Memcpy(&Remote,In.GetData(),Size);
             if(Remote.Ack>Published || Remote.Club<0 || Remote.Club>=16 || Remote.Pick< -1 || Remote.Pick>=56 ||
+               Remote.DraftPick< -1 || Remote.DraftPick>=160 ||
                Remote.Ready<0 || Remote.Ready>1)return Lost();
-            if(Remote.Stage!=View.Stage){Remote.Keys={};Remote.Pick=-1;}
+            if(Remote.Stage!=View.Stage){Remote.Keys={};Remote.Pick=Remote.DraftPick=-1;}
             Remote.Keys.Edge|=Edges;
         }
         else
@@ -219,10 +221,25 @@ bool FMatchLink::Poll()
             Payload=0;View=Baseline;++Local.Ack;
             if(View.Club[0]<0 || View.Club[0]>=16 || View.Club[1]<0 || View.Club[1]>=16 ||
                View.Role<0 || View.Role>1 || View.Possession<0 || View.Possession>1 ||
+               View.TossReceiver< -1 || View.TossReceiver>1 ||
+               View.DraftMode<0 || View.DraftMode>1 || View.Draft.Phase<Yard::DraftFlow::Off || View.Draft.Phase>Yard::DraftFlow::Lineups ||
+               View.Draft.First<0 || View.Draft.First>1 || View.Draft.Count<0 || View.Draft.Count>20 ||
+               View.Draft.Last< -1 || View.Draft.Last>=160 || !FMath::IsFinite(View.Draft.Age) || !FMath::IsFinite(View.TossAge) ||
                View.PhaseId<Kick || View.PhaseId>Final)return Lost();
             for(int I:View.Slot)if(I<0 || I>=16)return Lost();
             for(const auto& A:View.Players)if(A.Id<0 || A.Id>9)return Lost();
-            if(Local.Stage!=View.Stage){Local.Stage=View.Stage;Local.Pick=-1;Local.Keys={};Row=0;}
+            if(View.DraftMode)
+            {
+                Yard::MatchSquads Squads;
+                if(!Squads.loadDraft(View.Club[0],View.Club[1],View.Draft.First,View.Draft.Count,View.DraftPool))
+                    return Lost();
+                if(View.Draft.Phase==Yard::DraftFlow::Reveal &&
+                    (!View.Draft.Count || View.Draft.Last!=View.DraftPool[View.Draft.picker()][(View.Draft.Count-1)/2]))
+                    return Lost();
+                if((View.PlayingNow || View.Draft.Phase==Yard::DraftFlow::Lineups) && View.Draft.Count!=20)
+                    return Lost();
+            }
+            if(Local.Stage!=View.Stage){Local.Stage=View.Stage;Local.Pick=Local.DraftPick=-1;Local.Keys={};Row=0;}
             Received=true;
         }
         In.Reset();

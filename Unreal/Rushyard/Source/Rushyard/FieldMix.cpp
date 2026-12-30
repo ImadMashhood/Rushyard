@@ -426,11 +426,14 @@ void AYardHUD::MenuMusic()
     if(!Pregame)return;
     if(!MenuSong)
     {
-        static const TCHAR* TracksList[]={TEXT("GHOST"),TEXT("POP YA CHEST"),TEXT("Godspeed"),TEXT("THIEVEN")};
-        for(int K=0;K<4 && !MusicFile;++K)
+        static const TCHAR* TracksList[]={
+            TEXT("GHOST"),TEXT("POP YA CHEST"),TEXT("Godspeed"),TEXT("THIEVEN"),TEXT("HOPE HAPPY"),
+            TEXT("This Is Literally Hardf")
+        };
+        for(int K=0;K<UE_ARRAY_COUNT(TracksList) && !MusicFile;++K)
         {
             NowPlaying=TracksList[TrackIndex];
-            TrackIndex=(TrackIndex+1)%4;
+            TrackIndex=(TrackIndex+1)%UE_ARRAY_COUNT(TracksList);
             const auto Path=FPaths::ProjectContentDir()/TEXT("League/MenuMusic")/(NowPlaying+TEXT(".pcm"));
             MusicFile.Reset(IFileManager::Get().CreateFileReader(*Path,FILEREAD_Silent));
         }
@@ -442,6 +445,7 @@ void AYardHUD::MenuMusic()
         MusicStream->bLooping=false;
         MenuSong=UGameplayStatics::CreateSound2D(this,MusicStream,1.f,1.f,0,nullptr,false,true);
         if(!MenuSong){MusicFile.Reset();MusicStream=nullptr;NowPlaying.Reset();return;}
+        MenuSongStartedAt=FPlatformTime::Seconds();
         UE_LOG(LogTemp,Display,TEXT("Menu music playing %s"),*NowPlaying);
     }
     if(MusicFile && MusicStream->GetAvailableAudioByteCount()<96000)

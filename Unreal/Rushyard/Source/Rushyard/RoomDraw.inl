@@ -6,13 +6,33 @@ void AYardHUD::RoomDraw()
     const int Me=L.Seat();
     if(!L.Active())
     {
+        if(L.State==R::Lobby && S.TossReceiver>=0)
+        {
+            DrawCoinToss(S.Club[S.TossReceiver],S.Club[1-S.TossReceiver],S.TossReceiver==1,S.TossAge);
+            return;
+        }
+        if(L.State==R::Lobby && S.DraftMode && S.Draft.Phase>Yard::DraftFlow::Off &&
+            S.Draft.Phase<Yard::DraftFlow::Lineups)
+        {
+            Yard::MatchSquads Teams;
+            if(Teams.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool))
+                DrawDraft(S.Draft,Teams,Me);
+            return;
+        }
         Panel(-2400,-1600,6400,4100,Coal);
         if(Art[0])DrawTexture(Art[0].Get(),LeftEdge,TopEdge,1600*HudScale,900*HudScale,0,0,1,1);
         Panel(0,0,1600,900,FLinearColor(.003,.006,.013,.92));
         for(int K=0;K<3;++K)Slab(85+K*18,53,11,31,11,Volt);
         Caption(TEXT("RUSHYARD    /    ONLINE"),155,69,25,Paper,true,false);
         Caption(Backfield.eight?TEXT("8 V 8"):TEXT("7 V 7"),1470,69,25,Volt,true);
-        const TCHAR* Title=L.State==R::Menu?TEXT("PLAY A FRIEND"):L.State==R::Lobby?TEXT("CHOOSE TEAMS"):
+        if(L.State==R::Lobby && OnlineLineupUnit>=0)
+        {
+            DrawLineup(OnlineLineupUnit,true);
+            return;
+        }
+        const bool DraftLineups=S.DraftMode && S.Draft.Phase==Yard::DraftFlow::Lineups;
+        const TCHAR* Title=L.State==R::Menu?TEXT("PLAY A FRIEND"):L.State==R::Lobby?
+            (DraftLineups?TEXT("SET YOUR STARTERS"):TEXT("CHOOSE TEAMS")):
             L.State==R::Waiting?TEXT("INVITE A FRIEND"):L.State==R::Enter?TEXT("JOIN GAME"):TEXT("CONNECTING");
         Caption(Title,800,183,77,White,true);
         auto Button=[&](float X,float Y,float W,const TCHAR* Label,bool Hot)
@@ -22,9 +42,11 @@ void AYardHUD::RoomDraw()
         };
         if(L.State==R::Menu)
         {
-            Button(305,345,990,TEXT("HOST GAME"),!L.Row);
-            Button(305,455,990,TEXT("JOIN GAME"),L.Row==1);
-            Caption(L.Row?TEXT("Paste a friend's invitation to play away."):TEXT("Create a private game and share the join code."),800,623,26,Paper);
+            Button(305,315,990,TEXT("HOST KICKOFF"),L.Row==0);
+            Button(305,425,990,TEXT("HOST DRAFT"),L.Row==1);
+            Button(305,535,990,TEXT("JOIN GAME"),L.Row==2);
+            Caption(L.Row==2?TEXT("Paste your friend's join code."):L.Row==1?
+                TEXT("Pick clubs, draft ten players each, then set your starters."):TEXT("Create a private game and share the join code."),800,691,26,Paper);
         }
         else if(L.State==R::Lobby)
         {
@@ -36,12 +58,19 @@ void AYardHUD::RoomDraw()
                 Caption(I?TEXT("AWAY"):TEXT("HOME"),X,302,25,White,true);
                 Crest(C,X,434,205);
                 Caption(City[C],X,575,40,White,true);
-                if(I==Me && !L.Local.Ready)
+                if(I==Me && !L.Local.Ready && !DraftLineups)
                 {
                     Caption(TEXT("<"),X-244,434,61,Volt,true);
                     Caption(TEXT(">"),X+244,434,61,Volt,true);
                 }
-                Button(X-319,650,638,I==Me?(L.Local.Ready?TEXT("READY   /   A TO UNDO"):TEXT("YOU   /   ENTER OR A TO READY")):
+                if(I==Me && !L.Local.Ready && (!S.DraftMode || DraftLineups))
+                {
+                    Button(X-319,650,312,TEXT("X   SET LINEUP"),false);
+                    Button(X+7,650,312,TEXT("A   READY"),true);
+                }
+                else if(I==Me && !L.Local.Ready)
+                    Button(X-319,650,638,TEXT("A   LOCK CLUB"),true);
+                else Button(X-319,650,638,I==Me?TEXT("READY   /   A TO UNDO"):
                     S.Locked[I]?TEXT("READY"):TEXT("CHOOSING..."),I==Me);
             }
         }
@@ -63,7 +92,6 @@ void AYardHUD::RoomDraw()
         }
         Caption(L.Notice,800,763,24,Gold);
         Caption(TEXT("ESC  /  B     BACK"),205,841,21,Dim,true);
-        if(!NowPlaying.IsEmpty())Caption(NowPlaying.ToUpper()+TEXT("     /     F6  OR  RS   SKIP"),1280,841,21,Paper,true);
         return;
     }
     const bool Attack=S.Role==Me;

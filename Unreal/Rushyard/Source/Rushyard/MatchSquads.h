@@ -10,11 +10,12 @@ struct MatchSquads
 {
     static constexpr int Positions[2][8]={{0,1,2,6,3,4,5,14},{8,7,13,10,9,11,12,15}};
     static constexpr const char* Roles[2][8]={
-        {"QUARTERBACK","WIDEOUT 1","WIDEOUT 2","SLOT","RUNNING BACK","LEFT GUARD","RIGHT GUARD","FULLBACK"},
+        {"QUARTERBACK","WIDEOUT 1","WIDEOUT 2","SLOT","RUNNING BACK","LEFT TACKLE","RIGHT TACKLE","FULLBACK"},
         {"CORNER 1","CORNER 2","NICKEL","MIDDLE LB","SAFETY","NOSE TACKLE","OUTSIDE LB","DEEP SAFETY"}};
     bool active=false,draft=false;
     int clubs[2]={0,1},round=0;
     int pool[2][10]{},starter[2][2][8]{};
+    int picks[2]{};
     int brand(int club) const {return club==MirrorClub?clubs[0]:club;}
     int team(int club) const {return club==clubs[0]?0:1;}
     int player(int club,int index) const
@@ -35,18 +36,46 @@ struct MatchSquads
     }
     int owner(int id) const
     {
-        for(int t=0;t<2;++t)for(int i=0;i<round;++i)if(pool[t][i]==id)return t;
+        if(!draft)return -1;
+        for(int t=0;t<2;++t)for(int i=0;i<picks[t];++i)if(pool[t][i]==id)return t;
         return -1;
+    }
+    bool draftPlayer(int Seat,int Id)
+    {
+        if(!draft || Seat<0 || Seat>1 || picks[Seat]==10 || Id<0 || Id>=PoolCount || owner(Id)>=0)return false;
+        pool[Seat][picks[Seat]++]=Id;
+        round=picks[0]<picks[1]?picks[0]:picks[1];
+        if(round==10)prepare();
+        return true;
+    }
+    int draftCpu(int Seat) const
+    {
+        constexpr int RolesToFill[10]={0,1,4,5,2,6,3,7,5,3};
+        constexpr int Units[10]={0,0,0,1,0,0,1,1,0,1};
+        const int Pick=picks[Seat];
+        int Best=-1;
+        for(int Id=0;Id<PoolCount;++Id)
+            if(owner(Id)<0 && (Best<0 || grade(Id,Units[Pick],RolesToFill[Pick])>grade(Best,Units[Pick],RolesToFill[Pick])))
+                Best=Id;
+        return Best;
+    }
+    bool loadDraft(int Home,int Away,int First,int Count,const int (&Pool)[2][10])
+    {
+        reset(Home,Away,true);
+        if(First<0 || First>1 || Count<0 || Count>20)return false;
+        for(int I=0;I<Count;++I)
+        {
+            const int Seat=First^(I&1);
+            if(!draftPlayer(Seat,Pool[Seat][I/2]))return false;
+        }
+        return true;
     }
     bool choose(int id,int randomIndex)
     {
         if(!draft || round==10 || id<0 || id>=PoolCount || owner(id)>=0)return false;
         int available[PoolCount-1],count=0;
         for(int j=0;j<PoolCount;++j)if(j!=id && owner(j)<0)available[count++]=j;
-        pool[0][round]=id;
-        pool[1][round]=available[randomIndex%count];
-        if(++round==10)prepare();
-        return true;
+        return draftPlayer(0,id) && draftPlayer(1,available[randomIndex%count]);
     }
     static int grade(int id,int unit,int role)
     {
@@ -77,6 +106,22 @@ struct MatchSquads
                 used|=1<<best;
             }
         }
+    }
+    bool applyLineup(int team,const int (&lineup)[2][8])
+    {
+        if(team<0 || team>1)return false;
+        for(const auto& unit:lineup)
+        {
+            int used=0;
+            for(int player:unit)
+            {
+                if(player<0 || player>=10 || (used&(1<<player)))return false;
+                used|=1<<player;
+            }
+        }
+        for(int unit=0;unit<2;++unit)for(int role=0;role<8;++role)
+            starter[team][unit][role]=lineup[unit][role];
+        return true;
     }
     void assign(int unit,int role,int next)
     {

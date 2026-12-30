@@ -43,14 +43,24 @@ def world(count=N, configure=None):
                 out.reshape((count,-1)+out.shape[1:])[:]=arr[:len(out)//count]
     return m
 
-def engine(cuda):
+def engine(cuda, profile_dir=None):
+    if cuda and os.name == 'nt':
+        ort.preload_dlls()
     opt=ort.SessionOptions()
-    opt.intra_op_num_threads=3
+    if profile_dir is not None:
+        opt.enable_profiling=True
+        opt.profile_file_prefix=str(profile_dir/'soma')
+    # Small contact batches compete with the game and render threads.
+    opt.intra_op_num_threads=2 if os.name == 'nt' and not cuda else 3
     opt.inter_op_num_threads=1
     opt.log_severity_level=3
     providers=['CUDAExecutionProvider'] if cuda else ['CPUExecutionProvider']
     net=ort.InferenceSession(str(CACHE/'unified_pipeline.onnx'),opt,providers=providers)
-    if net.get_providers()[0]!=providers[0]: raise RuntimeError('CUDA execution provider missing')
+    if net.get_providers()[0]!=providers[0]:
+        if profile_dir is not None:
+            net.end_profiling()
+        raise RuntimeError(providers[0] + ' missing')
+    if cuda: net.disable_fallback()
     print('ACTOR',net.get_providers()[0],flush=True)
     return net
 

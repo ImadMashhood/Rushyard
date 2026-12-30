@@ -55,7 +55,7 @@ bool AYardHUD::RoomTick()
     {
         Started=true;
         if(FParse::Value(FCommandLine::Get(),TEXT("RoomJoin="),L.Entry))L.Join();
-        else L.Listen();
+        else L.Listen(FParse::Param(FCommandLine::Get(),TEXT("RoomDraftTest")));
     }
     if(Audit && !Exported && L.Host && L.Entry.Len()==Room::CodeLength)
         Exported=FFileHelper::SaveStringToFile(L.Entry,*(FPaths::ProjectSavedDir()/TEXT("RoomTest.txt")));
@@ -66,6 +66,7 @@ bool AYardHUD::RoomTick()
 #endif
     if(L.State==Room::Offline)return false;
     const bool WasPlaying=L.Active();
+    const int PreviousDraftPhase=L.View.Draft.Phase;
     if(L.Host)L.Remote.Keys.Edge=0;
     const bool Received=L.Poll();
     if(WasPlaying && !L.Active()){RoomExit();return true;}
@@ -77,7 +78,15 @@ bool AYardHUD::RoomTick()
     if(Back)
     {
         if(L.Active()){L.Leaving=!L.Leaving;return true;}
+        if(L.State==Room::Lobby && OnlineLineupUnit>=0)
+        {
+            if(EditingRole>=0){LineupInput(OnlineLineupUnit);return true;}
+            if(OnlineLineupUnit>0){OnlineLineupUnit=0;MenuRow=0;return true;}
+            OnlineLineupUnit=-1;
+            return true;
+        }
         const bool Return=L.State!=Room::Menu;
+        OnlineLineupUnit=-1;
         L.Close();if(Return)L.State=Room::Menu;
         return true;
     }
@@ -88,13 +97,14 @@ bool AYardHUD::RoomTick()
     else {X=(X-LeftEdge)/HudScale;Y=(Y-TopEdge)/HudScale;}
     if(L.State==Room::Menu)
     {
-        if(H || V)L.Row=1-L.Row;
-        const bool Hit=Click && X>305 && X<1295 && Y>345 && Y<570;
-        if(Hit)L.Row=Y>=455;
+        OnlineLineupUnit=-1;EditingRole=-1;DraftCue=-1;PoolPage=0;MenuRow=0;
+        if(H || V)L.Row=(L.Row+3+(V?V:H))%3;
+        const bool Hit=Click && X>305 && X<1295 && Y>=315 && Y<635;
+        if(Hit)L.Row=int((Y-315)/110);
         if(Hit || OK)
         {
-            if(L.Row){L.State=Room::Enter;L.Notice.Reset();}
-            else L.Listen();
+            if(L.Row==2){L.State=Room::Enter;L.Notice.Reset();}
+            else L.Listen(L.Row==1);
         }
         return true;
     }
@@ -134,31 +144,146 @@ bool AYardHUD::RoomTick()
         if(!L.Active())
         {
             L.State=Room::Playing;FromHome=false;EnterOverlay(EOverlay::Off);
-            Squads.reset(S.Club[0],S.Club[1],false);Squads.active=true;Downs.home=Squads.clubs[0];
-            MatchClock.start(Squads.clubs[0],Squads.clubs[1]);
+            if(S.DraftMode)Squads.loadDraft(S.Club[0],S.Club[1],S.Draft.First,S.Draft.Count,S.DraftPool);
+            else Squads.reset(S.Club[0],S.Club[1],false);
+            Squads.active=true;Downs.home=Squads.clubs[0];
+            for(int I=0;I<2;++I)Squads.applyLineup(I,S.Lineup[I]);
+            const int Receiver=FMath::Max(0,S.TossReceiver);
+            MatchClock.start(Squads.clubs[Receiver],Squads.clubs[1-Receiver]);
             if(FieldGuide)FieldGuide->SetVisibility(false);
         }
         RoomApply();
     }
     if(L.State==Room::Lobby)
     {
-        if(Click && Y>260 && Y<650)H=(X<800?X-445:X-1155)<0?-1:1;
-        if(H && !L.Local.Ready)L.Local.Club=(L.Local.Club+16+H)%16;
-        if(OK || (Click && Y>=650))L.Local.Ready=!L.Local.Ready;
-#if !UE_BUILD_SHIPPING
-        if(Audit)L.Local.Ready=1;
-#endif
-        S.Club[L.Seat()]=L.Local.Club;S.Locked[L.Seat()]=L.Local.Ready;
-        if(L.Host)
+        using D=Yard::DraftFlow;
+        const int Me=L.Seat();
+        auto& Draft=S.Draft;
+        if(!L.Host && Received && PreviousDraftPhase!=Draft.Phase)
         {
-            S.Club[1]=L.Remote.Club;S.Locked[1]=L.Remote.Ready;
-            if(S.Locked[0] && S.Locked[1])
+            if(Draft.Phase==D::Coin){PoolPage=S.Club[Me];MenuRow=0;}
+            if(Draft.Phase==D::Lineups){L.Local.Ready=0;S.Locked[Me]=0;}
+        }
+        if(S.DraftMode && Draft.Phase!=D::Off && Draft.Phase!=D::Lineups)
+        {
+            if(Draft.turn()==Me && Draft.Phase==D::Picking)
             {
-                L.State=Room::Playing;StartOnDefense=false;
-                PendingSquads.reset(S.Club[0],S.Club[1],false);
-                StartSelectedGame();RoomPublish();
-                return true;
+                const int Id=DraftInput();
+                if(Id>=0)L.Local.DraftPick=Id;
+#if !UE_BUILD_SHIPPING
+                if(Audit && L.Local.DraftPick<0)
+                {
+                    Yard::MatchSquads Pool;
+                    Pool.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool);
+                    L.Local.DraftPick=Pool.draftCpu(Me);
+                }
+#endif
             }
+            if(L.Host)
+            {
+                const int Prev=Draft.Phase;
+                Draft.advance(GetWorld()->GetDeltaSeconds());
+                if(Prev==D::Picking)
+                {
+                    const int Seat=Draft.turn();
+                    const int Id=Seat==0?L.Local.DraftPick:L.Remote.Stage==S.Stage?L.Remote.DraftPick:-1;
+                    if(OnlineDraftSquads.draftPlayer(Seat,Id))
+                    {
+                        Draft.picked(Id);
+                        FMemory::Memcpy(S.DraftPool,OnlineDraftSquads.pool,sizeof(S.DraftPool));
+                    }
+                    L.Local.DraftPick=-1;
+                }
+                if(Prev!=Draft.Phase)++S.Stage;
+                if(Draft.Phase==D::Lineups)
+                {
+                    L.Local.Ready=0;S.Locked[0]=S.Locked[1]=0;
+                }
+            }
+            DraftAudio(Draft);
+            L.Send();
+            return true;
+        }
+        if(S.TossReceiver<0)
+        {
+            if(OnlineLineupUnit>=0)
+            {
+                if(LineupInput(OnlineLineupUnit))
+                {
+                    if(OnlineLineupUnit==0){OnlineLineupUnit=1;MenuRow=0;}
+                    else
+                    {
+                        FMemory::Memcpy(L.Local.Lineup,PendingSquads.starter[0],sizeof(L.Local.Lineup));
+                        OnlineLineupUnit=-1;
+                        L.Local.Ready=1;
+                    }
+                }
+            }
+            else
+            {
+                const bool OwnCard=Me?X>=830 && X<=1480:X>=120 && X<=770;
+                if(Click && OwnCard && Y>=263 && Y<637)H=(X<(Me?1155:445))?-1:1;
+                if(H && !L.Local.Ready && Draft.Phase==D::Off)
+                {
+                    L.Local.Club=(L.Local.Club+Yard::ClubCount+H)%Yard::ClubCount;
+                    FMemory::Memzero(L.Local.Lineup);
+                }
+                const bool Edit=Key(EKeys::X)||Key(EKeys::Gamepad_FaceButton_Left)||
+                    (Click && OwnCard && Y>=650 && Y<742 && X<(Me?1155:445));
+                const bool ClubLock=S.DraftMode && Draft.Phase==D::Off;
+                const bool Ready=OK || (Click && OwnCard && Y>=650 && Y<742 &&
+                    (ClubLock || L.Local.Ready || X>=(Me?1155:445)));
+                if(Edit && !L.Local.Ready && (!S.DraftMode || Draft.Phase==D::Lineups))
+                {
+                    if(S.DraftMode)
+                    {
+                        PendingSquads.loadDraft(S.Club[0],S.Club[1],Draft.First,Draft.Count,S.DraftPool);
+                        if(Me)
+                        {
+                            for(int I=0;I<10;++I)Swap(PendingSquads.pool[0][I],PendingSquads.pool[1][I]);
+                            for(int U=0;U<2;++U)for(int I=0;I<8;++I)
+                                Swap(PendingSquads.starter[0][U][I],PendingSquads.starter[1][U][I]);
+                            PendingSquads.clubs[0]=S.Club[1];
+                            PendingSquads.clubs[1]=S.Club[0];
+                        }
+                    }
+                    else PendingSquads.reset(L.Local.Club,S.Club[1-Me],false);
+                    PendingSquads.applyLineup(0,L.Local.Lineup);
+                    OnlineLineupUnit=0;EditingRole=-1;MenuRow=0;
+                }
+                else if(Ready)L.Local.Ready=!L.Local.Ready;
+            }
+#if !UE_BUILD_SHIPPING
+            if(Audit)L.Local.Ready=1;
+#endif
+            S.Club[Me]=L.Local.Club;S.Locked[Me]=L.Local.Ready;
+            if(L.Host)
+            {
+                if(Draft.Phase==D::Off)S.Club[1]=L.Remote.Club;
+                S.Locked[1]=L.Remote.Stage==S.Stage?L.Remote.Ready:0;
+                if(S.Locked[0] && S.Locked[1])
+                {
+                    if(S.DraftMode && Draft.Phase==D::Off)
+                    {
+                        OnlineDraftSquads.reset(S.Club[0],S.Club[1],true);
+                        Draft.begin(int(FMath::RandBool()));++S.Stage;
+                        PoolPage=S.Club[0];MenuRow=0;DraftAudio(Draft);
+                        L.Send();return true;
+                    }
+                    S.TossReceiver=int(FMath::RandBool()); S.TossAge=0;
+                    if(S.DraftMode)PendingSquads=OnlineDraftSquads;
+                    else PendingSquads.reset(S.Club[0],S.Club[1],false);
+                    PendingSquads.applyLineup(0,L.Local.Lineup);
+                    PendingSquads.applyLineup(1,L.Remote.Lineup);
+                    FMemory::Memcpy(S.Lineup,PendingSquads.starter,sizeof(S.Lineup));
+                }
+            }
+        }
+        else if(L.Host && (S.TossAge+=GetWorld()->GetDeltaSeconds())>=1.85f)
+        {
+            L.State=Room::Playing;StartOnDefense=S.TossReceiver==1;
+            StartSelectedGame();RoomPublish();
+            return true;
         }
         L.Send();return true;
     }

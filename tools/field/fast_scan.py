@@ -15,10 +15,17 @@ from field import OUTPUT
 SOURCE = Path(__file__).with_name("scan.cpp")
 INCLUDE = Path(mj.__file__).parent / "include"
 KEY = hashlib.sha256(SOURCE.read_bytes() + mj.__version__.encode()).hexdigest()
-LIB = OUTPUT / "native" / (KEY + ".so")
+LIB = (SOURCE.with_suffix(".dll") if os.name == "nt" else OUTPUT / "native" / (KEY + ".so"))
 
 
 def build():
+    if os.name == 'nt':
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(['cl.exe', '/nologo', '/O2', '/LD', '/MT', '/EHsc',
+                            '/std:c++17', '/I'+str(INCLUDE), str(SOURCE),
+                            '/link', '/EXPORT:scan_pairs', '/OUT:'+str(LIB),
+                            '/IMPLIB:'+str(Path(tmp)/'scan.lib')], cwd=tmp, check=True)
+        return
     LIB.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=LIB.parent) as tmp:
         out = Path(tmp) / "scan.so"

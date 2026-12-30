@@ -368,18 +368,18 @@ void AYardHUD::TickKick(float Dt)
     const float Air=FMath::SmoothStep(0.f,.70f,StrikeAge());
     const FVector Base(K.place.y*100,0,95);
     FVector Target=FMath::Lerp(Base,At,.86f*Air);
-    Target.X+=410;
+    Target.X+=560;
     Target.Z=FMath::Max(78.,Target.Z);
-    FVector Eye=Target+FVector(-1580,60,610+Air*255);
+    FVector Eye=Target+FVector(-1580,60,475+Air*200);
     if(PlayCorner)
     {
         const auto& Man=Game.m[KickUser];
         const FVector Human(Man.p.y*100,Man.p.x*100,115);
         const auto Heading=ViewToField({0,1});
         const FVector Forward(Heading.y,Heading.x,0);
-        const float Pitch=FMath::DegreesToRadians(ViewPitch);
+        const float Pitch=FMath::DegreesToRadians(K.goal()?ViewPitch:ViewPitch-6.f);
         const float Range=K.goal()?1380.f:1590.f;
-        Target=Human+Forward*240.+(At-Human).GetClampedToMaxSize(620)*.23;
+        Target=Human+Forward*(K.goal()?240.:360.)+(At-Human).GetClampedToMaxSize(620)*.23;
         Eye=Target-Forward*(Range*FMath::Cos(Pitch))+FVector::UpVector*(Range*FMath::Sin(Pitch));
     }
     else if(K.goal())
@@ -393,13 +393,13 @@ void AYardHUD::TickKick(float Dt)
     else if(Air<1.f)
     {
         // Leave space behind the kicker on a long run-up.
-        Target=FMath::Lerp(Base+FVector(235,0,5),Target,Air);
-        Eye=FMath::Lerp(Base+FVector(-1510,35,680),Eye,Air);
+        Target=FMath::Lerp(Base+FVector(365,0,5),Target,Air);
+        Eye=FMath::Lerp(Base+FVector(-1510,35,520),Eye,Air);
     }
     const float Blend=KickEye.IsNearlyZero()?1.f:1.f-FMath::Exp(-Dt*8);
     KickEye=FMath::Lerp(KickEye,Eye,Blend);KickLook=FMath::Lerp(KickLook,Target,Blend);
     Follow->SetActorLocationAndRotation(KickEye,(KickLook-KickEye).Rotation());
-    Follow->GetCameraComponent()->SetFieldOfView(K.goal()?58:74);
+    Follow->GetCameraComponent()->SetFieldOfView(K.goal()?58:80);
     if(!WasDone && K.stage==ST::Done)
     {
         KickWait=0;
