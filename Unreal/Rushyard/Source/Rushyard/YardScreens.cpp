@@ -120,6 +120,7 @@ void AYardHUD::DrawHUD()
     else if(Overlay==EOverlay::Off && Gathering())DrawCalls();
     else if(Overlay==EOverlay::Off)PassHUD();
     else DrawOverlay();
+    if(Training.active() && Overlay==EOverlay::Off)DrawTraining();
     if(Field && Practice.ended && !KickActive && Recap.Player>=0)DrawRecap();
 }
 

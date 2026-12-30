@@ -4,9 +4,13 @@ Both field sizes use the **Football** layout. RS and LS mean right and left stic
 
 ## Before kickoff
 
-Choose **Standard** for club rosters or **Draft** to build a ten-player roster. Select your team, opponent and opening side. In Draft, left and right change clubs. **A / Enter** picks a player, then the CPU randomly takes another available player. **X / Backspace** undoes the last round.
+Choose **Kickoff** for club rosters or **Draft** to build a ten-player roster. Use up and down to select your team, opponent, opening side or lineup. Left and right change the highlighted setting. Use Xbox **X** or keyboard **R** for a random club. In Draft, left and right change clubs. **A / Enter** picks a player, then the CPU randomly takes another available player. **X / Backspace** undoes the last round.
 
 On each lineup screen, highlight a position and press **A / Enter** to browse your roster. Confirm to assign or swap. Left and right on a position perform a quick swap. Choose **Set Defense** and then **Start Game**. Each unit can use the same players once each. Both field sizes use two guards and one nose tackle across the line of scrimmage.
+
+## Training
+
+Choose **Training** on the home screen. Highlight **Running Back** and use left and right for offense or defense. Select **Passing** for the quarterback drill. Use the two club rows to set the matchup. Press **A / Enter** on a drill to start. Running starts automatically at the whistle. Passing opens the playbook for each attempt. After ten attempts, press **A / Enter** to replay or **B / Backspace** for the training menu.
 
 ## Playbook and pre-snap
 

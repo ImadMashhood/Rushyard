@@ -1,5 +1,6 @@
 #pragma once
 #include "BallMotion.h"
+#include "PadSweep.h"
 
 namespace Yard
 {
@@ -148,6 +149,8 @@ struct SpecialTeams
         const bool rush=before && kind!=Kickoff;
         const V chase=(stage==Loose?g.ball+velocity*.1f:landing);
         const bool manual=stick.length()>.1f;
+        V previous[MaxPlayers]{};
+        for(int j=0;j<lineupSize();++j)previous[j]=g.m[j].p;
         for(int j=0;j<lineupSize();++j)
         {
             auto& a=g.m[j];
@@ -247,6 +250,26 @@ struct SpecialTeams
                 if(defense(j)==defense(k) || k==kicker || k==returner || g.m[k].down>0 || g.block[k].other>=0)continue;
                 if((g.m[j].p-g.m[k].p).length()<.94f){g.punch(j,k);break;}
             }
+        }
+        // Coverage players still occupy space while the kick is in
+        // flight. Leave the kick sequence and engaged blocks in control.
+        if(!before)for(int j=0;j<lineupSize();++j)for(int k=0;k<j;++k)
+        {
+            auto& a=g.m[j];auto& b=g.m[k];
+            if(g.block[j].other==k || a.down>0 || b.down>0)continue;
+            const V gap=b.p-a.p;
+            if(Pads::sq(gap)>1.5f)continue;
+            const float wa=limit(g.force[offense(j)?0:1][a.id],.7f,1.4f);
+            const float wb=limit(g.force[offense(k)?0:1][b.id],.7f,1.4f);
+            const float width=.28f*(wa+wb);
+            const auto entry=Pads::intercept(previous[k]-previous[j],gap,width);
+            const float depth=hi(entry.depth,width-gap.length());
+            if(depth<=0)continue;
+            const V n=entry.depth>0?entry.normal:gap.length()>.001f?gap.unit():V{1,0};
+            const float weight=wb/(wa+wb);
+            a.p=a.p-n*(depth*weight);b.p=b.p+n*(depth*(1-weight));
+            const float hit=hi(0,Drive::dot(a.v-b.v,n));
+            a.v=a.v-n*(hit*weight);b.v=b.v+n*(hit*(1-weight));
         }
         for(int j=0;j<lineupSize();++j)
         {

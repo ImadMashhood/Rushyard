@@ -99,6 +99,7 @@ void AYardHUD::BeginPlay()
     }
     for(const auto* Division:Yard::Divisions)
         Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("League/Marks")/(FString(Division)+TEXT(".png"))));
+    Art.Add(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("League/Helmets.png")));
     ReadRoster();
     StartFieldSound();
     for (auto Face : {TEXT("Anton.ttf"), TEXT("Barlow.ttf")})
@@ -496,6 +497,7 @@ void AYardHUD::Tick(float DT)
 #include "SwitchCheck.inl"
 #include "FieldCameraCheck.inl"
 #include "FrontCheck.inl"
+#include "TrainingCheck.inl"
 #include "FixtureCheck.inl"
 #include "EmotionCheck.inl"
     if (HandlePause(DT)) return;
@@ -520,6 +522,7 @@ void AYardHUD::Tick(float DT)
     }
     RefreshStadium();
     if(ArenaStudy){ArenaCamera();return;}
+    if(Training.active()){TrainingTick(DT);return;}
     if(GameFlow && MatchClock.enabled && FixtureTick(DT))return;
     if(GameFlow && CallTick(DT))return;
     if(KickActive || MatchClock.screen!=Yard::MatchRules::Field)return;

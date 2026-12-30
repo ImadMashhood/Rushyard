@@ -182,7 +182,11 @@ class RecoveryPool:
             sim.d.xfrc_applied.fill(0.)
             rise = sim.landing.rising[0]
             rise.prepare(sim, sim.landing.goal[0])
-            if sim.tick % 2 == 0:
+            # During crowded get-ups the support motor still tracks every
+            # tick. Reuse only the residual policy between evaluations,
+            # never on launch, impact or the first part of a rise.
+            interval = 4 if count >= 5 and rise.elapsed >= 12 else 2
+            if sim.tick % interval == 0:
                 yield sim, sim.landing
                 sim.raw_control = sim.d.ctrl.copy()
             else:

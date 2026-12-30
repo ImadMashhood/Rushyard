@@ -5,6 +5,7 @@
 #include "Drive.h"
 #include "PoseContinuity.h"
 #include "PadSweep.h"
+#include "Training.h"
 #include "Rosters.h"
 #include "FourthPace.h"
 #include "PhysicalPair.h"
@@ -353,7 +354,14 @@ class AYardHUD : public AHUD
     void StageTeam(float Dt);
     void AlignDefender(Yard::V Stick,float Dt);
     int ReadPocket() const;
-    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit };
+    enum class EOverlay : uint8 { Off, Pause, Settings, Controls, Matchup, Quit, Home, Teams, Draft, AttackUnit, StopUnit, Drills };
+    Yard::TrainingSet Training{};
+    bool DrillDefense=false;
+    void StartTraining(Yard::TrainingSet::Kind Kind);
+    void NextAttempt();
+    void TrainingTick(float Dt);
+    void DrawTraining();
+    void WatchEscape(float Dt);
     Yard::MatchSquads Squads{},PendingSquads{};
     bool FromHome=false, CanResume=false, DraftMode=false;
     int PoolPage=0, EditingRole=-1;

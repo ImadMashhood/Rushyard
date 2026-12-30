@@ -33,7 +33,7 @@ void AYardHUD::Disc(float X,float Y,float Radius,FLinearColor Color)
 void AYardHUD::DrawStrip()
 {
     using S=Yard::PracticeSeries;
-    if(!ShowScore || !DrivePractice() || Downs.home<0)return;
+    if(Training.active() || !ShowScore || !DrivePractice() || Downs.home<0)return;
     const int Left=Downs.home,Right=Choice[0]==Left?Choice[1]:Choice[0];
     const int Possession=Choice[Downs.change || (!Practice.ended && HasPick()) ? 1 : 0];
     const int Need=FMath::Max(1,FMath::CeilToInt(Yard::yards(Downs.target-Downs.spot)-.0001f));
@@ -105,7 +105,7 @@ void AYardHUD::PassHUD()
     {
         FieldGuide->SetMeshSectionVisible(1,ShowRoutes && !PlayCorner && D.phase==P::Ready);
         FieldGuide->SetMeshSectionVisible(0,Open);
-        FieldGuide->SetMeshSectionVisible(2,DrivePractice() && !D.ended && !HasPick() && Game.goal<Yard::FieldLength);
+        FieldGuide->SetMeshSectionVisible(2,!Training.active() && DrivePractice() && !D.ended && !HasPick() && Game.goal<Yard::FieldLength);
     }
     auto Screen=[&](int J,float Z){
         const auto P=Game.m[J].p;

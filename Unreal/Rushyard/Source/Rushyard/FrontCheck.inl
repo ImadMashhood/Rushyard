@@ -94,7 +94,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
                 R.X+R.W<=Face->GetSizeX() && R.Y+R.H<=Face->GetSizeY();
         }
         Test(Valid,TEXT("every caricature fits its atlas"));
-        bool Marks=Art.Num()==7 && MarkMaterials.Num()==4;
+        bool Marks=Art.Num()==8 && Art[7] && Art[7]->GetSizeX()==2048 && MarkMaterials.Num()==4;
         for(int D=0;D<4 && Marks;++D)Marks=Art[D+3] && Art[D+3]->GetSizeX()==1254 && MarkMaterials[D];
         Test(Marks,TEXT("four division sheets and helmet materials"));
         for(int Club=0;Club<Yard::ClubCount;++Club)

@@ -1,5 +1,6 @@
 #pragma once
 #include "Drive.h"
+#include "Perimeter.h"
 
 namespace Yard
 {
@@ -118,11 +119,22 @@ struct BallMotion
         {
             const float dt=lo(seconds,1.f/120.f);
             seconds-=dt;
+            const V start=pos;
+            const float z0=height;
+            auto bounds=[&](){
+                const V incoming=v;
+                if(Arena.resolve(start,z0,pos,height,v,up,Radius))
+                {
+                    deflection(incoming,v,up);
+                    if(up>.12f)rolling=false;
+                }
+            };
             if(rolling)
             {
                 rollOnTurf(v,dt);
                 pos=pos+v*dt;
                 height=surface();
+                bounds();
                 continue;
             }
             const float gap=hi(0,height-surface());
@@ -150,6 +162,7 @@ struct BallMotion
                 up-=Gravity*dt;
                 height=hi(surface(),next);
             }
+            bounds();
         }
     }
 };

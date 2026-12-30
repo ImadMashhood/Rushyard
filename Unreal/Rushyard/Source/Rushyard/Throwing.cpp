@@ -6,7 +6,7 @@
 
 void AYardHUD::SpotPlay()
 {
-    if(!DrivePractice() || !Practice.ended || Downs.result!=Yard::PracticeSeries::Pending)return;
+    if(Training.active() || !DrivePractice() || !Practice.ended || Downs.result!=Yard::PracticeSeries::Pending)return;
     const bool Incomplete=Practice.phase==Yard::PassPractice::Miss && !HasPick();
     const bool Takeaway=!Incomplete && Yard::defense(Game.carrier);
     const bool Touch=(MatchClock.kickRun?Kicks.insideGoal:Backfield.pickInGoal) &&

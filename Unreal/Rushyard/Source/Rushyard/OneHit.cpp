@@ -569,6 +569,7 @@ void AYardHUD::OneTick(float Dt)
         if (!Settled) AnimatePlayers(H);
         // Carry the solved hip velocity and planted-foot blend across a
         // change of primary opponent on the first frame after recovery.
+        if(Training.running() && !RepCall)WatchEscape(H);
         if(PassLab && !WasResumed && Physical.Resumed && !Physical.Grounded)
             Backfield.recoverySteps=13;
         if(PassCheck && DuelMoves[0].SoloRise && Physical.Flying && Physical.Flight[0]%15==0)
@@ -1301,6 +1302,8 @@ void AYardHUD::DriveRep(float H)
     {
         // The runner attacks upfield, independent of the defender's camera.
         Runner=Yard::V{FMath::Clamp(-RB.p.x*.055f,-.35f,.35f),PassLab && HasPick()?-1.f:1.f}.unit();
+        if(Training.kind==Yard::TrainingSet::Stop)
+            Runner=Yard::V{.43f*FMath::Sin(.8f*Training.rep+1.65f*RepTime)-RB.p.x*.055f,1.f}.unit();
         if(GameFlow && PlayCorner && RunnerSlot==0 && EscapeLane.y>RB.p.y+.5f && !HasPick())
             Runner=(EscapeLane-RB.p).unit();
         if (!RunnerAI.tick) ++DefenseReps;
@@ -1785,6 +1788,7 @@ void AYardHUD::RunOut(float Dt)
 {
     auto& B=Backfield;
     B.afterWhistle+=Dt;
+    if(B.fumbled && RepCall==Yard::Out)B.looseStep(Game,Dt);
     if(Personality.now.team())AdvanceParty(Dt);
     const bool Score=RepCall==Yard::Touchdown;
     const int Carrier=Game.carrier;

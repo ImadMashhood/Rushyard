@@ -76,7 +76,7 @@ class Graphs:
     def __init__(self, original, path):
         self.original = original
         self.graphs = {}
-        for n in (1, 2, 3, 14, 16):
+        for n in (1, 2, 3, 6, 10, 14, 16):
             capture = Capture(path, n)
             # Exercise graph replay with changed inputs before accepting it.
             obs = capture.seed
@@ -90,9 +90,9 @@ class Graphs:
 
     def run(self, keys, obs):
         n = len(obs["current_ground_heights"])
-        # Four through fourteen share one capture. Inactive rows never feed
+        # Round up to the next warmed batch. Inactive rows never feed
         # a live body. The network has no operations between batch rows.
-        size = 14 if 3 < n < 14 else 16 if n == 15 else n
+        size = next((k for k in self.graphs if k >= n), n)
         if keys == TARGET and size in self.graphs:
             try:
                 graph = self.graphs[size]

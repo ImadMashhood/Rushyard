@@ -12,6 +12,18 @@ The [club gallery](outputs/Rushyard%20Logos/All%2016%20clubs.png) shows the 16 l
 
 ## Playing Rushyard
 
+### Training
+
+[Training menu](docs/screenshots/Game/Training.png) · [Running back drill](docs/screenshots/Game/RunDrill.png)
+
+Pick **Training** on the home screen. Select your club and opponent with left or right. Highlight **Running Back** and use left or right to switch between offense and defense. **A / Enter** starts the selected drill. Each set lasts ten attempts, with automatic resets between reps. After the last attempt, press **A / Enter** to retry or **B / Backspace** to return to Training.
+
+| Drill | Goal | Points |
+| --- | --- | --- |
+| Running back · offense | After the countdown and whistle, beat five zone defenders from 30 yards out. | 100 for a dodge, 150 for a broken tackle, 300 for a touchdown. One evasion award per defender per attempt. |
+| Running back · defense | Stop a CPU back one-on-one before the goal line. | 200 per takedown. |
+| Passing | Choose among 32 pass plays and throw behind the guards. | 100 for a completion, or 250 if a defender is within 1.8 metres of the receiver. |
+
 ### Equipment and contact
 
 The 7v7 and 8v8 lineups use independently sprung shoulder caps. The rounded pad shapes in the live contact worker can lift the struck shoulder without a chest hit. Slow motion follows the same contact, including the pad tipping and settling on its straps. [Watch the isolated collision and helmet tests](outputs/Rushyard%20Equipment.mp4).
@@ -51,7 +63,13 @@ Only the player you control has a lime name tag. **Settings → Player Names** t
 
 ## Start a game
 
-Both launchers open the main menu with 16 clubs across the South, East, North and West. Choose **Standard** for the selected club's ten players or **Draft** to choose from all 160 players. Select your club, your opponent and who gets the first offensive drive. Your team wears its home colors and the CPU wears its away kit. Both sides can choose the same club. The position next to each jersey number is the player’s original position. Each team fields two guards on offense and a single nose tackle on defense. Other defenders can blitz.
+[Kickoff team selection](docs/screenshots/Game/KickoffClubs.png)
+
+Use up and down to focus either club, the opening kick or the lineup button. Left and right cycle teams or change the opening kick. Press **X / R** for a random team while a club is selected. The ratings preview uses the default starters, before the draft or any substitutions.
+
+The matchup helmets are club-colored renders of [Football helmet by Poly by Google](https://poly.pizza/m/8Htf9hrbXkE), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Run `node tools/kickoff-helmets.cjs` to regenerate them from the local GLB. Set `CHROME` if Chrome is installed outside `/usr/bin/google-chrome`.
+
+Both launchers open the main menu with 16 clubs across the South, East, North and West. Choose **Kickoff** for the selected club's ten players or **Draft** to choose from all 160 players. Select your club, your opponent and who gets the first offensive drive. Your team wears its home colors and the CPU wears its away kit. Both sides can choose the same club. The position next to each jersey number is the player’s original position. Each team fields two guards on offense and a single nose tackle on defense. Other defenders can blitz.
 
 - In Draft, left and right cycle through all clubs. The four visible tabs change as you cross division boundaries. Click the arrows beside the division to jump between divisions. Move up or down and press **A / Enter** to pick. The CPU immediately takes a random remaining player. Each round removes both picks. Press **X / Backspace** to undo the last round. Ten picks each give both clubs a full roster.
 - Review **Offense**, then **Defense**. Highlight a position and press **A / Enter** to choose any starter or reserve. Assigning another starter swaps their positions. Left and right also cycle players directly. A player may start on both units.
@@ -193,7 +211,7 @@ Review [position-specific controls](docs/control-map.md) before a snap. Use **M*
 
 The Linux game uses Unreal Engine 5.9. Run `bash tools/ue-build.sh` to build the editor module or `bash tools/package-linux.sh` to package the game. Launch from the project root for the local SOMA worker. If it is unavailable the game uses its built-in contact response.
 
-For the optional Linux physics optimizations, run `bash tools/field/prepare-performance.sh` after installing the controller environment. The native recovery loop uses a C++17 compiler with OpenMP. The CUDA graph export step uses the training environment. Set `RUSH_CONTACT=cpu` to build just the native helpers. Run `source tools/field/env.sh` and then `"$py" tools/field/test_worker_performance.py --pileup` for the GPU recovery benchmark. Use `"$py" tools/field/profile_game.py --skills` for a separate rendered gameplay benchmark.
+For the optional Linux physics optimizations, run `bash tools/field/prepare-performance.sh` after installing the controller environment or updating the graph batches. The native recovery loop uses a C++17 compiler with OpenMP. The CUDA graph export step uses the training environment. Set `RUSH_CONTACT=cpu` to build just the native helpers. Run `source tools/field/env.sh` and then `"$py" tools/field/test_worker_performance.py --pileup` for the GPU recovery benchmark. Use `"$py" tools/field/profile_game.py --skills` for a separate rendered gameplay benchmark.
 
 Run `bash tools/check-game-flow.sh` against a packaged development build for the two field sizes. It uses temporary save directories, runs scripted downs, checks the playbook and exchanges, simulates keyboard and gamepad taps, and tests airborne dives and interception camera transitions.
 

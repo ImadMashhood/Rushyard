@@ -20,7 +20,7 @@ struct PassPractice : BallMotion
     Intent intent=AutoCatch;
     bool charging=false, airborne=false, ended=false;
     float chance=0;
-    bool dropped=false;
+    bool dropped=false,coasting=false;
     // A missed window is still a live forward pass. Only a new dive can
     // attempt a second grab, and only while the ball is above the surface.
     bool loose=false, tipped=false, chasing=false, shortPass=false;
@@ -199,6 +199,7 @@ struct PassPractice : BallMotion
         airborne=charging=ended=false;
         intent=AutoCatch; type=Lob;
         correction=meet=velocity=approach=contactShift={};
+        coasting=false;
         preparation=releaseSpeed=releaseGrade=0;
         launchZ=targetZ=vz=catchTime=0;
         g.travel=g.duration=0;
@@ -501,7 +502,7 @@ struct PassPractice : BallMotion
             else
             {
                 if(!physical){wr.v=wr.v*hi(0,1-dt*5); wr.p=wr.p+wr.v*dt;}
-                if(hops)
+                if(hops || coasting)
                 {
                     g.travel+=dt;
                     integrateBall(g.ball,g.z,velocity,vz,hops,dt);
@@ -532,9 +533,12 @@ struct PassPractice : BallMotion
                 // tumble about the original orientation until contact.
                 if(!tipped && lastImpact<0)pointAxis(velocity,vz-Gravity*(g.travel-originTime));
                 flight(dt);
-                if(discard && mag(g.ball.x)>=Sideline)
+                if((discard && mag(g.ball.x)>=Sideline) || mag(g.ball.x)>Sideline+.5f ||
+                    g.ball.y>FieldLength+EndZone || g.ball.y<-EndZone)
                 {
-                    const float Z=g.z;
+                    const float Z=hi(g.z,surface());
+                    vz-=Gravity*(g.travel-originTime);
+                    coasting=true;
                     incomplete(g);
                     g.z=Z;
                     return;

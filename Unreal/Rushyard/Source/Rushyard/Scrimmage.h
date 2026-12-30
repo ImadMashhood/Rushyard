@@ -172,7 +172,7 @@ struct Scrimmage
     }
     bool enabled(int j) const
     {
-        return (eight && j==CenterSlot) || j==0 || j==1 || (j==Back && hasBack) || (spread && (j==2 || j==6 || j==4 || j==5));
+        return !(inactive&(1<<j)) && ((eight && j==CenterSlot) || j==0 || j==1 || (j==Back && hasBack) || (spread && (j==2 || j==6 || j==4 || j==5)));
     }
     void routes(Drive& g,const PassPractice& p,float dt,int simulated,int meshRunner=-1)
     {
