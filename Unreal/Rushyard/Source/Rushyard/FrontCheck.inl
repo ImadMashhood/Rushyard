@@ -19,6 +19,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
         if(!FParse::Param(FCommandLine::Get(),TEXT("nullrhi")))FScreenshotRequest::RequestScreenshot(FString(Label)+TEXT(".png"),true,false);
     };
     const FKey A=EKeys::Gamepad_FaceButton_Bottom,Down=EKeys::Gamepad_DPad_Down,Right=EKeys::Gamepad_DPad_Right;
+    Tap(EKeys::F6,7);Tap(EKeys::F6,13);Tap(EKeys::Gamepad_RightThumbstick,19);
     if(F==25){Test(Overlay==EOverlay::Home,TEXT("launch menu"));Shot(TEXT("Menu-Home"));}
     Tap(A,30);Tap(EKeys::Gamepad_DPad_Left,33);Tap(Down,36);Tap(Down,39);Tap(Right,42);Tap(Down,45);
     if(F==49)Shot(TEXT("Menu-Teams"));

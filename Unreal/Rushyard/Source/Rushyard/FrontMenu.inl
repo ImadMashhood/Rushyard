@@ -32,8 +32,8 @@ bool AYardHUD::FrontInput()
     const int Unit=Overlay==Page::StopUnit;
     const bool Picking=EditingRole>=0;
     const bool Drills=Overlay==Page::Drills;
-    const int Count=Home?6:Drills?4:Teams?4:Draft || Picking?10:Backfield.eight?9:8;
-    const float Top=Home?313:Drills?299:244,Height=Home?77:Drills?108:55;
+    const int Count=Home?7:Drills?4:Teams?4:Draft || Picking?10:Backfield.eight?9:8;
+    const float Top=Home?313:Drills?299:244,Height=Home?68:Drills?108:55;
     if(Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_DPad_Right))UsingPad=true;
     if(Key(EKeys::Escape)||Key(EKeys::Gamepad_FaceButton_Right)||Key(EKeys::RightMouseButton))
     {
@@ -114,7 +114,8 @@ bool AYardHUD::FrontInput()
     if(Home && Select)
     {
         if(MenuRow<2){DraftMode=MenuRow==1;EnterOverlay(Page::Teams);}
-        else EnterOverlay(MenuRow==2?Page::Drills:MenuRow==3?Page::Settings:MenuRow==4?Page::Controls:Page::Quit);
+        else if(MenuRow==3){MatchNet.State=FMatchLink::Menu;MatchNet.Row=0;CueField(TEXT("Choose"),.5f);}
+        else EnterOverlay(MenuRow==2?Page::Drills:MenuRow==4?Page::Settings:MenuRow==5?Page::Controls:Page::Quit);
     }
     else if(Teams)
     {
@@ -190,6 +191,11 @@ void AYardHUD::DrawFront()
         Slab(Home?655:825,-10,6,930,122,Volt);
     }
     for(int K=0;K<3;++K)Slab(85+K*18,53,11,31,11,Volt);
+    if(!NowPlaying.IsEmpty())
+    {
+        Slab(563,45,474,48,9,Coal);
+        Caption(TEXT("NOW PLAYING    /    ")+NowPlaying.ToUpper()+TEXT("      F6  /  RS   SKIP"),800,69,19,Paper,true);
+    }
     Caption(Home?TEXT("AFD    /    16 CLUBS"):TEXT("RUSHYARD"),155,69,25,Paper,true,false);
     Caption(Backfield.eight?TEXT("8 V 8    /    NARROW FIELD"):TEXT("7 V 7    /    STANDARD FIELD"),1368,70,22,Volt,true);
     auto Row=[&](int I,float Top,float Height,float Width,const FString& Label)
@@ -206,8 +212,8 @@ void AYardHUD::DrawFront()
     {
         Caption(TEXT("RUSHYARD"),80,185,133,White,true,false);
         Caption(TEXT("GAME MODE"),91,276,19,Volt,true,false);
-        const TCHAR* Labels[]={TEXT("KICKOFF"),TEXT("DRAFT"),TEXT("TRAINING"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("QUIT GAME")};
-        for(int I=0;I<6;++I)Row(I,313,77,541,Labels[I]);
+        const TCHAR* Labels[]={TEXT("KICKOFF"),TEXT("DRAFT"),TEXT("TRAINING"),TEXT("MULTIPLAYER"),TEXT("SETTINGS"),TEXT("CONTROLS"),TEXT("QUIT GAME")};
+        for(int I=0;I<7;++I)Row(I,313,68,541,Labels[I]);
         const int Club=PendingTeams[0];
         const int Frame[]={1,3,0,2};
         Slab(941,172,389,705,109,ClubInk[Club]);
@@ -216,7 +222,7 @@ void AYardHUD::DrawFront()
         if(Club<4)Photo(1,872,132,570,760,Frame[Club]*.25f,.25f);
         Slab(782,717,772,116,17,Coal);
         const TCHAR* Tips[]={TEXT("Pick a club and set both starting units."),TEXT("Choose from all 160 players. The CPU drafts after you."),
-            TEXT("Ten attempts. Run, tackle or throw for points."),TEXT("Adjust cameras, sound and field markers."),TEXT("View gamepad controls and keyboard bindings."),TEXT("Return to the desktop.")};
+            TEXT("Ten attempts. Run, tackle or throw for points."),TEXT("Host a game or join a friend with a code."),TEXT("Adjust cameras, sound and field markers."),TEXT("View gamepad controls and keyboard bindings."),TEXT("Return to the desktop.")};
         Caption(Labels[MenuRow],825,752,27,Volt,true,false);
         Caption(Tips[MenuRow],825,799,25,Paper,false,false);
         if(CanResume)Help=UsingPad?TEXT("D-PAD   Navigate       A   Select       B   Return to pause"):TEXT("ARROWS   Navigate       ENTER   Select       ESC   Return to pause");

@@ -45,7 +45,7 @@ void AYardHUD::SetScheme(int Index)
 
 bool AYardHUD::SchemeStep(int Slot,float Dt)
 {
-    if(!PlayCorner || !GameFlow || Slot==UserCorner || Yard::Scrimmage::line(Slot) ||
+    if((!PlayCorner && !MatchNet.Active()) || !GameFlow || Slot==UserCorner || Yard::Scrimmage::line(Slot) ||
        Game.block[Slot].other>=0 || Game.m[Slot].down>0 || Physical.Recovery[Slot].Active())return false;
     const int Plan=DefenseCall;
     const auto& D=Scheme::Def[Plan];

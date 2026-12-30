@@ -64,7 +64,7 @@ void AYardHUD::ChooseCard()
         if(Attack==LastCpuPlay)Attack=Attack==Last?First:Attack+1;
         LastCpuPlay=Attack;
     }
-    CoverageMode=PlayCorner?Sheet::Def[Pick].shade:FMath::RandRange(1,3);
+    CoverageMode=MatchNet.Active()?Sheet::Def[DefenseCall].shade:PlayCorner?Sheet::Def[Pick].shade:FMath::RandRange(1,3);
     Practice.pattern=Sheet::token(Attack,1);
     Practice.side=PlayCorner?(FMath::RandBool()?1.f:-1.f):(Flipped?-1.f:1.f);
     PassReset(true);
@@ -72,7 +72,7 @@ void AYardHUD::ChooseCard()
     Practice.splitBack=Sheet::canFlex(Attack) && (PlayCorner?FMath::FRand()<.31f:bool(PackageIndex&1));
     for(int J:{1,2,6,3})Game.m[J].p=Practice.routeFor(J,0);
     if(Sheet::ground(Attack))RunCall=Attack>=48?Attack-48:8;
-    SetScheme(PlayCorner?Pick:CoverageMode-1);
+    SetScheme(MatchNet.Active()?DefenseCall:PlayCorner?Pick:CoverageMode-1);
     RoutePaint();
     for(int I=0;I<Yard::lineupSize();++I)
     {
@@ -181,9 +181,9 @@ void AYardHUD::StageTeam(float Dt)
 bool AYardHUD::CallTick(float Dt)
 {
     Dt=FMath::Min(Dt,.067f);
-    auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    auto Key=[this](FKey K){return Pressed(K);};
     const bool Accept=Key(EKeys::Enter)||Key(EKeys::SpaceBar)||Key(EKeys::Gamepad_FaceButton_Bottom);
-    const bool ChangeSide=!Training.active() && (Key(EKeys::V)||Key(EKeys::Gamepad_Special_Left));
+    const bool ChangeSide=!MatchNet.Active() && !Training.active() && (Key(EKeys::V)||Key(EKeys::Gamepad_Special_Left));
     if(!Gathering())
     {
         if(!Practice.ended && Practice.phase==P::Ready)
@@ -237,6 +237,19 @@ bool AYardHUD::CallTick(float Dt)
         return true;
     }
     CallTime+=Dt;
+    if(MatchNet.Active())
+    {
+        const int Attack=RoomAttack()?MatchNet.Remote.Pick:MatchNet.Local.Pick;
+        const int Stop=RoomAttack()?MatchNet.Local.Pick:MatchNet.Remote.Pick;
+        if(Attack>=0 && Attack<Sheet::size(false) && Stop>=0 && Stop<Sheet::size(true))
+        {
+            Folder=Attack/8;CallPage=Attack/4%2;Card=Attack%4;DefenseCall=Stop;
+            UserCorner=10;
+            ChooseCard();
+        }
+        else StageTeam(Dt);
+        return true;
+    }
     auto RotatePersonnel=[&](){PackageIndex=(PackageIndex+1)%(Squads.active?2:4);CueField(TEXT("Tick"),.4f);};
     if(!PlayCorner && (Key(EKeys::H)||Key(EKeys::Gamepad_RightStick_Up)))
     {

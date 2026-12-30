@@ -399,6 +399,9 @@ void AYardHUD::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (CrowdLoop) CrowdLoop->Stop();
     if (RoarLoop) RoarLoop->Stop();
+    if(MenuSong)MenuSong->Stop();
+    MusicFile.Reset();
+    MatchNet.Close();
     EndDuelInput();
     Physical.Close();
     Super::EndPlay(Reason);
@@ -500,7 +503,10 @@ void AYardHUD::Tick(float DT)
 #include "TrainingCheck.inl"
 #include "FixtureCheck.inl"
 #include "EmotionCheck.inl"
-    if (HandlePause(DT)) return;
+    ON_SCOPE_EXIT { MenuMusic(); };
+    if(RoomTick())return;
+    ON_SCOPE_EXIT { if(MatchNet.Active() && MatchNet.Host)RoomPublish(); };
+    if (!MatchNet.Active() && HandlePause(DT)) return;
     ON_SCOPE_EXIT
     {
         ClearSightline();

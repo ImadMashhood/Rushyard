@@ -1,0 +1,15 @@
+[package]
+name = "rushyard-link"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+iroh = { version = "=1.7.0", default-features = false, features = ["tls-ring"] }
+tokio = { version = "1", features = ["rt-multi-thread","macros","net","io-util","time"] }
+data-encoding = "2"
+rand = "0.9"
+
+[profile.release]
+opt-level = 2
+strip = true

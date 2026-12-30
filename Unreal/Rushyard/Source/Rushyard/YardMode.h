@@ -21,6 +21,7 @@
 #include "InterceptionShot.h"
 #include "FieldMix.h"
 #include "FieldPad.h"
+#include "MatchLink.h"
 #include "FieldViews.h"
 #include "MatchSquads.h"
 #include "TurfWear.h"
@@ -76,6 +77,14 @@ class AYardHUD : public AHUD
     UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> CrowdLoop;
     UPROPERTY(Transient)
+    TObjectPtr<UAudioComponent> MenuSong;
+    UPROPERTY(Transient)
+    TObjectPtr<class USoundWaveProcedural> MusicStream;
+    TUniquePtr<FArchive> MusicFile;
+    int TrackIndex=0;
+    FString NowPlaying;
+    void MenuMusic();
+    UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> RoarLoop;
     UPROPERTY(Transient)
     TObjectPtr<USoundAttenuation> FieldPan;
@@ -97,6 +106,20 @@ class AYardHUD : public AHUD
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> Stains;
 
+    FMatchLink MatchNet;
+    bool RoomTick();
+    void RoomPublish();
+    void RoomApply();
+    void RoomDraw();
+    void RoomExit();
+    void RoomDefense();
+    int RoomAttack() const;
+    int CoverSlot() const {return MatchNet.Active()?UserCorner:UserSlot();}
+    const FMatchLink::Pad& RoomPad(bool Stop=false)const;
+    bool Pressed(FKey Key)const;
+    bool Holding(FKey Key)const;
+    float AxisValue(FKey Key)const;
+    Yard::V RoomStick(bool Stop)const;
     Yard::Drive Game{};
     FPhysicalPair Physical;
     ACameraActor *Follow = nullptr;
@@ -281,7 +304,7 @@ class AYardHUD : public AHUD
     int ContextKeys[3]={0,1,2};
     // 0 football, 1 original, 2 original with LB and B swapped.
     int PadLayout=0;
-    bool FootballPad() const {return PassLab && PadLayout==0;}
+    bool FootballPad() const {return PassLab && (MatchNet.Active() || PadLayout==0);}
     bool SwapPad() const {return PadLayout==2;}
     FieldPad::Stick SkillStick{};
     bool ProtectHeld=false;

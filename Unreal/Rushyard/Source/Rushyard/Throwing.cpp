@@ -96,7 +96,7 @@ void AYardHUD::PassReset(bool Repeat)
         if(Downs.change)
         {
             Swap(Choice[0],Choice[1]);
-            PlayCorner=!PlayCorner;
+            PlayCorner=!MatchNet.Active() && !PlayCorner;
             UserCorner=Linebacker?10:9;
             ResetMatch();
         }
@@ -269,8 +269,8 @@ void AYardHUD::PassInput(bool Snap)
 {
     if(GameFlow && Practice.ended)return;
     using P=Yard::PassPractice;
-    auto Press=[this](FKey Key){ return PlayerOwner->WasInputKeyJustPressed(Key); };
-    auto Down=[this](FKey Key){ return PlayerOwner->IsInputKeyDown(Key); };
+    auto Press=[this](FKey Key){ return Pressed(Key); };
+    auto Down=[this](FKey Key){ return Holding(Key); };
     static const bool DefenseCheck=FParse::Param(FCommandLine::Get(),TEXT("YardDefenseCheck"));
     if(DefenseCheck)
     {
@@ -331,7 +331,7 @@ void AYardHUD::PassInput(bool Snap)
     const bool Throw=Target>=0;
     Snap|=Press(EKeys::Gamepad_FaceButton_Bottom) && Practice.phase!=P::Flight;
     const bool ChangeRole=((PlayCorner || !GameFlow) && Press(EKeys::F5)) || (PlayCorner && Press(EKeys::Gamepad_FaceButton_Top));
-    if (Practice.phase==P::Ready && (Press(EKeys::V) || Press(EKeys::Gamepad_Special_Left) || ChangeRole))
+    if (!MatchNet.Active() && Practice.phase==P::Ready && (Press(EKeys::V) || Press(EKeys::Gamepad_Special_Left) || ChangeRole))
     {
         if(ChangeRole)
         {

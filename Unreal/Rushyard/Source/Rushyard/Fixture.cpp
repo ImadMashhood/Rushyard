@@ -34,7 +34,7 @@ void AYardHUD::PutUnit(int Club,float Location,bool ResetSeries)
     }
     bool SwapTeams=Choice[0]!=Club;
     if(SwapTeams)Swap(Choice[0],Choice[1]);
-    PlayCorner=LocalClub!=Club;
+    PlayCorner=!MatchNet.Active() && LocalClub!=Club;
     Linebacker=false;UserCorner=9;
     Downs.change=SwapTeams;
     ResetMatch();
@@ -87,7 +87,7 @@ bool AYardHUD::FixtureTick(float Dt)
 {
     auto& M=MatchClock;
     Dt=FMath::Min(.1f,Dt);
-    auto Key=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    auto Key=[this](FKey K){return Pressed(K);};
     const bool OK=Key(EKeys::Enter)||Key(EKeys::SpaceBar)||Key(EKeys::Gamepad_FaceButton_Bottom);
     BreakNotice=FMath::Max(0.f,BreakNotice-Dt);
     if(KickActive){TickKick(Dt);return true;}
@@ -99,13 +99,14 @@ bool AYardHUD::FixtureTick(float Dt)
         {
             if(OK)
             {
-                OpenHome();
+                if(MatchNet.Active()){MatchNet.Close();RoomExit();}
+                else OpenHome();
             }
             return true;
         }
         if(M.screen==Rules::Conversion)
         {
-            const bool Cpu=LocalClub!=M.scoring;
+            const bool Cpu=!MatchNet.Active() && LocalClub!=M.scoring;
             const int Margin=Downs.points[M.scoring]-Downs.points[M.rival(M.scoring)];
             const bool Two=Cpu?(Margin==-2 || Margin==1 || Margin==5) && M.period>=4:Key(EKeys::Two)||Key(EKeys::Gamepad_FaceButton_Top);
             if(Cpu?KickWait<1.f:!OK && !Two)return true;
@@ -201,7 +202,7 @@ void AYardHUD::FinishKick()
         ChaseView=Aiming=false;
         ChaseTurn=0;
         ViewYaw=K.receiving?180.f:0.f;
-        if(K.receiving!=PlayCorner)
+        if(!MatchNet.Active() && K.receiving!=PlayCorner)
         {
             const int Free=NearestSelectable(Game.ball,-1,PlayCorner);
             if(Free>=0)
@@ -265,8 +266,8 @@ void AYardHUD::HolderPlay(bool Keep)
 void AYardHUD::TickKick(float Dt)
 {
     auto& K=Kicks;
-    auto Key=[this](FKey Id){return PlayerOwner->WasInputKeyJustPressed(Id);};
-    auto Held=[this](FKey Id){return PlayerOwner->IsInputKeyDown(Id);};
+    auto Key=[this](FKey Id){return Pressed(Id);};
+    auto Held=[this](FKey Id){return Holding(Id);};
     if(PlayCorner && Dt>0)UpdateDuelView(Dt);
     KickWait+=Dt;
     const bool Tap=Dt>0 && KickWait>.12f && (Key(EKeys::SpaceBar)||Key(EKeys::Enter)||Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::LeftMouseButton));
@@ -296,10 +297,10 @@ void AYardHUD::TickKick(float Dt)
             {
                 KickActive=false;PassReset(false);OpenBook();return;
             }
-            float AX=PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+            float AX=AxisValue(EKeys::Gamepad_LeftX);
             if(FMath::Abs(AX)<.19f)AX=0;
             float MX=0,MY=0;
-            PlayerOwner->GetInputMouseDelta(MX,MY);
+            if(!MatchNet.Active())PlayerOwner->GetInputMouseDelta(MX,MY);
             if(KickPhase!=2)
                 KickAim=FMath::Clamp(KickAim+Dt*(AX+float(Held(EKeys::D))-float(Held(EKeys::A)))*1.1f+MX*.0019f,-1.f,1.f);
             KickTime+=Dt;
@@ -321,7 +322,7 @@ void AYardHUD::TickKick(float Dt)
         ReadMovement();
         const int Mask=MoveHeld|MovePending;
         Yard::V Stick{float(!!(Mask&8)-!!(Mask&2)),float(!!(Mask&1)-!!(Mask&4))};
-        if(!Mask)Stick={PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftY)};
+        if(!Mask)Stick={AxisValue(EKeys::Gamepad_LeftX),AxisValue(EKeys::Gamepad_LeftY)};
         if(Stick.length()<=.19f)Stick={};
         if(Stick.length()>1)Stick=Stick.unit();
         if(PlayCorner)Stick=ViewToField(Stick);
@@ -335,7 +336,13 @@ void AYardHUD::TickKick(float Dt)
             KickDebt-=1.f/60;
             const auto Prev=K.stage;
             const int Manual=KickUser==K.kicker && Prev<ST::Flight?-1:KickUser;
-            K.step(Game,1.f/60,Manual,Stick,K.fair);
+            if(MatchNet.Active())
+            {
+                const auto& Other=RoomPad(true);
+                if(Other.Press(EKeys::F)||Other.Press(EKeys::Gamepad_FaceButton_Top))K.fair=true;
+                K.step(Game,1.f/60,Manual,Stick,K.fair,K.returner,RoomStick(true));
+            }
+            else K.step(Game,1.f/60,Manual,Stick,K.fair);
             if(FakeChoice && K.stage==ST::Approach){HolderPlay(FakeChoice==2);return;}
             if(Prev!=ST::Loose && K.stage==ST::Loose && (K.blocked || K.muffed))
             {

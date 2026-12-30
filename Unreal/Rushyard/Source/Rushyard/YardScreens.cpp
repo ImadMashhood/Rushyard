@@ -84,6 +84,7 @@ void AYardHUD::DrawHUD()
         return;
     LeftEdge = (Canvas->SizeX - 1600 * HudScale) * .5;
     TopEdge = (Canvas->SizeY - 900 * HudScale) * .5;
+    if(MatchNet.State!=FMatchLink::Offline){RoomDraw();return;}
     // When the near frame would cut across the lens, keep a faint field
     // reference in the overlay without drawing the solid uprights.
     if(Overlay==EOverlay::Off && !Gathering())for(int K=0;K<2;++K)
@@ -125,5 +126,6 @@ void AYardHUD::DrawHUD()
 }
 
 #include "GameOverlay.inl"
+#include "RoomDraw.inl"
 #include "FixtureUI.inl"
 #include "PlayerHUD.inl"

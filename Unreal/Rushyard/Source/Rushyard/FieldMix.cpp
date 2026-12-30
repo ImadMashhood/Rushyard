@@ -4,6 +4,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWave.h"
+#include "Sound/SoundWaveProcedural.h"
+#include "HAL/FileManager.h"
 #include "Sound/SoundAttenuation.h"
 #include "UnrealClient.h"
 #include "AudioMixerBlueprintLibrary.h"
@@ -68,6 +70,16 @@ void AYardHUD::StartFieldSound()
 
 void AYardHUD::CueField(FName Id,float Gain,float Pitch,int Actor)
 {
+    if(MatchNet.Host && MatchNet.Active())
+    {
+        for(int I=0;I<UE_ARRAY_COUNT(FMatchLink::Sounds);++I)
+            if(Id==FMatchLink::Sounds[I])
+            {
+                MatchNet.View.SignalId=I;
+                ++MatchNet.View.Signal;
+                break;
+            }
+    }
     auto* Wave=FieldBank.FindRef(Id).Get();
     if(!Wave)return;
     auto& M=MixState;
@@ -394,5 +406,59 @@ void AYardHUD::TickFieldSound(float Dt)
         if(M.frame==M.preview+1)
             UAudioMixerBlueprintLibrary::StopRecordingOutput(this,EAudioRecordingExportType::WavFile,TEXT("RushyardMix"),TEXT(""));
         if(M.frame>M.preview+24)FPlatformMisc::RequestExit(false);
+    }
+}
+
+// Queue short blocks of the user's 48 kHz stereo S16 tracks. Keep one
+// component through all pregame pages. In-match pause and play calls are silent.
+void AYardHUD::MenuMusic()
+{
+    if(!GameFlow || !GetWorld()->AllowAudioPlayback())return;
+    const bool Pregame=FromHome && Overlay!=EOverlay::Off && !MatchNet.Active();
+    const bool Skip=Pregame && (PlayerOwner->WasInputKeyJustPressed(EKeys::F6) ||
+        PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick));
+    if(MenuSong && (Skip || !Pregame))
+    {
+        MenuSong->FadeOut(.32f,0);
+        MenuSong=nullptr;MusicStream=nullptr;MusicFile.Reset();NowPlaying.Reset();
+        UE_LOG(LogTemp,Display,TEXT("Menu music fade"));
+    }
+    if(!Pregame)return;
+    if(!MenuSong)
+    {
+        static const TCHAR* TracksList[]={TEXT("GHOST"),TEXT("POP YA CHEST"),TEXT("Godspeed"),TEXT("THIEVEN")};
+        for(int K=0;K<4 && !MusicFile;++K)
+        {
+            NowPlaying=TracksList[TrackIndex];
+            TrackIndex=(TrackIndex+1)%4;
+            const auto Path=FPaths::ProjectContentDir()/TEXT("League/MenuMusic")/(NowPlaying+TEXT(".pcm"));
+            MusicFile.Reset(IFileManager::Get().CreateFileReader(*Path,FILEREAD_Silent));
+        }
+        if(!MusicFile){NowPlaying.Reset();return;}
+        MusicStream=NewObject<USoundWaveProcedural>(this);
+        MusicStream->SetSampleRate(48000);
+        MusicStream->NumChannels=2;
+        MusicStream->Duration=INDEFINITELY_LOOPING_DURATION;
+        MusicStream->bLooping=false;
+        MenuSong=UGameplayStatics::CreateSound2D(this,MusicStream,1.f,1.f,0,nullptr,false,true);
+        if(!MenuSong){MusicFile.Reset();MusicStream=nullptr;NowPlaying.Reset();return;}
+        UE_LOG(LogTemp,Display,TEXT("Menu music playing %s"),*NowPlaying);
+    }
+    if(MusicFile && MusicStream->GetAvailableAudioByteCount()<96000)
+    {
+        uint8 Bytes[48000];
+        const int N=int(FMath::Min<int64>(sizeof(Bytes),MusicFile->TotalSize()-MusicFile->Tell()));
+        if(N>0)
+        {
+            MusicFile->Serialize(Bytes,N);
+            if(!MusicFile->IsError())MusicStream->QueueAudio(Bytes,N);
+        }
+        if(N<=0 || MusicFile->IsError())MusicFile.Reset();
+    }
+    MenuSong->SetVolumeMultiplier(.38f*MixState.master);
+    if(!MenuSong->IsPlaying())MenuSong->FadeIn(.38f);
+    if(!MusicFile && MusicStream->GetAvailableAudioByteCount()==0)
+    {
+        MenuSong->Stop();MenuSong=nullptr;MusicStream=nullptr;
     }
 }

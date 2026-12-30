@@ -1,5 +1,11 @@
 # Rushyard · AFD
 
+**[Download the Windows 11 x64 WSL preview](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-wsl-preview-1)**. Choose **Rushyard-Windows-WSL.exe** under Assets and double-click it. The launcher contains the compiled game. You do not need Unreal Engine, Rust or a compiler.
+
+The first launch asks before installing WSL 2 and a dedicated Fedora runtime named `Rushyard-Game-44`. Allow several GB of storage and an internet connection. If Windows needs a restart, reopen the file afterward. Keep the console open while playing. This unsigned preview uses WSLg and needs hardware virtualization. Windows startup, GPU acceleration and gamepad support are unverified. The software rendering fallback can be extremely slow. Use keyboard and mouse if your controller is unavailable.
+
+To rebuild this preview on Linux, package the game first, install Go 1.22 or newer, then run `bash tools/windows/package.sh`. The executable and checksum go in `Builds/WindowsWSL`. The [native Windows build instructions](#windows-x64) below are a separate route for developers.
+
 Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with a fullback and a second deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
 
 ## Roster Studio
@@ -62,6 +68,19 @@ Each club has a transparent sheet of ten illustrated characters in `Content/Leag
 Only the player you control has a lime name tag. **Settings → Player Names** toggles the tag. After a run or catch the recap shows the ball carrier’s caricature, full name and net yards from scrimmage. A sack credits the defender. Punt and interception returns measure yards from possession. Kickoff returns skip this card. Advance to the next play to dismiss the recap.
 
 ## Start a game
+
+Menu music plays through setup and fades when you enter a game or drill. Press **F6** or click the **right stick** to skip. The playlist loops through GHOST, POP YA CHEST, Godspeed and THIEVEN. Settings → Master Volume controls music and game sound together.
+
+### Play a friend online
+
+1. Both players launch the same build and field size. Choose **Multiplayer**.
+2. Choose **Host Game**, then press **C** or **A** to copy the private single-use invitation. Send it to your friend. Stay on the invite screen until they connect. An unused code expires after 15 minutes.
+3. Your friend chooses **Join Game**, pastes with **Ctrl+V** or **Y**, then presses **Enter** or **A**.
+4. Use left and right to choose a club. Each player presses **Enter** or **A** to lock in. The home team receives. The away team starts the kick. During play selection, use up and down for plays and left and right for pages. Your opponent sees only whether you locked in.
+
+The host runs the match. The included rushyard-link helper connects over the internet using Iroh, with a relay when direct connectivity is unavailable. No port forwarding is needed. Keep the invitation private. Leaving ends the match for both players.
+
+### Local kickoff and draft
 
 [Kickoff team selection](docs/screenshots/Game/KickoffClubs.png)
 
@@ -230,6 +249,8 @@ Both platforms use [Rushyard.uproject](Unreal/Rushyard/Rushyard.uproject), with 
 
 ### Linux x86-64
 
+Install current stable Rust with Cargo on the build machine. The packaging script builds the online helper and includes it alongside the game. Players with the packaged build do not need Rust.
+
 Install the Linux build of UE 5.9 with its native C++ toolchain and a Vulkan graphics driver. See [Epic's Linux setup guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-quickstart-for-unreal-engine). The installed engine used here includes `v26_clang-20.1.8-rockylinux8`. The launch scripts also use Bash and GNU coreutils.
 
 **1. Locate the engine.** Set `UE_ROOT` to the directory containing `Engine`. The scripts default to the location shown here. If the source arrived as an archive, restore the launchers' executable permissions.
@@ -264,6 +285,8 @@ Run `./"Play 8v8 Practice.sh"` for the narrow field. To move the build, copy the
 
 ### Windows x64
 
+Install stable Rust with Cargo and the MSVC build tools on the build machine to package the online helper.
+
 **Windows is an unverified build path.** These commands target native Windows using Epic's [Clang support for Windows](https://dev.epicgames.com/documentation/unreal-engine/use-clang-to-build-microsoft-platforms-in-unreal-engine?application_version=5.9). Rushyard uses compiler-specific math calls such as `__builtin_sqrtf` in [Drive.h](Unreal/Rushyard/Source/Rushyard/Drive.h). Select Clang for both compilation and packaging. The [SOMA connection](Unreal/Rushyard/Source/Rushyard/PhysicalPair.cpp) is compiled only on Linux, so expect the built-in contact response on Windows.
 
 **1. Install the Windows toolchain.** Use UE 5.9 for Windows with Win64 support. Follow [Epic's Visual Studio setup](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine). One combination listed by UE 5.9's `Engine/Config/Windows/Windows_SDK.json` is Visual Studio 2022 17.14 with MSVC 14.44.35211, the Windows 11 SDK 10.0.26100 and LLVM Clang 20.1.8. Include Desktop development with C++, Game development with C++ and the Clang tools for Windows. Keep the MSVC libraries and SDK installed when using Clang.
@@ -297,6 +320,8 @@ Use `& $Editor $Project` for the editor UI. Confirm that UnrealBuildTool reports
 
 ```powershell
 $Archive = Join-Path $PWD.Path 'Builds\OneHit'
+cargo build --locked --release --manifest-path tools/match-link/Cargo.toml --target-dir tools/match-link/target
+if ($LASTEXITCODE -ne 0) { throw 'Online helper build failed' }
 $Options = @(
     'BuildCookRun', "-project=$Project", '-nop4', '-platform=Win64',
     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak',
@@ -306,6 +331,7 @@ $Options = @(
 & "$Batch\RunUAT.bat" @Options
 if ($LASTEXITCODE -ne 0) { throw 'Win64 package failed' }
 $Game = Join-Path $Archive 'Windows\Rushyard.exe'
+Copy-Item 'tools\match-link\target\release\rushyard-link.exe' (Join-Path $Archive 'Windows\Rushyard\Binaries\Win64\') -ErrorAction Stop
 if (!(Test-Path $Game)) { throw "Check the archive location in the UAT log under $Archive" }
 Copy-Item -Path 'README.md','art\helmet-credit.txt','Unreal\Rushyard\Content\Data\*LICENSE.txt' -Destination (Split-Path $Game)
 & $Game -YardThrows -windowed -ResX=1600 -ResY=900 -log

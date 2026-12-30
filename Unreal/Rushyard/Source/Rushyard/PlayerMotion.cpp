@@ -144,7 +144,7 @@ void AYardHUD::AnimatePlayers(float Dt)
                 Physical.Recovery[Slot].Hold=42;
             };
             if(!PassLab || PassDuel()) Launch(Physical.Actor[1],DuelMoves[1]);
-            if(PassLab && ControlSeat==1) Launch(UserSlot(),CoverMove);
+            if(PassLab && (ControlSeat==1 || MatchNet.Active())) Launch(CoverSlot(),CoverMove);
             Physical.AdvanceRecoveries(Game);
             const int Stop=Physical.Actor[1];
             if(Stop>=0 && Physical.Recovery[Stop].Active())
@@ -152,7 +152,7 @@ void AYardHUD::AnimatePlayers(float Dt)
                 Physical.Flight[1]=0;
                 if(Game.m[Stop].down>0) DuelMoves[1]={};
             }
-            if(PassLab && CoverMove.Kind && Game.m[UserSlot()].down>0) CoverMove={};
+            if(PassLab && CoverMove.Kind && Game.m[CoverSlot()].down>0) CoverMove={};
         }
         Physical.SoloRise=DuelMoves[0].Diving() && DuelMoves[0].SoloRise && Physical.Tick<0;
         Physical.Flying=false;
@@ -345,7 +345,7 @@ void AYardHUD::AnimatePlayers(float Dt)
         const auto& CoverState=CoverFor(I);
         auto& CoverMotion=I==9?ZonePose:I==8?CornerPose:ExtraPose[I];
         const bool ShowCorner=PassLab && !Yard::Scrimmage::line(I) && CoverState.active && I==CoverState.slot;
-        const bool ManualDB=PassLab && !Whistled && ControlSeat==1 && I==UserSlot() && !Ready && !Dead;
+        const bool ManualDB=PassLab && !Whistled && (ControlSeat==1 || MatchNet.Active()) && I==CoverSlot() && !Ready && !Dead;
         const bool DivingForBall=AirMoves[I].Diving();
         const bool ManualAction=ManualDB && CoverMove.Kind;
         const bool WalkingSet=Ready && (Huddling || P.v.length()>.05f);

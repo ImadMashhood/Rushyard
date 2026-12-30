@@ -26,7 +26,7 @@ void AYardHUD::ReadContextControls()
 {
     using P=Yard::PassPractice;
     if((!GameFlow && !FootballPad()) || Practice.ended || Contest.Racing || Contest.Striking())return;
-    auto Edge=[this](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    auto Edge=[this](FKey K){return Pressed(K);};
     const FKey Bindings[]={EKeys::F,EKeys::G,EKeys::LeftControl,EKeys::Z,EKeys::U,EKeys::MiddleMouseButton};
     const bool Modern=FootballPad();
     const bool Keyboard=Edge(Bindings[ContextKeys[0]]);
@@ -35,8 +35,8 @@ void AYardHUD::ReadContextControls()
     const bool Swat=Keyboard || LegacyAction || (Modern && Edge(EKeys::Gamepad_FaceButton_Left));
     const bool PlayBall=Edge(Bindings[ContextKeys[1]]) || Edge(EKeys::Gamepad_FaceButton_Top) || (!Modern && Edge(EKeys::Gamepad_RightTrigger));
     ProtectHeld=ControlSeat==0 && PassDuel() && !Backfield.fumbled && !DuelMoves[0].Kind &&
-        (PlayerOwner->IsInputKeyDown(Bindings[ContextKeys[2]]) ||
-         PlayerOwner->IsInputKeyDown(Modern?EKeys::Gamepad_RightShoulder:EKeys::Gamepad_LeftTrigger));
+        (Holding(Bindings[ContextKeys[2]]) ||
+         Holding(Modern?EKeys::Gamepad_RightShoulder:EKeys::Gamepad_LeftTrigger));
     if(Practice.phase==P::Ready)
     {
         const bool Shift=Edge(EKeys::M)||Edge(EKeys::Gamepad_DPad_Left);

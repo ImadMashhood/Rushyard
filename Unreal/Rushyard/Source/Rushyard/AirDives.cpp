@@ -46,8 +46,8 @@ void AYardHUD::StepAirDives(float Dt)
             {
                 const int Keys=MoveHeld|MovePending;
                 Yard::V Stick{float(!!(Keys&8))-float(!!(Keys&2)),float(!!(Keys&1))-float(!!(Keys&4))};
-                if(!Keys)Stick={PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
-                                 PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftY)};
+                if(!Keys)Stick={AxisValue(EKeys::Gamepad_LeftX),
+                                 AxisValue(EKeys::Gamepad_LeftY)};
                 Aim=ViewToField(Stick);
             }
             Game.detach(J,.18f);

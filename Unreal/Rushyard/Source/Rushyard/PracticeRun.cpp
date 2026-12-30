@@ -8,6 +8,7 @@ int AYardHUD::UserSlot() const
     if(KickActive)return KickUser;
     if(Backfield.fumbled && LooseSelection>=0)return LooseSelection;
     if(!PlayCorner && AirSelection>=0 && Game.passing && Practice.airborne)return AirSelection;
+    if(MatchNet.Active() && HasPick())return Game.carrier;
     if(HasPick()) return PlayCorner ? Game.carrier : Backfield.chosen;
     if(PlayCorner) return UserCorner;
     if(Practice.phase==Yard::PassPractice::Miss && Game.receiver>0 && Game.receiver<Yard::lineupSize())
@@ -52,7 +53,7 @@ void AYardHUD::LiveRun(int Carrier,bool Picked,int Rusher)
     Game.committed=true;
     Game.phase=Yard::Live;Game.call=Yard::None;
     Game.carrier=Carrier;Game.ball=Game.m[Carrier].p;
-    ControlSeat=PlayCorner!=Picked?1:0;
+    ControlSeat=MatchNet.Active()?0:PlayCorner!=Picked?1:0;
     const bool KeepHit=!Picked && Physical.Actor[0]==Carrier && Physical.Tick>=0;
     // A rebound can go to the safety while the first pair is still down.
     // Retire their solved poses before choosing the new opponent. Otherwise
@@ -91,7 +92,8 @@ void AYardHUD::LiveRun(int Carrier,bool Picked,int Rusher)
             for(int J : {Carrier,Opp})
                 Physical.Samples[J].Older=Physical.Samples[J].Last;
     }
-    if(Rusher>=0 && PlayCorner && UserCorner==Rusher && CoverMove.Kind)
+    if(MatchNet.Active() && Yard::defense(UserCorner)==Picked)UserCorner=Opp;
+    if(Rusher>=0 && (PlayCorner || MatchNet.Active()) && UserCorner==Rusher && CoverMove.Kind)
     {
         // The live tackle pair now owns the airborne defender's pose.
         if(CoverMove.Diving())Physical.Recovery[Rusher]={};
@@ -132,7 +134,7 @@ void AYardHUD::Pursuit(float Dt)
     const auto& Chase=DuelMoves[1];
     const bool Plant=Chase.Diving() && Chase.Frame<Chase.Windup;
     if(Physical.Tick>=0 || (Chase.Kind && !Plant) || Physical.ProneFrames) Busy|=1<<Old;
-    if(CoverMove.Kind) Busy|=1<<UserSlot();
+    if(CoverMove.Kind) Busy|=1<<CoverSlot();
     int Guards[8]{};
     float Priority[16]{};
     int Count=0;
@@ -180,7 +182,7 @@ void AYardHUD::Pursuit(float Dt)
         {
             Busy|=1<<Fallen;
             if(Fallen==Old)DuelMoves[1]={};
-            if(Fallen==UserSlot())CoverMove={};
+            if(Fallen==CoverSlot())CoverMove={};
             Physical.Detach(Fallen,FMath::RoundToInt(60*Game.m[Fallen].down));
             auto& Drop=Physical.Recovery[Fallen];
             if(Drop.Mode==2)
@@ -199,9 +201,9 @@ void AYardHUD::Pursuit(float Dt)
     }
     // A user diving from the second pursuit lane may already be flying
     // independently. The live pair can sweep that pose until it lands.
-    const int User=UserSlot();
+    const int User=CoverSlot();
     const auto& Solo=Physical.Recovery[User];
-    const bool Reaching=ControlSeat==1 && Old!=User && CoverMove.Diving() &&
+    const bool Reaching=(ControlSeat==1 || MatchNet.Active()) && Old!=User && CoverMove.Diving() &&
         !CoverMove.Landed() && !Solo.Ground && !Solo.Fade && !Solo.Released &&
         Game.block[User].other<0 && Physical.Tick<0 &&
         (Game.m[User].p-Game.m[Game.carrier].p).length()<2.15f &&
@@ -268,7 +270,7 @@ void AYardHUD::Pursuit(float Dt)
         if((Yard::offense(J))==Return)
         {
             const auto Gap=Carrier.p-M.p;
-            if(J!=Game.ctrl)
+            if(J!=Game.ctrl && !(MatchNet.Active() && J==UserCorner))
             {
                 const float Lead=FMath::Clamp((Gap.length()-.8f)/13.f,0.f,.44f);
                 const float Speed=Yard::defense(J)?CoverFor(J).speedFor(Game):J==0?6.7f:7.95f;
@@ -644,7 +646,7 @@ void AYardHUD::RoutePaint()
     // Independent ground sections keep the endpoints in field coordinates.
     for(int Layer=0;Layer<3;++Layer)
     {
-        if(Layer==1 && PlayCorner){FieldGuide->ClearMeshSection(1);continue;}
+        if(Layer==1 && (PlayCorner || MatchNet.Active())){FieldGuide->ClearMeshSection(1);continue;}
         TArray<FVector> Vertices,Normals;
         TArray<int32> Indices;
         auto Strip=[&](Yard::V A,Yard::V B,float Width)

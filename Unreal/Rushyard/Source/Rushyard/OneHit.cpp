@@ -118,6 +118,11 @@ void AYardHUD::ReadMovement()
         UE_LOG(LogTemp,Display,TEXT("DuelDirection frame=%d mask=%u runner=%.2f,%.2f"),
             DrillTick,unsigned(Input.Held),Game.m[3].p.x,Game.m[3].p.y);
     MoveHeld=Input.Held;
+    if(MatchNet.Active())
+    {
+        MovePending=0;
+        MoveHeld=Holding(EKeys::W) | (Holding(EKeys::A)<<1) | (Holding(EKeys::S)<<2) | (Holding(EKeys::D)<<3);
+    }
 }
 
 void AYardHUD::OneTick(float Dt)
@@ -214,7 +219,7 @@ void AYardHUD::OneTick(float Dt)
     static const bool DefenseTest=FParse::Param(FCommandLine::Get(),TEXT("DefenseMovesCheck"));
     const bool CheckDefenseMoves=PassLab && DefenseTest;
 #include "DefenseMovesCheck.inl"
-    auto Key=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
+    auto Key=[&](FKey K){return Pressed(K);};
     if ((OneFrames || OneCheck) && DrillTick>=TrialTicks)
     {
         FPlatformMisc::RequestExit(false);
@@ -229,18 +234,18 @@ void AYardHUD::OneTick(float Dt)
        FParse::Param(FCommandLine::Get(),TEXT("unattended")) && FCString::Strifind(FCommandLine::Get(),TEXT("-UserDir=")) &&
        Practice.phase==Yard::PassPractice::Complete && !Practice.ended && Game.carrier==3) MoveHeld=ForwardKey;
 #endif
-    const bool SpinPressed=DuelKeyboard->SpinPressed;
+    const bool SpinPressed=MatchNet.Active()?Key(EKeys::SpaceBar):DuelKeyboard->SpinPressed;
     DuelKeyboard->SpinPressed=false;
-    const uint8 JukeKeys=DuelKeyboard->JukeKeys;
+    const uint8 JukeKeys=MatchNet.Active()?0:DuelKeyboard->JukeKeys;
     DuelKeyboard->JukeKeys=0;
     const bool Click=Key(EKeys::LeftMouseButton);
     const bool Modern=FootballPad();
     const bool LiveCarry=Modern && PassDuel() && !Backfield.fumbled && !Practice.ended;
     const bool Defense=ControlSeat==1;
-    const bool FreeLook=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger);
+    const bool FreeLook=Holding(EKeys::Gamepad_LeftTrigger);
     using Flick=FieldPad::Flick;
-    const auto StickMove=SkillStick.sample(PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_RightX),
-        PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_RightY),LiveCarry && !FreeLook && !Contest.Racing && !RepCall);
+    const auto StickMove=SkillStick.sample(AxisValue(EKeys::Gamepad_RightX),
+        AxisValue(EKeys::Gamepad_RightY),LiveCarry && !FreeLook && !Contest.Racing && !RepCall);
     const bool PadDive=Modern ? (LiveCarry && Key(EKeys::Gamepad_FaceButton_Left)) ||
         (Defense && (Practice.phase==Yard::PassPractice::Reading ||
          (Practice.phase==Yard::PassPractice::Flight && !Practice.airborne)) && Key(EKeys::Gamepad_FaceButton_Left)) ||
@@ -255,7 +260,7 @@ void AYardHUD::OneTick(float Dt)
             (SpinPressed || Key(EKeys::SpaceBar)));
         SpotPlay();
         PassInput(Start);
-        if(MatchClock.kickRun && Kicks.insideGoal && PlayCorner && HasPick() && !RepCall &&
+        if(MatchClock.kickRun && Kicks.insideGoal && (PlayCorner || MatchNet.Active()) && HasPick() && !RepCall &&
             (Key(EKeys::F) || Key(EKeys::Gamepad_FaceButton_Top)))
         {
             RepCall=Yard::Tackle;Practice.ended=true;SpotPlay();
@@ -311,7 +316,7 @@ void AYardHUD::OneTick(float Dt)
             const bool SpinEdge=SpinPressed || (PassLab && Key(EKeys::SpaceBar));
             // A held receiver button never becomes a move on the catch frame.
             const bool Carrier=LiveCarry && !Defense;
-            const bool Touchback=MatchClock.kickRun && Kicks.insideGoal && PlayCorner && HasPick();
+            const bool Touchback=MatchClock.kickRun && Kicks.insideGoal && (PlayCorner || MatchNet.Active()) && HasPick();
             if(Modern && LiveCarry && Physical.Tick<0 && !DuelMoves[Defense].Kind)
             {
                 if(StickMove==Flick::Up && Game.clock>Game.powerUntil+.42f)
@@ -365,11 +370,12 @@ void AYardHUD::OneTick(float Dt)
     if (!DrillTick) { LastBallEdge=0; BigHit={}; Contest={}; HaveContactFrame=false; }
     if(Contest.Racing && GameFlow)
     {
-        const bool Held=PlayerOwner->IsInputKeyDown(EKeys::X) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
+        const bool Held=Holding(EKeys::X) || Holding(EKeys::Gamepad_FaceButton_Left);
         const bool Fresh=!Contest.WasHeld && (Key(EKeys::X)||Key(EKeys::Gamepad_FaceButton_Left));
         Contest.WasHeld=Held;
         const bool Counted=Fresh && Contest.HoldResult<=0;
-        Contest.Tap(RealStep,ControlSeat,Counted,false);
+        if(MatchNet.Active())Contest.Tap(RealStep,2,Counted,RoomPad(true).Press(EKeys::X)||RoomPad(true).Press(EKeys::Gamepad_FaceButton_Left));
+        else Contest.Tap(RealStep,ControlSeat,Counted,false);
         if(Counted)CueField(TEXT("Tick"),.67f,1.f+Contest.Progress[ControlSeat==1]*.38f);
         if(!Contest.Racing)
         {
@@ -715,7 +721,7 @@ void AYardHUD::DriveRep(float H)
     }
     auto PadInput=[&](FKey X,FKey Y)
     {
-        Yard::V Pad{PlayerOwner->GetInputAnalogKeyState(X),PlayerOwner->GetInputAnalogKeyState(Y)};
+        Yard::V Pad{AxisValue(X),AxisValue(Y)};
         Yard::V V=Pad.length()>.19f ? Pad : Yard::V{};
         return V.length()>1 ? V.unit() : V;
     };
@@ -726,11 +732,11 @@ void AYardHUD::DriveRep(float H)
         PadInput(EKeys::Gamepad_LeftX,EKeys::Gamepad_LeftY);
     const bool Modern=FootballPad();
     const bool UserDefense=ControlSeat==1;
-    const bool Wrap=Modern && UserDefense && !Route && PlayerOwner->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
+    const bool Wrap=Modern && UserDefense && !Route && Holding(EKeys::Gamepad_FaceButton_Bottom);
     if(Modern && !Keys && Main.length()>.01f && (Practice.phase==Yard::PassPractice::Reading || !Route || UserDefense))
     {
-        const bool Sprint=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_RightTrigger);
-        const bool Precision=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger);
+        const bool Sprint=Holding(EKeys::Gamepad_RightTrigger);
+        const bool Precision=Holding(EKeys::Gamepad_LeftTrigger);
         Main=Main*FieldPad::pace(Sprint,Precision,Route && !UserDefense);
     }
     const Yard::V Screen=Main;
@@ -741,13 +747,13 @@ void AYardHUD::DriveRep(float H)
         const auto Slot=UserSlot();
         const auto Gap=RB.p-Game.m[Slot].p;
         const bool Power=Slot==Game.powerSlot && Game.powerUntil>Game.clock;
-        const bool Assist=UserDefense && PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftShoulder)
+        const bool Assist=UserDefense && Holding(EKeys::Gamepad_LeftShoulder)
             && Game.block[Slot].other<0;
         if(UserDefense && (Power || Assist || (Wrap && Gap.length()<2.15f)))
         {
             // Steer into a normal physical wrap or commit to an up-stick hit.
             const auto Aim=(Gap+RB.v*.085f).unit();
-            const float Pace=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_RightTrigger)?1.f:.83f;
+            const float Pace=Holding(EKeys::Gamepad_RightTrigger)?1.f:.83f;
             // Throttling to a planted wrap pace lets a fleeing carrier
             // outrun the defender's arms. Keep sprint speed in pursuit.
             const bool Trailing=Wrap && Yard::Drive::dot(RB.v,Gap.unit())>2.5f;
@@ -832,7 +838,7 @@ void AYardHUD::DriveRep(float H)
         }
         // A button edge just after first contact should tighten the live
         // wrap. Restarting the dive here would discard both physical poses.
-        if(!Route && ControlSeat==1 && DuelRequests[1]==FDuelMove::HitStick &&
+        if(!Route && (ControlSeat==1 || MatchNet.Active()) && DuelRequests[1]==FDuelMove::HitStick &&
            Physical.Tick>=0 && Physical.Tick<12 && !Physical.Grounded &&
            !Physical.Resumed && !Physical.DefenderDown)
             Physical.DriveHit=true;
@@ -842,7 +848,7 @@ void AYardHUD::DriveRep(float H)
                 (!DuelMoves[N].Kind || ((DuelRequests[N]==FDuelMove::Dive || DuelRequests[N]==FDuelMove::HitStick) && DuelMoves[N].Chain())) && (Physical.Tick<0 || (!N && Physical.Resumed)))
             {
                 auto& M=DuelMoves[N];
-                Yard::V Stick=N && ControlSeat==2 ? SecondStick : Main;
+                Yard::V Stick=N && (ControlSeat==2 || MatchNet.Active()) ? SecondStick : Main;
                 if (DuelRequests[N]==FDuelMove::Dive)
                 {
                     if (!(N && ControlSeat==2) && DiveAim.length()>.5f) Stick=DiveAim;
@@ -913,6 +919,7 @@ void AYardHUD::DriveRep(float H)
         using P=Yard::PassPractice;
         const auto Before=Practice.phase;
         const Yard::V Manual=Main;
+        const Yard::V Secondary=MatchNet.Active()?RoomStick(true):Manual;
         // Selecting a teammate during flight must not steer the original
         // target too. Integrate only one stride for the alternate receiver.
         const bool Alternate=!PlayCorner && Before==P::Flight && Practice.airborne &&
@@ -931,9 +938,9 @@ void AYardHUD::DriveRep(float H)
             Game.m[6].v={SlotMotion==Practice.motionOffset?0.f:MoveX/H,0};
             RoutePaint();
         }
-        if(Before==P::Ready && GameFlow && PlayCorner)
+        if(Before==P::Ready && GameFlow && (PlayCorner || MatchNet.Active()))
         {
-            AlignDefender(Manual,H);
+            AlignDefender(Secondary,H);
             return;
         }
         if(PlayCorner || Backfield.exchange) Main={};
@@ -1070,12 +1077,12 @@ void AYardHUD::DriveRep(float H)
             if(Practice.loose)for(int J:{4,5,Yard::CenterSlot})Game.detach(J,.12f);
             else if(Before==P::Reading || Before==P::Flight)
             {
-                if(PlayCorner && (CoverMove.AirTick()>0 || CoverMove.Driving() || DuelRequests[1]==FDuelMove::HitStick || DuelRequests[1]==FDuelMove::Dive ||
+                if((PlayCorner || MatchNet.Active()) && (CoverMove.AirTick()>0 || CoverMove.Driving() || DuelRequests[1]==FDuelMove::HitStick || DuelRequests[1]==FDuelMove::Dive ||
                     DuelRequests[1]==FDuelMove::Hurdle) && Game.block[UserCorner].other<0)
                     Protected|=1<<UserCorner;
                 // After release, a free nose plays the ball through Cover.advance.
                 // Do not also move him a second time in the pocket.
-                Backfield.pocket(Game,H,Practice.airborne?11:PlayCorner?UserCorner:-1,Protected,Practice.airborne,PlayCorner && DrivePractice());
+                Backfield.pocket(Game,H,Practice.airborne?11:(PlayCorner || MatchNet.Active())?UserCorner:-1,Protected,Practice.airborne,PlayCorner && DrivePractice());
                 Backfield.protectMiddle(Game,H,Protected,Practice.airborne);
             }
         }
@@ -1083,10 +1090,10 @@ void AYardHUD::DriveRep(float H)
         {
             auto* Cover=&CoverFor(Index);
             if(!Cover->active)continue;
-            const bool Selected=PlayCorner && Cover->active && Cover->slot==UserCorner;
+            const bool Selected=(PlayCorner || MatchNet.Active()) && Cover->active && Cover->slot==UserCorner;
             const bool Assist=Selected && Practice.airborne && Cover->playIntent>0 && !CoverMove.Kind &&
-                Manual.length()<.18f && Game.block[Index].other<0;
-            const bool Moving=Selected && !Assist && MoveCover(UserCorner,Manual);
+                Secondary.length()<.18f && Game.block[Index].other<0;
+            const bool Moving=Selected && !Assist && MoveCover(UserCorner,Secondary);
             if(Physical.Tick>=0 && Physical.Actor[1]==Cover->slot) continue;
             if(!Selected && Before==P::Reading && SchemeStep(Index,H))continue;
             if(Cover->active && Game.m[Cover->slot].down>0)
@@ -1099,7 +1106,7 @@ void AYardHUD::DriveRep(float H)
                 Cover->face=(Game.m[0].p-Game.m[Index].p).unit();
                 continue;
             }
-            Cover->advance(Game,Practice,H,Selected && !Assist?&Manual:nullptr,Moving);
+            Cover->advance(Game,Practice,H,Selected && !Assist?&Secondary:nullptr,Moving);
         }
         if(Backfield.spread && Pocket && !Practice.airborne && Coverage.active && !Practice.ended)
         {
@@ -1111,13 +1118,13 @@ void AYardHUD::DriveRep(float H)
             for(int J:Yard::Scrimmage::Defense)
             {
                 if(!PracticeActive(J) || Game.block[J].other>=0 || Game.m[J].down>0 ||
-                   (Physical.Recovery[J].Active() && !(PlayCorner && J==UserCorner && CoverMove.AirTick()>0 &&
+                   (Physical.Recovery[J].Active() && !((PlayCorner || MatchNet.Active()) && J==UserCorner && CoverMove.AirTick()>0 &&
                     !Physical.Recovery[J].Ground && !Physical.Recovery[J].Released)) ||
-                   (PlayCorner && J==UserCorner && CoverMove.Landed()))continue;
+                   ((PlayCorner || MatchNet.Active()) && J==UserCorner && CoverMove.Landed()))continue;
                 const float Gap=(Game.m[J].p-Game.m[0].p).length();
                 // Once the throwing arm is moving, require actual pad reach.
                 // A near miss must leave the release intact.
-                const bool Dive=PlayCorner && J==UserCorner && CoverMove.Diving() && CoverMove.AirTick()>0 &&
+                const bool Dive=(PlayCorner || MatchNet.Active()) && J==UserCorner && CoverMove.Diving() && CoverMove.AirTick()>0 &&
                     Yard::Drive::dot(CoverMove.Axis,(Game.m[0].p-Game.m[J].p).unit())>.52f;
                 const float Reach=Dive?1.65f:Before==P::Reading?1.14f:.78f;
                 if(Gap<BestGap && Gap<Reach)
@@ -1141,7 +1148,7 @@ void AYardHUD::DriveRep(float H)
         Game.ctrl=UserSlot();
         return;
     }
-    auto Held=[&](FKey K){return PlayerOwner->IsInputKeyDown(K);};
+    auto Held=[&](FKey K){return Holding(K);};
     const bool Left=Held(EKeys::Left),Right=Held(EKeys::Right),UpArrow=Held(EKeys::Up),Down=Held(EKeys::Down);
     const bool Arrows=Left || Right || UpArrow || Down;
     Yard::V Second=Arrows ? Yard::V{float(Right-Left),float(UpArrow-Down)}.unit() :
@@ -1247,20 +1254,27 @@ void AYardHUD::DriveRep(float H)
         }
         if (InputCase==7) Main=DrillTick<46 ? Yard::V{0,1} : Yard::V{.707f,.707f};
     }
-    const bool OffBall=PassLab && ControlSeat==1 && UserSlot()!=StopperSlot;
-    if(PassLab && ControlSeat==1 && !OffBall && CoverMove.Kind)
+    if(MatchNet.Active())
+    {
+        Second=RoomStick(true);
+        const auto Distance=RB.p-Game.m[UserCorner].p;
+        if(RoomPad(true).Down(EKeys::Gamepad_FaceButton_Bottom) && Distance.length()<2.15f)
+            Second=(Distance+RB.v*.085f).unit();
+    }
+    const bool OffBall=PassLab && (ControlSeat==1 || MatchNet.Active()) && CoverSlot()!=StopperSlot;
+    if(PassLab && (ControlSeat==1 || MatchNet.Active()) && !OffBall && CoverMove.Kind)
     {
         if(Physical.Tick<0 && !DB.down) DuelMoves[1]=CoverMove;
         CoverMove={};
     }
-    if(OffBall) MoveCover(UserSlot(),Main);
+    if(OffBall) MoveCover(CoverSlot(),MatchNet.Active()?Second:Main);
     StartMoves(Second);
     RepStarted|=Main.length()>.01f || (ControlSeat==2 && Second.length()>.01f);
     if (!RepStarted) return;
     RepTime+=H;
     Yard::V Runner=Main, Defender=ControlSeat==1 ? Main : Second;
     const auto Gap=DB.p-RB.p;
-    if ((ControlSeat==0 || OffBall) && !DB.down && Game.block[StopperSlot].other<0 && (!PassLab || Coverage.active))
+    if (((ControlSeat==0 && !MatchNet.Active()) || OffBall) && !DB.down && Game.block[StopperSlot].other<0 && (!PassLab || Coverage.active))
     {
         // Pursue a short lead point, closing directly once in reach.
         float Lead=FMath::Clamp((Gap.length()-1.2f)/13.f,0.f,.48f);
@@ -1432,14 +1446,15 @@ Yard::V AYardHUD::ViewToField(Yard::V Stick) const
 void AYardHUD::UpdateDuelView(float Dt)
 {
     Aiming=false;
+    if(MatchNet.Active())return;
     if ((!DrillTick && !PlayCorner) || (!KickActive && ControlSeat==2)) return;
     const float Step=OneCheck || OneFrames ? 1.f/60 : FMath::Min(.067f,Dt);
     float X=0,Y=0;
     PlayerOwner->GetInputMouseDelta(X,Y);
     auto Stick=[&](FKey Key){
         if(FootballPad() && !KickActive && PassDuel() && !Backfield.fumbled &&
-           !PlayerOwner->IsInputKeyDown(EKeys::Gamepad_LeftTrigger))return 0.f;
-        const float Value=PlayerOwner->GetInputAnalogKeyState(Key);
+           !Holding(EKeys::Gamepad_LeftTrigger))return 0.f;
+        const float Value=AxisValue(Key);
         return FMath::Abs(Value)>.19f ? Value : 0.f;
     };
     const float YawDelta=X*2.5f+Stick(EKeys::Gamepad_RightX)*235.f*Step;
@@ -1848,8 +1863,8 @@ void AYardHUD::RunOut(float Dt)
             {
                 Yard::V Input{float(!!(MoveHeld&RightKey))-float(!!(MoveHeld&LeftKey)),
                                     float(!!(MoveHeld&ForwardKey))-float(!!(MoveHeld&BackKey))};
-                if(!MoveHeld && PlayerOwner) Input={PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
-                    PlayerOwner->GetInputAnalogKeyState(EKeys::Gamepad_LeftY)};
+                if(!MoveHeld && PlayerOwner) Input={AxisValue(EKeys::Gamepad_LeftX),
+                    AxisValue(EKeys::Gamepad_LeftY)};
                 const auto Delta=ViewToField(Input.unit())*4.8f-M.v;
                 if(Input.length()>.1f)M.v=M.v+Delta.unit()*FMath::Min(Delta.length(),Dt*13.f);
                 else M.v=M.v.unit()*FMath::Max(0.f,M.v.length()-Decel*Dt);

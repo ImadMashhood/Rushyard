@@ -143,7 +143,7 @@ struct SpecialTeams
         player.v=player.v+diff.unit()*lo(30*dt,diff.length());
         player.p=player.p+player.v*dt;
     }
-    void athletes(Drive& g,float dt,int user,V stick)
+    void athletes(Drive& g,float dt,int user,V stick,int second=-1,V other={})
     {
         const bool before=stage==Snap || stage==Approach;
         const bool rush=before && kind!=Kickoff;
@@ -179,6 +179,7 @@ struct SpecialTeams
                 continue;
             }
             const float pace=7.3f+.014f*(g.ability(j).cover-60);
+            if(j==second && other.length()>.1f){jog(a,a.p+other*3,pace,dt);continue;}
             if(j==user && manual){jog(a,a.p+stick*3,pace,dt);continue;}
             if(rush)
             {
@@ -469,7 +470,7 @@ struct SpecialTeams
         if(stage==Flight)receive(g);
         else if(stage==Loose)recover(g);
     }
-    void step(Drive& g,float dt,int user=-1,V stick={},bool callFair=false)
+    void step(Drive& g,float dt,int user=-1,V stick={},bool callFair=false,int second=-1,V other={})
     {
         if(stage==Ready || stage==Done || dt<=0)return;
         if(!goal() && callFair && stage!=Loose)fair=true;
@@ -477,7 +478,7 @@ struct SpecialTeams
         {
             const float h=lo(1.f/60.f,dt);
             age+=h;elapsed+=h;g.clock+=h;dt-=h;
-            athletes(g,h,user,stick);
+            athletes(g,h,user,stick,second,other);
             anticipate(g);
             if(stage==Snap)
             {
