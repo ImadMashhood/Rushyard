@@ -84,7 +84,12 @@ void AYardHUD::DrawHUD()
         return;
     LeftEdge = (Canvas->SizeX - 1600 * HudScale) * .5;
     TopEdge = (Canvas->SizeY - 900 * HudScale) * .5;
-    if(MatchNet.State!=FMatchLink::Offline){RoomDraw();return;}
+    if(MatchNet.State!=FMatchLink::Offline)
+    {
+        RoomDraw();
+        DrawNowPlaying();
+        return;
+    }
     // When the near frame would cut across the lens, keep a faint field
     // reference in the overlay without drawing the solid uprights.
     if(Overlay==EOverlay::Off && !Gathering())for(int K=0;K<2;++K)
@@ -123,9 +128,49 @@ void AYardHUD::DrawHUD()
     else DrawOverlay();
     if(Training.active() && Overlay==EOverlay::Off)DrawTraining();
     if(Field && Practice.ended && !KickActive && Recap.Player>=0)DrawRecap();
+    DrawNowPlaying();
 }
 
 #include "GameOverlay.inl"
+
+void AYardHUD::DrawNowPlaying()
+{
+    if(!MenuSong || NowPlaying.IsEmpty() || Overlay==EOverlay::Off || MatchNet.Active())return;
+
+    constexpr float Duration=4.8f;
+    const float Age=float(FPlatformTime::Seconds()-MenuSongStartedAt);
+    if(Age>=Duration)return;
+    const float Reveal=FMath::SmoothStep(0.f,.28f,Age)*
+        (1.f-FMath::SmoothStep(Duration-.32f,Duration,Age));
+    const float X=1200.f, Y=775.f+18.f*(1.f-Reveal);
+    auto Tint=[Reveal](FLinearColor Color){Color.A*=Reveal;return Color;};
+
+    Panel(X+4,Y+5,365,91,Tint(FLinearColor(0,0,0,.55f)));
+    Panel(X,Y,365,91,Tint(Coal));
+    Panel(X+361,Y,4,91,Tint(Volt));
+
+    const float RecordX=X+51,RecordY=Y+45;
+    Disc(RecordX,RecordY,33,Tint(Ink(TEXT("354254"))));
+    Disc(RecordX,RecordY,31,Tint(Ink(TEXT("131B28"))));
+    for(float Radius:{28.f,24.f,19.f})
+    {
+        Disc(RecordX,RecordY,Radius,Tint(Ink(TEXT("283546"))));
+        Disc(RecordX,RecordY,Radius-1.f,Tint(Ink(TEXT("131B28"))));
+    }
+    Disc(RecordX,RecordY,10,Tint(Volt));
+    Disc(RecordX,RecordY,2,Tint(Coal));
+    const float Spin=Age*4.5f;
+    for(float Offset:{0.f,float(PI)})
+    {
+        const float Angle=Spin+Offset;
+        Stroke(RecordX+23*FMath::Cos(Angle),RecordY+23*FMath::Sin(Angle),
+            RecordX+29*FMath::Cos(Angle),RecordY+29*FMath::Sin(Angle),Tint(Dim),2);
+    }
+    Caption(TEXT("NOW PLAYING"),X+99,Y+24,17,Tint(Volt),true,false);
+    const float TitleSize=FMath::Clamp(580.f/FMath::Max(1,NowPlaying.Len()),18.f,32.f);
+    Caption(NowPlaying.ToUpper(),X+99,Y+57,TitleSize,Tint(Paper),true,false);
+}
+
 #include "RoomDraw.inl"
 #include "FixtureUI.inl"
 #include "PlayerHUD.inl"

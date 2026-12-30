@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "InputCoreTypes.h"
+#include "DraftFlow.h"
 
 class FSocket;
 class APlayerController;
@@ -9,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590102;
+    static constexpr uint32 Version=0x52590104;
     static constexpr int CodeLength=72;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
@@ -26,7 +27,8 @@ struct FMatchLink
     {
         Pad Keys{};
         uint32 Stage=0,Ack=0;
-        int32 Club=1,Pick=-1,Ready=0;
+        int32 Club=1,Pick=-1,Ready=0,DraftPick=-1;
+        int32 Lineup[2][8]{};
     };
     struct Pose
     {
@@ -44,6 +46,12 @@ struct FMatchLink
     {
         uint32 Stage;
         int32 PlayingNow,Club[2],Locked[2],Score[2],Period,Clock,Down,Need,Possession,Role,Slot[2],PhaseId;
+        int32 TossReceiver=-1;
+        float TossAge=0;
+        int32 DraftMode=0;
+        Yard::DraftFlow Draft{};
+        int32 DraftPool[2][10]{};
+        int32 Lineup[2][2][8]{};
         int32 KickStep,Power,Aim,Accuracy,Contest[2],Signal,SignalId,Passing;
         Pose Camera,Ball;
         int32 Fov;
@@ -74,7 +82,7 @@ struct FMatchLink
     FString Code()const;
     static FString Format(const FString& Raw);
     void Close(const FString& Info=FString());
-    void Listen();
+    void Listen(bool Draft=false);
     void Join();
     bool Poll();
     void Send();

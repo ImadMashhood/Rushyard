@@ -11,6 +11,13 @@ from air_read import RotationRead
 from contact import Pair, coordinates, HEADER, WIDTH
 
 
+def point_speed(v, offset):
+    # These are always two 3-vectors. Avoid NumPy axis handling on every grip substep.
+    wx, wy, wz, vx, vy, vz = v
+    x, y, z = offset
+    return np.array((vx + (wy*z - wz*y), vy + (wz*x - wx*z), vz + (wx*y - wy*x)))
+
+
 def leverage(velocity, normal, rating, hurdling=False):
     """Runner advantage at first touch, from -1 (square stop) to +1 (edge)."""
     run = velocity[0]
@@ -339,7 +346,7 @@ class Single(Pair):
                 continue
             def speed(i):
                 v=d.cvel[i]
-                return v[3:]+np.cross(v[:3],p-d.subtree_com[self.m.body_rootid[i]])
+                return point_speed(v, p-d.subtree_com[self.m.body_rootid[i]])
             axis=d.xpos[target]-d.xpos[knee]
             if (speed(knee)-speed(target))@axis>5.5*np.linalg.norm(axis):
                 self.heavy|=1<<(target>53)
@@ -494,7 +501,7 @@ class Single(Pair):
                 continue
             def speed(i,p):
                 v = d.cvel[i]
-                return v[3:]+np.cross(v[:3],p-d.subtree_com[self.m.body_rootid[i]])
+                return point_speed(v, p-d.subtree_com[self.m.body_rootid[i]])
             force = (gap*2700+25*(speed(b,y)-speed(a,x)))*self.squeeze
             force *= hold*min(1.,(455*self.squeeze if temporary else 275*factor)/max(np.linalg.norm(force),.01))
             for i,f,p in ((a,force,x),(b,-force,y)):

@@ -1,0 +1,58 @@
+#include "../Unreal/Rushyard/Source/Rushyard/DraftFlow.h"
+#include "../Unreal/Rushyard/Source/Rushyard/MatchSquads.h"
+#include <cassert>
+#include <cstdio>
+using namespace Yard;
+int main()
+{
+    int drafts=0;
+    for(int first=0;first<2;++first)
+    for(int home=0;home<ClubCount;++home)
+    for(int away=0;away<ClubCount;++away)
+    {
+        MatchSquads host,guest;
+        host.reset(home,away,true);
+        DraftFlow flow;
+        flow.begin(first);
+        assert(flow.Phase==DraftFlow::Coin);
+        flow.advance(2);
+        for(int i=0;i<20;++i)
+        {
+            assert(flow.round()==1+i/2);
+            if(i%2==0)
+            {
+                assert(flow.Phase==DraftFlow::Round);
+                flow.advance(.86f);
+            }
+            const int seat=first^(i%2);
+            assert(flow.Phase==DraftFlow::Picking && flow.turn()==seat);
+            int id=host.draftCpu(seat);
+            assert(host.draftPlayer(seat,id));
+            assert(!host.draftPlayer(1-seat,id));
+            flow.picked(id);
+            assert(flow.Phase==DraftFlow::Reveal && flow.picker()==seat && flow.Last==id);
+            assert(flow.round()==1+i/2);
+            assert(guest.loadDraft(home,away,first,flow.Count,host.pool));
+            for(int t=0;t<2;++t)
+            {
+                assert(guest.picks[t]==host.picks[t]);
+                for(int j=0;j<host.picks[t];++j)
+                    assert(guest.pool[t][j]==host.pool[t][j]);
+            }
+            flow.advance(1.21f);
+        }
+        assert(flow.Phase==DraftFlow::Lineups && host.round==10);
+        assert(!host.draftPlayer(0,0));
+        for(int t=0;t<2;++t)
+        {
+            assert(host.applyLineup(t,guest.starter[t]));
+            for(auto& unit:guest.starter[t])for(int player:unit)
+                assert(host.owner(guest.pool[t][player])==t);
+        }
+        assert(!guest.loadDraft(home,away,first,21,host.pool));
+        host.pool[1][0]=host.pool[0][0];
+        assert(!guest.loadDraft(home,away,first,20,host.pool));
+        ++drafts;
+    }
+    printf("Passed %d drafts, %d roster snapshots, both coin outcomes\n",drafts,drafts*20);
+}

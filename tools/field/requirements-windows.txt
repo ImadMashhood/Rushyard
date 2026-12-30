@@ -1,0 +1,5 @@
+# Windows x64, Python 3.12. The worker uses the headless MuJoCo bindings.
+mujoco-core==4.2.0
+onnxruntime==1.23.2
+numpy==2.3.5
+scipy==1.18.1

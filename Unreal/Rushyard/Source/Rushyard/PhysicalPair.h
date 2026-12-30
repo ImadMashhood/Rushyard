@@ -108,6 +108,16 @@ struct FPhysicalPair
     float TurnRate=0;
     void Connect();
     void Close();
+    int64 SendPacket(const void* Data, SIZE_T Bytes);
+    int64 ReceivePacket(void* Data, SIZE_T Capacity);
+#if PLATFORM_WINDOWS
+    void* WorkerPipe=nullptr;
+    FProcHandle WorkerProcess;
+    FString WorkerLog;
+    bool WorkerFailed=false;
+    bool CheckWorker();
+    bool LaunchWorker(FString& Path);
+#endif
     void Step(const Yard::Drive& Game,float Dt,bool Reset,bool Exclude);
     const TCHAR* Label() const
     {

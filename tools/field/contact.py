@@ -3,7 +3,9 @@ Each packet advances the shared MuJoCo world to an absolute 60 Hz tick.
 Only the two entry poses are kinematic. Thereafter only forces change motion.
 """
 import argparse
+from contextlib import contextmanager
 from functools import lru_cache
+import os
 import socket
 import time
 from pathlib import Path
@@ -488,22 +490,66 @@ class Pair:
         return self.advance(int(cmd[1]),cmd[2:4])
 
 
-def serve(path,cuda,possession=False):
-    try:
-        from accelerated import accelerate
-        pair = Pair(accelerate(engine(cuda)))
-    except Exception:
-        if not cuda:
-            raise
-        print('GPU unavailable, using ONNX CPU',flush=True)
-        pair = Pair(engine(False))
-    # Warm both batch shapes before Unreal takes a hit.
+@contextmanager
+def packet_listener(path):
+    if os.name == 'nt':
+        from multiprocessing.connection import Listener
+        with Listener(str(path), family='AF_PIPE') as listener:
+            yield listener.accept
+    else:
+        with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as server:
+            server.bind(str(path))
+            server.listen(1)
+            yield lambda: server.accept()[0]
+
+
+def warm_pair(cuda, profile_dir=None):
+    from accelerated import accelerate
+    net = engine(cuda, profile_dir)
+    pair = Pair(net if profile_dir is not None else accelerate(net))
     seed = np.zeros((2,2,WIDTH))
     seed[...,2] = 1.05
     seed[:,1,0] = 1.
     seed[...,6::4] = 1.
     pair.reset(seed,np.zeros((2,2)),1/60,False,np.array([1.,0.]))
-    pair.advance(4,np.array([1,10]))
+    warmup = pair.advance(4,np.array([1,10]))
+    if not np.isfinite(warmup).all():
+        raise RuntimeError('Invalid SOMA warmup pose')
+    verified = 0
+    if profile_dir is not None:
+        from cuda_check import verify_backend
+        count = verify_backend(net, pair.calls, cuda)
+        # The engine uses the sign to distinguish CPU and CUDA acknowledgements.
+        verified = count if cuda else -count
+        pair.net = accelerate(net)
+    return pair, verified
+
+
+def prepare_pair(cuda, verify):
+    if not verify:
+        return warm_pair(cuda)
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(prefix='RushyardSOMA-', ignore_cleanup_errors=True) as folder:
+        return warm_pair(cuda, Path(folder))
+
+
+def serve(path,cuda,possession=False,require_cuda=False,verify=False):
+    if require_cuda and not cuda:
+        raise ValueError('CUDA requested in CPU mode')
+    try:
+        pair, verified = prepare_pair(cuda, verify or require_cuda)
+    except Exception as exc:
+        if not cuda or require_cuda:
+            raise
+        print('SOMA CUDA unavailable, using CPU:', str(exc)[:300], flush=True)
+    else:
+        return serve_ready(path, pair, verified, possession)
+    # Release any failed CUDA session before allocating the CPU session.
+    pair, verified = prepare_pair(False, verify)
+    return serve_ready(path, pair, verified, possession)
+
+
+def serve_ready(path, pair, verified, possession):
     # Compile both collision profiles before the time-limited game socket
     # opens. Toggling between side and live views never recompiles a model.
     from single import Single
@@ -517,29 +563,30 @@ def serve(path,cuda,possession=False):
     pair.recoveries=RecoveryPool(pair.net, reserve=16 if possession else 2)
     if possession:
         pair.receiver=Pair(pair.net,world(2,knee_pads))
-    with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as server:
-        server.bind(str(path))
-        server.listen(1)
+    with packet_listener(path) as accept:
         print('READY',flush=True)
-        import os
         profile = os.getenv('RUSH_WORKER_TIMING') == '1'
         # Keep the warmed worker alive if the game retires a connection.
         # Reset sequence-dependent state before the next practice snap.
         while True:
             try:
-                conn,_ = server.accept()
-                with conn:
-                    while raw:=conn.recv(16384):
-                        t = time.monotonic()
+                with accept() as conn:
+                    read = conn.recv_bytes if os.name == 'nt' else conn.recv
+                    write = conn.send_bytes if os.name == 'nt' else conn.sendall
+                    while raw:=read(16384):
+                        t = time.perf_counter()
+                        if verified and raw == b'\x00\x00\x00\x41\x00\x00\x80\x3f':
+                            write(np.array([8,1,verified],dtype='<f4').tobytes())
+                            continue
                         out = pair.packet(raw)
-                        conn.sendall(out.tobytes())
+                        write(out.tobytes())
                         if profile:
                             op = int(np.frombuffer(raw, '<f4', count=1)[0])
                             print('SOMA timing', op, len(out) if op==7 else 1,
-                                  round(1000*(time.monotonic()-t),3), flush=True)
+                                  round(1000*(time.perf_counter()-t),3), flush=True)
                         if out.ndim==1 and out.size>=180 and out[0]%10==0:
-                            print('PAIR',out[:6],out[8],out[8+WIDTH],'ms',round(1000*(time.monotonic()-t),2),flush=True)
-            except (OSError, ValueError, RuntimeError, AssertionError) as exc:
+                            print('PAIR',out[:6],out[8],out[8+WIDTH],'ms',round(1000*(time.perf_counter()-t),2),flush=True)
+            except (EOFError, OSError, ValueError, RuntimeError, AssertionError) as exc:
                 print("SOMA session closed", type(exc).__name__, str(exc)[:300], flush=True)
             for sim in pair.singles.values():
                 sim.resumed=False
@@ -554,6 +601,9 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('socket',type=Path)
     parser.add_argument('--cpu',action='store_true')
+    parser.add_argument('--require-cuda',action='store_true')
     parser.add_argument('--possession',action='store_true')
     args = parser.parse_args()
-    serve(args.socket,not args.cpu,args.possession)
+    if args.cpu and args.require_cuda:
+        parser.error('--cpu and --require-cuda are mutually exclusive')
+    serve(args.socket,not args.cpu,args.possession,args.require_cuda)

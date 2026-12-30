@@ -32,6 +32,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     const bool Cover=FieldDefense() && (MatchClock.kickRun || !HasPick());
     const bool Close=Mode==FieldViews::Zoom;
     const bool Wide=Mode==FieldViews::Wide;
+    const bool Downfield=Mode==FieldViews::Standard || Wide;
     const auto Point=[&](int Slot)
     {
         const auto& P0=Game.m[Slot].p;
@@ -44,9 +45,10 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     const FVector QB=Point(0), Receiver=Air?Point(Game.receiver):QB;
     const float Flight=Air?FMath::SmoothStep(P::Release,Practice.catchTime,Game.travel):0;
     const float Progress=Pocket?Flight:1;
-    const float PitchDegrees=FMath::Clamp(Lens.Tilt+ViewPitch-29+(Overview?0:4*Progress),12.f,77.f);
+    const float PitchDegrees=FMath::Clamp(Lens.Tilt+ViewPitch-29+(Overview?0:4*Progress)
+        -(Downfield?(Wide?8.f:6.f):0.f),12.f,77.f);
     Tilt=FMath::DegreesToRadians(PitchDegrees);
-    Fov=Lens.Fov;
+    Fov=Lens.Fov+(Downfield?8.f:0.f);
     Range=FMath::Lerp(Lens.Pocket,Lens.Carry,Progress);
     if(Tactical)
     {
@@ -60,7 +62,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     {
         // Put the passer below center. Widen gradually as the routes develop.
         const double Drop=Ready?0.:FMath::Clamp((double(Game.spot)*100-QB.X-315)*.28,0.,195.);
-        Focus=QB+FVector(Lens.Lead+Drop,0,0);
+        Focus=QB+FVector(Lens.Lead+Drop+(Downfield?200.:0.),0,0);
         Focus.Y*=.72;
         Range+=(Ready?0.f:FMath::SmoothStep(.08f,1.32f,Game.clock))*(Close?125:285)*(1-Flight);
         if(Air)
@@ -79,7 +81,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
         const FVector Runner=Point(Game.carrier);
         const FVector Lead=Speed.GetClampedToMaxSize(950.)*.26;
         Focus=Person+Lead;
-        if(!Sideline)Focus+=Forward*(Close?93.:146.);
+        if(!Sideline)Focus+=Forward*(Downfield?250.:Close?93.:146.);
         if(UserSlot()!=Game.carrier)
             Focus=FMath::Lerp(Focus,Runner,Cover?.64:.34);
         if(Backfield.fumbled)Focus=FMath::Lerp(Person,Ball,.55);
@@ -89,6 +91,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     {
         const FVector Action=Air?FMath::Lerp(Ball,Receiver,.55):Pocket?QB:Point(Game.carrier);
         Focus=Person+(Action-Person).GetClampedToMaxSize(1550.)*(Air?.54:Ready?.52:.46);
+        if(Downfield && !Air)Focus+=Forward*100.;
         Range=FMath::Lerp(Close?1450.f:1740.f,Close?955.f:1260.f,Progress);
     }
     if(Sideline && Pocket && !Air)Focus.X-=135;

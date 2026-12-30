@@ -224,7 +224,7 @@ void AYardHUD::EnterOverlay(EOverlay Page,int Row)
     if(Overlay==EOverlay::Settings || Overlay==EOverlay::Controls)SavePreferences();
     if(Page==EOverlay::Matchup)
     {
-        PendingTeams[0]=Squads.brand(Choice[0]);PendingTeams[1]=Squads.brand(Choice[1]);
+        PendingTeams[0]=Squads.brand(Choice[int(PlayCorner)]);PendingTeams[1]=Squads.brand(Choice[int(!PlayCorner)]);
         StartOnDefense=PlayCorner;
     }
     if(Open!=(Overlay!=EOverlay::Off))
@@ -318,11 +318,12 @@ bool AYardHUD::HandlePause(float Dt)
             int& Club=PendingTeams[MenuRow];
             Club=(Club+Change+Yard::ClubCount)%Yard::ClubCount;
         }
-        else if(MenuRow==2)StartOnDefense=!StartOnDefense;
+        else if(MenuRow==2)return true;
         else if(Select && MenuRow==3)
         {
             Downs={};
-            PendingSquads.reset(PendingTeams[int(StartOnDefense)],PendingTeams[int(!StartOnDefense)],false);
+            StartOnDefense=FMath::RandBool();
+            PendingSquads.reset(PendingTeams[0],PendingTeams[1],false);
             Squads=PendingSquads;Squads.active=true;
             Choice[0]=Squads.clubs[int(StartOnDefense)];Choice[1]=Squads.clubs[int(!StartOnDefense)];
             PlayCorner=StartOnDefense;CoverageMode=1;TwoDeep=true;Linebacker=false;UserCorner=9;
@@ -395,9 +396,9 @@ void AYardHUD::DrawOverlay()
     }
     else if(Match)
     {
-        Row(0,TEXT("OFFENSE"),City[PendingTeams[0]]);
-        Row(1,TEXT("DEFENSE"),City[PendingTeams[1]]);
-        Row(2,TEXT("START AS"),StartOnDefense?TEXT("DEFENSE"):TEXT("OFFENSE"));
+        Row(0,TEXT("YOUR TEAM"),City[PendingTeams[0]]);
+        Row(1,TEXT("OPPONENT"),City[PendingTeams[1]]);
+        Row(2,TEXT("OPENING KICKOFF"),TEXT("COIN TOSS"));
         Row(3,TEXT("START NEW GAME"));
         Row(4,TEXT("CANCEL"));
         Caption(TEXT("Starting a new game resets the score."),87,667,22,Dim,false,false);

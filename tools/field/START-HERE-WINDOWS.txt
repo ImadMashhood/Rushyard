@@ -1,0 +1,25 @@
+RUSHYARD   |   WINDOWS x64   |   SOMA
+
+Extract the entire ZIP to a short local path such as C:\Games\Rushyard.
+Double-click Rushyard.exe in the extracted folder. The first launch loads
+the CPU motion model. Keep the Engine, Rushyard and SOMA folders together.
+
+SOMA, Python, the Microsoft Visual C++ runtime and the multiplayer helper
+are included. The Windows build uses CPU inference on all graphics cards.
+You still need a graphics driver and hardware capable of running the game.
+
+PLAY A FRIEND
+Both players need this same build, the same field size and internet access.
+In Multiplayer, choose Host Kickoff or Host Draft. Wait for the code, press
+C or controller A to copy, then send the invitation privately. Stay on the
+invite screen. Your friend chooses Join Game, pastes with Ctrl+V or Y and
+confirms with Enter or A. The game starts the online helper automatically.
+
+No separate game server or router port forwarding is required. Keep both
+Rushyard.exe and rushyard-link.exe available to your firewall. If a code
+expires or the host exits, create a new room. A draft has 20 unique picks
+and a lineup stage before kickoff.
+
+The model license and notices are under SOMA\art\Field\Controller.
+The Python package versions and hashes are in SOMA\requirements-win64.lock.
+
