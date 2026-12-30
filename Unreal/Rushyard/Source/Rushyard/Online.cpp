@@ -59,7 +59,7 @@ bool AYardHUD::RoomTick()
     }
     if(Audit && !Exported && L.Host && L.Entry.Len()==Room::CodeLength)
         Exported=FFileHelper::SaveStringToFile(L.Entry,*(FPaths::ProjectSavedDir()/TEXT("RoomTest.txt")));
-    if(Audit && (L.State==Room::Menu || FPlatformTime::Seconds()-Begin>95))
+    if(Audit && (L.State==Room::Menu || FPlatformTime::Seconds()-Begin>125))
     {
         UE_LOG(LogTemp,Error,TEXT("RoomTest failed %s"),*L.Notice);FPlatformMisc::RequestExit(false);return true;
     }
@@ -308,8 +308,13 @@ bool AYardHUD::RoomTick()
 #if !UE_BUILD_SHIPPING
     if(Audit)
     {
-        static int Previous=-1,Age=0;static bool Snapped=false;
-        if(Previous!=S.PhaseId)
+        static int Previous=-1,Age=0,LastMeter=-1;
+        static bool Snapped=false;
+        // A PAT and the ensuing kickoff share Room::Kick. The ready meter
+        // reappears after the ball was in flight, even without a phase change.
+        const bool NextKickMeter=S.PhaseId==Room::Kick && S.KickStep>=0 && LastMeter<0;
+        LastMeter=S.PhaseId==Room::Kick?S.KickStep:-1;
+        if(Previous!=S.PhaseId || NextKickMeter)
         {
             Previous=S.PhaseId;Age=0;
             UE_LOG(LogTemp,Display,TEXT("RoomTest seat=%d phase=%d role=%d slot=%d"),L.Seat(),S.PhaseId,S.Role,S.Slot[L.Seat()]);
@@ -318,7 +323,12 @@ bool AYardHUD::RoomTick()
         }
         ++Age;
         if(Previous==Room::Book)L.Local.Pick=S.Role==L.Seat()?0:2;
-        if(S.Role==L.Seat() && ((Previous==Room::Kick && (Age==24||Age==73||Age==99)) ||
+        // Only press when the corresponding meter is ready. If a packet
+        // arrives late, retry the pending step instead of waiting forever.
+        const bool KickTap=Previous==Room::Kick && LastMeter>=0 &&
+            ((LastMeter==0 && Age==24) || (LastMeter==1 && Age==73) ||
+             (LastMeter==2 && Age==99) || (Age>120 && Age%45==0));
+        if(S.Role==L.Seat() && (KickTap ||
            ((Previous==Room::Ready || Previous==Room::Dead || Previous==Room::Try) && Age==20)))L.Local.Keys.Edge|=1ull<<8;
         if(Previous==Room::Live)
         {

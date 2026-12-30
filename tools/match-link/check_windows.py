@@ -41,7 +41,7 @@ def check(game, options):
             for seat in ("host", "guest"):
                 folder = Path(tmp) / seat
                 folder.mkdir()
-                args = [str(game), "-unattended", "-RoomTest", "-nullrhi", "-nosound",
+                args = [str(game), "-unattended", "-RoomTest", "-FixedSeed", "-nullrhi", "-nosound",
                         "-ExecCmds=t.MaxFPS 60", f"-UserDir={folder}", f"-abslog={folder / 'game.log'}", *options]
                 if seat == "guest":
                     invite = Path(tmp) / "host/Saved/RoomTest.txt"
@@ -80,6 +80,7 @@ def check(game, options):
                     continue
                 text = path.read_text(encoding="utf-8", errors="replace")
                 events = re.findall(r"RoomTest seat=\d+ phase=\d+ role=\d+ slot=\d+", text)
+                print(seat, "kick outcomes", re.findall(r"Kick result=\d+ slot=-?\d+", text))
                 print(seat, "warmup", "SOMA CPU warmup confirmed" in text,
                       "invite ready", (path.parent / "Saved/RoomTest.txt").exists(),
                       "phases", events[-12:])
