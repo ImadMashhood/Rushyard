@@ -1,10 +1,6 @@
 # Rushyard · AFD
 
-**[Download the Windows 11 x64 WSL preview](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-wsl-preview-1)**. Choose **Rushyard-Windows-WSL.exe** under Assets and double-click it. The launcher contains the compiled game. You do not need Unreal Engine, Rust or a compiler.
-
-The first launch asks before installing WSL 2 and a dedicated Fedora runtime named `Rushyard-Game-44`. Allow several GB of storage and an internet connection. If Windows needs a restart, reopen the file afterward. Keep the console open while playing. This unsigned preview uses WSLg and needs hardware virtualization. Windows startup, GPU acceleration and gamepad support are unverified. The software rendering fallback can be extremely slow. Use keyboard and mouse if your controller is unavailable.
-
-To rebuild this preview on Linux, package the game first, install Go 1.22 or newer, then run `bash tools/windows/package.sh`. The executable and checksum go in `Builds/WindowsWSL`. The [native Windows build instructions](#windows-x64) below are a separate route for developers.
+For native Windows packaging, see [Windows x64](#windows-x64).
 
 Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with a fullback and a second deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
 
