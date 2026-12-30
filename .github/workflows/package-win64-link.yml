@@ -1,0 +1,23 @@
+name: Build Win64 multiplayer helper
+on:
+  push:
+    branches: [docs/native-windows-release]
+    paths: ['.github/workflows/package-win64-link.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/match-link
+          persist-credentials: false
+      - run: cargo build --locked --release --manifest-path tools/match-link/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rushyard-link-win64
+          path: tools/match-link/target/release/rushyard-link.exe
+          if-no-files-found: error
+          retention-days: 2
