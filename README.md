@@ -1,13 +1,23 @@
 # Rushyard · AFD
 
-## Play on Windows
+## Install and play on Windows
 
-1. Download **Rushyard-Windows-x64.zip** from the [Windows release](https://github.com/ImadMashhood/Rushyard/releases/tag/windows-native-1).
-2. Right-click the ZIP and choose **Extract All**.
-3. Open the extracted folder and double-click **Rushyard.exe**.
+1. Open [Releases](https://github.com/ImadMashhood/Rushyard/releases) and look under **Assets** for **Rushyard-Windows-CPU.zip** (850 MB). If it is missing, this version has not been published yet. GitHub’s **Code → Download ZIP** contains source files only.
+2. Right-click the downloaded ZIP and choose **Extract All**. Use a short folder such as `C:\Games\Rushyard`. Allow about 2.3 GB for the download and extraction.
+3. Open the extracted folder and double-click **Rushyard.exe**. Leave **Engine**, **Rushyard** and **SOMA** together. Give the game a moment to load the motion model.
 
-Keep the extracted files together. Unreal Engine and Visual Studio are only needed to build from source.
+The 64-bit Windows package includes Python, the SOMA model, ONNX Runtime, Microsoft Visual C++ runtime DLLs and the multiplayer helper. No CUDA, NVIDIA card, separate SOMA installer, Unreal Editor or multiplayer app is required. You still need a graphics card and driver that can run the game.
 
+## Play online with a friend
+
+1. Use the **same Windows release** and field size on both PCs. Older builds use a different multiplayer protocol.
+2. **Host** — Open **Multiplayer → Host Kickoff** or **Host Draft**. Press **C** or controller **A** to copy the one-use invitation. Send it privately and stay on the invite screen.
+3. **Guest** — Open **Multiplayer → Join Game**. Paste with **Ctrl+V** or controller **Y** and confirm with **Enter** or **A**.
+4. Pick clubs and lock in. In Draft, a coin flip decides the first pick. Alternate until both teams have ten players, set your starters and confirm. A separate toss decides who receives the kickoff.
+
+The host runs the game. The included helper connects directly when possible and uses an internet relay when needed. No manual port forwarding or separate server is required. If joining fails, verify that both players have the same build, allow the game and **rushyard-link.exe** through the firewall, then create a fresh invitation. Unused invitations expire after 15 minutes.
+
+## Play on Linux
 
 Launch **Play Rushyard.sh** for the main 7v7 game. **Play 8v8 Practice.sh** starts the narrow field with a fullback and a second deep safety. Both launchers use the same Unreal game, player controls, scoring and contact system.
 
@@ -76,12 +86,7 @@ Menu music plays through setup and fades when you enter a game or drill. Press *
 
 ### Play a friend online
 
-1. Both players launch the same build and field size. Choose **Multiplayer**.
-2. Choose **Host Game**, then press **C** or **A** to copy the private single-use invitation. Send it to your friend. Stay on the invite screen until they connect. An unused code expires after 15 minutes.
-3. Your friend chooses **Join Game**, pastes with **Ctrl+V** or **Y**, then presses **Enter** or **A**.
-4. Use left and right to choose a club. Each player presses **Enter** or **A** to lock in. The home team receives. The away team starts the kick. During play selection, use up and down for plays and left and right for pages. Your opponent sees only whether you locked in.
-
-The host runs the match. The included rushyard-link helper connects over the internet using Iroh, with a relay when direct connectivity is unavailable. No port forwarding is needed. Keep the invitation private. Leaving ends the match for both players.
+Follow [Play online with a friend](#play-online-with-a-friend). During play selection, use up and down for plays and left and right for pages. Your opponent sees only whether you locked in.
 
 ### Local kickoff and draft
 
@@ -288,7 +293,7 @@ Run `./"Play 8v8 Practice.sh"` for the narrow field. To move the build, copy the
 
 ### Windows x64
 
-To build from source, use Unreal Engine 5.9 for Windows, Visual Studio 2022 Build Tools 17.14 with MSVC 14.44, the Windows 11 SDK and .NET Framework 4.8 SDK. Install stable Rust with Cargo to build online play support.
+To build from source, use Unreal Engine 5.9 for Windows, Visual Studio 2022 Build Tools 17.14 with MSVC 14.44, the Windows 11 SDK and .NET Framework 4.8 SDK. Install stable Rust with Cargo to build online play support. The Windows packaging step also needs 64-bit Python 3.12 with pip. Run the commands in an x64 Visual Studio developer PowerShell session. Use a fresh staging directory.
 
 From the repository root, set `$UE` to your Unreal Engine installation. Close the editor and run:
 
@@ -311,4 +316,13 @@ $Windows = Join-Path $Archive 'Windows'
 Copy-Item 'tools\match-link\target\release\rushyard-link.exe' (Join-Path $Windows 'Rushyard\Binaries\Win64\') -ErrorAction Stop
 ```
 
-Launch `Builds\Windows-x64\Windows\Rushyard.exe`. When sharing a build, keep the entire `Windows` directory together.
+Finish the CPU runtime, compile the contact scanner and check the staged game. If the Visual C++ redistributable directory differs, pass its x64 CRT directory using `-Redist`.
+
+```powershell
+$Python = (& py -3.12 -c "import sys; print(sys.executable)")
+& .\tools\finish-windows.ps1 -Windows $Windows -Python $Python
+& $Python .\tools\match-link\check_windows.py $Windows
+if ($LASTEXITCODE) { throw 'Public relay verification failed' }
+```
+
+Launch `Builds\Windows-x64\Windows\Rushyard.exe`. When sharing a build, zip the contents of the entire `Windows` directory. Keep the launcher at the top level.
