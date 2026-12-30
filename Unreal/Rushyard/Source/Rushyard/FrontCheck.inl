@@ -4,8 +4,11 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FrontCheck")) &&
 {
     static int F=0,Failures=0;
     ++F;
+    static const bool SonyTest=FParse::Param(FCommandLine::Get(),TEXT("SonyPadCheck"));
+    if(SonyTest)YardSony::TestFrame(F+1);
     auto Tap=[&](FKey Key,int At)
     {
+        if(SonyTest && At>=30 && At<=76 && Key.IsGamepadKey())return;
         if(F==At || F==At+1)PlayerOwner->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),
             Key,F==At?IE_Pressed:IE_Released,F==At?1.f:0.f,false,FPlatformTime::Cycles64()));
     };

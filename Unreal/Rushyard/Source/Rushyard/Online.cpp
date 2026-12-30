@@ -59,6 +59,11 @@ bool AYardHUD::RoomTick()
     }
     if(Audit && !Exported && L.Host && L.Entry.Len()==Room::CodeLength)
         Exported=FFileHelper::SaveStringToFile(L.Entry,*(FPaths::ProjectSavedDir()/TEXT("RoomTest.txt")));
+    if(Audit && FParse::Param(FCommandLine::Get(),TEXT("RoomTestBarrier")) &&
+       FPaths::FileExists(FPaths::ProjectSavedDir()/TEXT("RoomStop.txt")))
+    {
+        FPlatformMisc::RequestExit(false);return true;
+    }
     if(Audit && (L.State==Room::Menu || FPlatformTime::Seconds()-Begin>125))
     {
         UE_LOG(LogTemp,Error,TEXT("RoomTest failed %s"),*L.Notice);FPlatformMisc::RequestExit(false);return true;
@@ -340,10 +345,20 @@ bool AYardHUD::RoomTick()
             }
         }
         if(Previous==Room::Ready)Snapped=true;
-        if(Snapped && ((Previous==Room::Dead && Age>(L.Host?18:6)) || (Previous==Room::Live && Age>(L.Host?151:140))))
+        // Both seats must observe a play after the snap. The game host can
+        // run at a lower frame rate while it solves contacts. Don't disconnect
+        // it just because the observer's render counter reached 140 first.
+        static bool Finished=false;
+        if(!Finished && Snapped && ((Previous==Room::Dead && Age>6) || (Previous==Room::Live && Age>140)))
         {
+            Finished=true;
             UE_LOG(LogTemp,Display,TEXT("RoomTest complete seat=%d"),L.Seat());
-            FPlatformMisc::RequestExit(false);
+            if(!FParse::Param(FCommandLine::Get(),TEXT("RoomTestBarrier")))FPlatformMisc::RequestExit(false);
+            else if(!FFileHelper::SaveStringToFile(TEXT("done"),*(FPaths::ProjectSavedDir()/TEXT("PlayComplete.txt"))))
+            {
+                UE_LOG(LogTemp,Error,TEXT("RoomTest failed to write completion marker"));
+                FPlatformMisc::RequestExit(false);
+            }
         }
     }
 #endif

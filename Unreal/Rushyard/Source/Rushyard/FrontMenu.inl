@@ -285,7 +285,8 @@ void AYardHUD::DrawLineup(int Unit,bool Online)
     {
         const float Left=78+Tab*510;
         Slab(Left,94,502,74,10,Tab==Unit?Volt:Muted);
-        const TCHAR* Text=UsingPad?(Tab?TEXT("SET DEFENSE  >  RT"):TEXT("LT  <  SET OFFENSE")):
+        const TCHAR* Text=UsingPad && YardSony::Active()?(Tab?TEXT("SET DEFENSE  >  R2"):TEXT("L2  <  SET OFFENSE")):
+            UsingPad?(Tab?TEXT("SET DEFENSE  >  RT"):TEXT("LT  <  SET OFFENSE")):
             (Tab?TEXT("SET DEFENSE  >  E"):TEXT("Q  <  SET OFFENSE"));
         Caption(Text,Left+251,131,34,Tab==Unit?Coal:Paper,true);
     }
@@ -338,7 +339,10 @@ void AYardHUD::DrawLineup(int Unit,bool Online)
         Caption(Name,X+68.5f,742,FMath::Clamp(215.f/FMath::Max(1,Name.Len()),11.f,17.f),Color,true);
         if(Starter)Caption(TEXT("CURRENT"),X+68.5f,769,13,Hot?Coal:Volt,true);
     }
-    Caption(Picking?(UsingPad?TEXT("LS / RS   Browse roster      A   Assign      B   Cancel"):
+    if(UsingPad && YardSony::Active())
+        Caption(Picking?TEXT("LS / RS   Browse roster      CROSS   Assign      CIRCLE   Cancel"):
+            TEXT("LS / RS   Pick position      CROSS   Select      CIRCLE   Back"),78,851,20,Paper,false,false);
+    else Caption(Picking?(UsingPad?TEXT("LS / RS   Browse roster      A   Assign      B   Cancel"):
         TEXT("LEFT / RIGHT   Browse roster      ENTER   Assign      ESC   Cancel")):
         (UsingPad?TEXT("LS / RS   Pick position      A   Select      B   Back"):
         TEXT("ARROWS   Pick position      ENTER   Select      ESC   Back")),78,851,20,Paper,false,false);
@@ -494,7 +498,7 @@ void AYardHUD::DrawDraft(const Yard::DraftFlow& Flow,const Yard::MatchSquads& Te
         Caption(FString::Printf(TEXT("%s   %d / 10"),City[Club(I)],Teams.picks[I]),1050,Y,22,I==Seat?Volt:Dim,true,false);
         if(Teams.picks[I])Caption(RosterName(Teams.pool[I][Teams.picks[I]-1]).ToUpper(),1050,Y+28,20,Paper,true,false);
     }
-    if(MyPick)Caption(TEXT("STICK / ARROWS   Browse pool      ENTER / A   Draft player"),80,842,20,Paper,false,false);
+    if(MyPick)Caption(YardSony::Active()?TEXT("STICK   Browse pool      CROSS   Draft player"):TEXT("STICK / ARROWS   Browse pool      ENTER / A   Draft player"),80,842,20,Paper,false,false);
     else
     {
         const bool Round=Flow.Phase==D::Round,Reveal=Flow.Phase==D::Reveal;
@@ -619,7 +623,10 @@ void AYardHUD::DrawFront()
             Slab(X-343,181,686,469,27,Coal);
             Slab(X-341,183,682,369,25,ClubInk[Club]);
             Slab(X-343,177,686,Hot?9:3,1,Accent);
-            Caption(T?(LocalSide?TEXT("LT    AWAY    /    YOU"):TEXT("LT    AWAY    /    CPU")):
+            if(UsingPad && YardSony::Active())
+                Caption(T?(LocalSide?TEXT("L2    AWAY    /    YOU"):TEXT("L2    AWAY    /    CPU")):
+                    (LocalSide?TEXT("HOME    /    CPU    R2"):TEXT("HOME    /    YOU    R2")),X,221,25,White,true);
+            else Caption(T?(LocalSide?TEXT("LT    AWAY    /    YOU"):TEXT("LT    AWAY    /    CPU")):
                 (LocalSide?TEXT("HOME    /    CPU    RT"):TEXT("HOME    /    YOU    RT")),X,221,25,White,true);
             // Mirror the shell, keeping the printed club mark readable.
             if(Art[7])
@@ -663,7 +670,8 @@ void AYardHUD::DrawFront()
         const bool Hot=MenuRow==2;
         Slab(466,691,668,84,12,Hot?Volt:MutedInk);
         Caption(DraftMode?TEXT("DRAFT PLAYERS   >"):TEXT("SET LINEUP   >"),800,733,33,Hot?Coal:Paper,true);
-        Help=UsingPad?TEXT("LT / RT   Away / Home      LS / RS   Change team      X   Random      A   Continue      B   Back"):
+        Help=UsingPad && YardSony::Active()?TEXT("L2 / R2   Away / Home      LS / RS   Change team      SQUARE   Random      CROSS   Continue      CIRCLE   Back"):
+            UsingPad?TEXT("LT / RT   Away / Home      LS / RS   Change team      X   Random      A   Continue      B   Back"):
             TEXT("Q / E   Away / Home      LEFT / RIGHT   Change team      R   Random      ENTER   Continue      ESC   Back");
     }
     Caption(Help,87,851,20,Paper,false,false);

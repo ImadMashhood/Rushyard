@@ -1,4 +1,5 @@
 #include "YardMode.h"
+#include "SonyPad.h"
 #include "Misc/ScopeExit.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PoseableMeshComponent.h"
@@ -66,9 +67,16 @@ AYardHUD::AYardHUD()
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.bStartWithTickEnabled = true;
 }
+#if PLATFORM_WINDOWS
+void StartYardSonyPad();
+void StopYardSonyPad();
+#endif
 void AYardHUD::BeginPlay()
 {
     Super::BeginPlay();
+#if PLATFORM_WINDOWS
+    StartYardSonyPad();
+#endif
     Physical.Connect();
 #if PLATFORM_WINDOWS
     if(!Physical.CheckWorker())return;
@@ -430,6 +438,9 @@ void AYardHUD::EndPlay(const EEndPlayReason::Type Reason)
     if(MenuSong)MenuSong->Stop();
     MusicFile.Reset();
     MatchNet.Close();
+#if PLATFORM_WINDOWS
+    StopYardSonyPad();
+#endif
     EndDuelInput();
     Physical.Close();
     Super::EndPlay(Reason);

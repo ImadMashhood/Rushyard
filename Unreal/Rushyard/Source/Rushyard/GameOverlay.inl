@@ -153,7 +153,8 @@ void AYardHUD::PassHUD()
         Placed[Count++]={X,Y};
         Disc(X,Y+1,23,Coal);
         Disc(X,Y,19,Tint[I]);
-        const FString Label=FootballPad()?FString(UTF8_TO_TCHAR(FieldPad::Glyph[FieldPad::Target[I]])):FString(Pad[I]);
+        static const TCHAR* Symbols[]={TEXT("SQ"),TEXT("O"),TEXT("TRI"),TEXT("R1")};
+        const FString Label=FootballPad() && YardSony::Active()?FString(Symbols[FieldPad::Target[I]]):FootballPad()?FString(UTF8_TO_TCHAR(FieldPad::Glyph[FieldPad::Target[I]])):FString(Pad[I]);
         Caption(UsingPad?Label:FString::FromInt(I+1),X,Y,UsingPad && Label.Len()>1?14:23,Coal,true);
     }
 }

@@ -1,4 +1,5 @@
 #include "YardMode.h"
+#include "SonyPad.h"
 #include "Camera/CameraActor.h"
 #include "ClubCodes.h"
 #include "PortraitUV.h"

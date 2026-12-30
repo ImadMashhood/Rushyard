@@ -278,7 +278,13 @@ bool FMatchLink::Poll()
         LastIn=Now;
     }
     if(!Bridge.IsValid())return false;
-    if(!FPlatformProcess::IsProcRunning(Bridge))return Lost();
+    if(!FPlatformProcess::IsProcRunning(Bridge))
+    {
+        if(!Peer)Close(TEXT("rushyard-link could not connect to the game on this PC."));
+        else if(!Authenticated && !Routed)Close(TEXT("Online relay unavailable. Check your internet and retry."));
+        else return Lost();
+        return false;
+    }
     if(Now-LastIn>(Authenticated?12.:Host && Entry.Len() && !Routed?900.:35.))return Lost();
     if(Server && !Peer)
     {

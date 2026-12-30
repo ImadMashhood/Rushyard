@@ -41,7 +41,7 @@ def check(game, options):
             for seat in ("host", "guest"):
                 folder = Path(tmp) / seat
                 folder.mkdir()
-                args = [str(game), "-unattended", "-RoomTest", "-FixedSeed", "-nullrhi", "-nosound",
+                args = [str(game), "-unattended", "-RoomTest", "-RoomTestBarrier", "-FixedSeed", "-nullrhi", "-nosound",
                         "-ExecCmds=t.MaxFPS 60", f"-UserDir={folder}", f"-abslog={folder / 'game.log'}", *options]
                 if seat == "guest":
                     invite = Path(tmp) / "host/Saved/RoomTest.txt"
@@ -61,8 +61,22 @@ def check(game, options):
                 clients.append(subprocess.Popen(args, cwd=game.parents[3],
                     env=dict(os.environ, RUSH_RELAY_ONLY="1"),
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            # The observer can finish first when the host is busy with contact.
+            # Wait for independent proof of play from both seats before shutdown.
+            saved = [Path(tmp) / seat / "Saved" for seat in ("host", "guest")]
+            deadline = time.monotonic() + 140
+            while time.monotonic() < deadline:
+                if all((folder / "PlayComplete.txt").exists() for folder in saved):
+                    for folder in saved:
+                        (folder / "RoomStop.txt").touch()
+                    break
+                if any(client.poll() is not None for client in clients):
+                    break  # Previous releases exit directly. Check their logs below.
+                time.sleep(.2)
+            else:
+                raise TimeoutError("Waiting for both clients to finish a live play")
             for client in clients:
-                if client.wait(timeout=145):
+                if client.wait(timeout=30):
                     raise RuntimeError("Game process failed")
             for index, seat in enumerate(("host", "guest")):
                 log = (Path(tmp) / seat / "game.log").read_text(encoding="utf-8", errors="replace")
