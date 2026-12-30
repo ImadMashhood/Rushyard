@@ -1,10 +1,11 @@
 #include "Selection.h"
+#include "GameFramework/PlayerController.h"
 #include "Camera/CameraActor.h"
 #include "YardMode.h"
 #include "Engine/Canvas.h"
 #include "ProceduralMeshComponent.h"
 
-int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch) const
+int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch,Yard::V Aim) const
 {
     unsigned Unavailable=0;
     for(int J=0;J<Yard::lineupSize();++J)
@@ -15,6 +16,26 @@ int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool P
             (DuelMoves[1].Kind || Physical.ProneFrames || Contest.Stunned()));
         if((!KickActive && !PracticeActive(J)) || Locked || Committed || Physical.Recovery[J].Active())
             Unavailable|=1u<<J;
+    }
+    if(Defensive && Current>=0 && Current<Yard::lineupSize() && Aim.length()>.5f)
+    {
+        // Favor a teammate in the requested direction. Ignore players
+        // behind the stick, and keep nearby teammates easy to reach.
+        float Best=1.e9f;
+        int Next=-1;
+        for(int J:Yard::Scrimmage::Defense)
+        {
+            if(J==Current || J>=Yard::lineupSize() || (Unavailable&(1u<<J)) ||
+                Game.m[J].down>0 || Game.block[J].other>=0)continue;
+            const auto Gap=Game.m[J].p-Game.m[Current].p;
+            const float Distance=Gap.length();
+            if(Distance<.05f)continue;
+            const float Along=(Gap.x*Aim.x+Gap.y*Aim.y)/Distance;
+            if(Along<.55f)continue;
+            const float Cost=Distance+(1.f-Along)*18.f;
+            if(Cost<Best){Best=Cost;Next=J;}
+        }
+        return Next;
     }
     // B/Circle cycles only while the defense is lining up. Share this
     // decision between local play, both network seats and special teams.
@@ -33,6 +54,37 @@ int AYardHUD::NearestSelectable(Yard::V Target,int Current,bool Defensive,bool P
     return Yard::Selection::closest(Game,Targeted?Game.m[Game.receiver].p:Target,Current,Defensive,Unavailable,Targeted);
 }
 
+int AYardHUD::AimSwitch(int Current,bool Button)
+{
+    auto& G=SwitchGesture;
+    const int Seat=MatchNet.Active()?1-RoomAttack():2;
+    const bool Ready=KickActive?Kicks.stage==Yard::SpecialTeams::Ready:
+        Practice.phase==Yard::PassPractice::Ready;
+    if(G.Seat!=Seat || G.Ready!=Ready){G={};G.Seat=Seat;G.Ready=Ready;}
+    const double Now=FPlatformTime::Seconds();
+    Yard::V Stick;
+    if(MatchNet.Active())
+    {
+        const auto& Keys=RoomPad(true);
+        Stick={Keys.FlickX/32767.f,Keys.FlickY/32767.f};
+        const Yard::V Held{Keys.X/32767.f,Keys.Y/32767.f};
+        if(Held.length()>Stick.length())Stick=Held;
+    }
+    else Stick={AxisValue(EKeys::Gamepad_LeftX),AxisValue(EKeys::Gamepad_LeftY)};
+    // A sustained pursuit direction is movement, not a new flick.
+    if(Stick.length()>=.55f && (G.Last.length()<.55f || (Stick-G.Last).length()>.82f))
+    {
+        G.Aim=ViewToField(Stick.unit());
+        G.Until=Now+.11;
+    }
+    G.Last=Stick;
+    if(Button){G.From=Current;G.FollowUntil=Now+.10;}
+    if(G.From<0 || Now>G.FollowUntil || Now>G.Until)return -1;
+    const int Next=NearestSelectable({},G.From,true,false,G.Aim);
+    G.From=-1;G.Until=0;
+    return Next;
+}
+
 void AYardHUD::SelectNearest(bool PadSwitch)
 {
     if(KickActive || Practice.ended || Contest.Racing || Contest.Special())return;
@@ -43,7 +95,8 @@ void AYardHUD::SelectNearest(bool PadSwitch)
     if(!Backfield.fumbled && !Flight && PlayCorner==Return)return;
     const int Old=UserSlot();
     const auto Focus=Yard::Selection::target(Game,Practice,Backfield.fumbled,Backfield.spill);
-    const int Next=NearestSelectable(Focus,Old,PlayCorner,PadSwitch && (PlayCorner || Return || Backfield.fumbled));
+    const int Aimed=PlayCorner && !Return && PadSwitch?AimSwitch(Old,true):-1;
+    const int Next=Aimed>=0?Aimed:NearestSelectable(Focus,Old,PlayCorner,PadSwitch && (PlayCorner || Return || Backfield.fumbled));
     if(Next==Old)return;
     if(CoverMove.Kind)
     {

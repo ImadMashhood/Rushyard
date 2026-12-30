@@ -10,7 +10,7 @@ class APlayerController;
 // variable lengths or client-authored world state cross the wire.
 struct FMatchLink
 {
-    static constexpr uint32 Version=0x52590107;
+    static constexpr uint32 Version=0x52590108;
     static constexpr int CodeLength=10;
     static constexpr TCHAR Symbols[]=TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
     enum Page {Offline,Menu,Enter,Connecting,Waiting,Lobby,Playing};
@@ -18,6 +18,15 @@ struct FMatchLink
     {
         uint64 Edge=0,Held=0;
         int16 X=0,Y=0,RX=0,RY=0;
+        // Preserve a short left-stick flick separately from the latest
+        // movement axes when several commands land in one simulation tick.
+        int16 FlickX=0,FlickY=0;
+        void KeepFlick(int16 SX,int16 SY)
+        {
+            if(float(SX)*SX+float(SY)*SY>float(FlickX)*FlickX+float(FlickY)*FlickY)
+            {FlickX=SX;FlickY=SY;}
+        }
+        void ClearEdges(){Edge=0;FlickX=FlickY=0;}
         bool Press(FKey K) const;
         bool CatchPressed() const;
         bool Down(FKey K) const;
@@ -28,7 +37,7 @@ struct FMatchLink
     {
         Pad Keys{};
         uint32 Stage=0,Ack=0,CatchFrame=0;
-        int32 Club=1,Pick=-1,Ready=0,DraftPick=-1;
+        int32 Club=1,Pick=-1,Ready=0,DraftPick=-1,ReturnLobby=0;
         int32 Highlight=-1,Flip=0,Package=0,Special=0;
         int32 Lineup[2][8]{};
     };

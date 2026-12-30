@@ -147,6 +147,7 @@ void FMatchLink::Pad::Read(APlayerController* PC)
     }
     auto Get=[&](FKey K){return int16(32767*FMath::Clamp(PC->GetInputAnalogKeyState(K),-1.f,1.f));};
     X=Get(EKeys::Gamepad_LeftX);Y=Get(EKeys::Gamepad_LeftY);
+    KeepFlick(X,Y);
     RX=Get(EKeys::Gamepad_RightX);RY=Get(EKeys::Gamepad_RightY);
 }
 
@@ -365,7 +366,7 @@ bool FMatchLink::Poll()
         }
         else if(Host)
         {
-            const auto Edges=Remote.Keys.Edge;
+            const auto PreviousKeys=Remote.Keys;
             const uint32 PreviousCatch=Remote.CatchFrame;
             FMemory::Memcpy(&Remote,In.GetData(),Size);
             if(Remote.Ack>Published || Remote.Club<0 || Remote.Club>=16 || Remote.Pick< -1 || Remote.Pick>=56 ||
@@ -376,7 +377,8 @@ bool FMatchLink::Poll()
             // Later stick updates in the same poll must not replace the
             // displayed frame belonging to the button edge.
             if(!Remote.Keys.CatchPressed())Remote.CatchFrame=PreviousCatch;
-            Remote.Keys.Edge|=Edges;
+            Remote.Keys.Edge|=PreviousKeys.Edge;
+            Remote.Keys.KeepFlick(PreviousKeys.FlickX,PreviousKeys.FlickY);
         }
         else
         {
@@ -453,7 +455,7 @@ void FMatchLink::Send()
         Out.SetNum(int(N)+4,EAllowShrinking::No);
         Baseline=View;++Published;
     }
-    else {Queue(Out,Local);Local.Keys.Edge=0;}
+    else {Queue(Out,Local);Local.Keys.ClearEdges();}
     Flush();
 }
 

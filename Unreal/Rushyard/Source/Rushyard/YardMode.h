@@ -129,6 +129,7 @@ class AYardHUD : public AHUD
     bool RoomFlipDefense=false,RoomUsingPad=false;
     FieldPad::Stick DefenseStick{};
     void RoomExit();
+    void RoomRematch();
     void RoomDefense();
     int RoomAttack() const;
     int CoverSlot() const {return MatchNet.Active()?UserCorner:UserSlot();}
@@ -315,7 +316,18 @@ class AYardHUD : public AHUD
         return PassLab && (Backfield.run || ((Coverage.active || Practice.intent==Yard::PassPractice::LayoutCatch) && Practice.phase==Yard::PassPractice::Complete &&
             (!Practice.downOnCatch() || Practice.intent==Yard::PassPractice::LayoutCatch || PassImpact())));
     }
-    int NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch=false) const;
+    int NearestSelectable(Yard::V Target,int Current,bool Defensive,bool PadSwitch=false,
+        Yard::V Aim={}) const;
+    // Remember the original defender if the stick crosses the flick
+    // threshold just after B. A plain button press stays immediate.
+    struct FSwitchGesture
+    {
+        Yard::V Last{},Aim{};
+        double Until=0,FollowUntil=0;
+        int From=-1,Seat=-1;
+        bool Ready=false;
+    } SwitchGesture;
+    int AimSwitch(int Current,bool Button);
     void SelectNearest(bool PadSwitch=false);
     bool RingRequested=false;
     void DrawSelection();

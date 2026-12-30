@@ -309,6 +309,28 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
             RoomDefense();
             TestCamera(UserCorner==12,TEXT("network B skips engaged defender"));
             Game.block[11].other=-1;
+            // The guest flick and stick release can be delivered together.
+            // Preserve the edge and its direction without prolonging movement.
+            const auto Across=ViewToField({1,0});
+            const auto UpField=ViewToField({0,1});
+            const auto Origin=Game.m[0].p+UpField*3.f;
+            for(int J:Yard::Scrimmage::Defense)Game.m[J].p=Origin-UpField*8.f;
+            Game.m[9].p=Origin;
+            Game.m[7].p=Origin+Across*5.f;
+            Game.m[8].p=Origin-Across*5.f;
+            Game.m[11].p=Game.m[0].p;
+            UserCorner=9;SwitchGesture={};
+            Pad.KeepFlick(32767,0);
+            Pad.KeepFlick(0,0);
+            RoomDefense();RoomPublish();
+            TestCamera(UserCorner==7 && MatchNet.View.Slot[1-Attack]==7 && Pad.X==0,TEXT("B plus right flick from either seat"));
+            Pad.ClearEdges();RoomDefense();
+            UserCorner=9;Pad.Edge=1ull<<31;
+            RoomDefense();
+            Pad.ClearEdges();Pad.KeepFlick(-32767,0);
+            RoomDefense();RoomPublish();
+            TestCamera(UserCorner==8 && MatchNet.View.Slot[1-Attack]==8,TEXT("B then left flick from original defender"));
+            Pad.ClearEdges();SwitchGesture={};Pad.Edge=1ull<<31;
             Practice.fire(Game);
             Game.travel=Yard::PassPractice::Release;
             Practice.launch(Game,Game.m[0].p,1.8f);
@@ -391,6 +413,17 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
                 FVector::Dist(Section->ProcVertexBuffer[0].Position,PreviousInk[S])>5.f,
                 TEXT("guest jersey section follows spine"));
         }
+        MatchNet.Host=true;MatchNet.View.PlayingNow=1;
+        MatchNet.View.DraftMode=1;MatchNet.View.TossReceiver=0;
+        MatchNet.View.Locked[0]=MatchNet.View.Locked[1]=1;
+        MatchNet.Local.Ready=MatchNet.Remote.Ready=1;
+        const uint32 PriorStage=MatchNet.View.Stage;
+        const uint32 PriorCount=MatchNet.Published;
+        RoomRematch();
+        TestCamera(MatchNet.State==FMatchLink::Lobby && MatchNet.View.DraftMode &&
+            !MatchNet.View.PlayingNow && MatchNet.View.Stage==PriorStage+1 && MatchNet.Published==PriorCount &&
+            MatchNet.View.TossReceiver<0 && !MatchNet.Local.Ready && !MatchNet.Remote.Ready,
+            TEXT("rematch resets readiness without resetting connection"));
         MatchNet.State=FMatchLink::Offline;MatchNet.Host=false;
         UE_LOG(LogTemp,Display,TEXT("SwitchCheck complete failures=%d"),Errors);
         FPlatformMisc::RequestExit(false);

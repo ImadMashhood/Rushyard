@@ -314,6 +314,16 @@ void AYardHUD::PassInput(bool Snap)
         (PassDuel()?ControlSeat==1:PlayCorner);
     const bool Cycle=Press(EKeys::Gamepad_FaceButton_Right) && CanSwitch &&
         (FootballPad() || (PlayCorner && GameFlow));
+    if(!Cycle && PlayCorner && !HasPick() && !KickActive && !Contest.Racing && !CoverMove.Kind)
+    {
+        const int Aimed=AimSwitch(UserSlot(),false);
+        if(Aimed>=0)
+        {
+            if(Backfield.fumbled)LooseSelection=Aimed;
+            else {UserCorner=Aimed;Linebacker=Aimed==10;}
+            Game.ctrl=Aimed;
+        }
+    }
     if(Press(EKeys::Tab) || Cycle || (!FootballPad() && Press(EKeys::Gamepad_RightThumbstick)))SelectNearest(Cycle);
     ReadContextControls();
     const bool Modern=FootballPad();

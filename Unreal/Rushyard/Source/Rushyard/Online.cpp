@@ -45,13 +45,42 @@ void AYardHUD::RoomExit()
     CanResume=false;MenuRow=3;
 }
 
+void AYardHUD::RoomRematch()
+{
+    auto& L=MatchNet;
+    auto& S=L.View;
+    if(L.Host)
+    {
+        const int Home=S.Club[0],Away=S.Club[1],WasDraft=S.DraftMode;
+        const uint32 NewStage=S.Stage+1;
+        S=Room::Frame{};
+        S.Stage=NewStage;S.Club[0]=Home;S.Club[1]=Away;S.DraftMode=WasDraft;
+        L.Remote.Ready=L.Remote.ReturnLobby=0;
+        L.Remote.Keys={};
+    }
+    // Preserve the socket, invite, compression baseline and ack sequence.
+    // Both players must explicitly ready up again, even after a draft.
+    L.State=Room::Lobby;L.Leaving=false;L.Row=0;
+    const uint32 Ack=L.Local.Ack;
+    L.Local=Room::Command{};
+    L.Local.Ack=Ack;L.Local.Stage=S.Stage;L.Local.Club=S.Club[L.Seat()];
+    MatchClock={};Downs={};Training={};Contest={};SwitchGesture={};
+    PlayCorner=CallingPlay=KickActive=false;ControlSeat=0;BreakTime=0;
+    Physical.ClearRecoveries();DuelMoves[0]=DuelMoves[1]=CoverMove={};
+    Squads={};PendingSquads={};OnlineDraftSquads={};
+    Choice[0]=0;Choice[1]=1;LocalClub=0;
+    ResetMatch();PassReset(false);
+    CanResume=false;FromHome=true;OnlineLineupUnit=EditingRole=DraftCue=-1;
+    PoolPage=MenuRow=PackageIndex=0;ClearMenuInput();SetMenu(true);
+}
+
 bool AYardHUD::RoomTick()
 {
     auto& L=MatchNet;
 #if !UE_BUILD_SHIPPING
     const bool Audit=FParse::Param(FCommandLine::Get(),TEXT("RoomTest")) &&
         FParse::Param(FCommandLine::Get(),TEXT("unattended")) && FCString::Strifind(FCommandLine::Get(),TEXT("-UserDir="));
-    static bool Started=false,Exported=false;
+    static bool Started=false,Exported=false,Returning=false;
     static double Begin=FPlatformTime::Seconds();
     if(Audit && !Started)
     {
@@ -74,10 +103,14 @@ bool AYardHUD::RoomTick()
     if(L.State==Room::Offline)return false;
     const bool WasPlaying=L.Active();
     const int PreviousDraftPhase=L.View.Draft.Phase;
-    if(L.Host)L.Remote.Keys.Edge=0;
+    if(L.Host)L.Remote.Keys.ClearEdges();
     const uint32 DisplayedFrame=L.Local.Ack;
     const bool Received=L.Poll();
     if(WasPlaying && !L.Active()){RoomExit();return true;}
+    if(WasPlaying && !L.Host && Received && !L.View.PlayingNow)
+    {
+        RoomRematch();L.Send();return true;
+    }
     if(L.State==Room::Menu)OnlineLineupUnit=-1;
     auto Key=[&](FKey K){return PlayerOwner->WasInputKeyJustPressed(K);};
     if(Key(EKeys::Gamepad_FaceButton_Bottom)||Key(EKeys::Gamepad_FaceButton_Left)||Key(EKeys::Gamepad_DPad_Right)||
@@ -104,7 +137,7 @@ bool AYardHUD::RoomTick()
         L.Close();if(Return)L.State=Room::Menu;
         return true;
     }
-    if((L.Leaving || (L.Active() && L.View.PhaseId==Room::Final)) && OK){L.Close();RoomExit();return true;}
+    if(L.Leaving && OK){L.Close();RoomExit();return true;}
     bool Click=Key(EKeys::LeftMouseButton);
     float X=0,Y=0;
     if(!PlayerOwner->GetMousePosition(X,Y) || HudScale<=0)Click=false;
@@ -180,8 +213,41 @@ bool AYardHUD::RoomTick()
         }
         RoomApply();
     }
+    if(L.Active() && S.PhaseId==Room::Final)
+    {
+        if(OK && !L.Leaving)L.Local.ReturnLobby=1;
+#if !UE_BUILD_SHIPPING
+        if(Audit)
+        {
+            Returning=true;
+            if(!L.Host)L.Local.ReturnLobby=1;
+        }
+#endif
+        if(L.Host && (L.Local.ReturnLobby || (L.Remote.Stage==S.Stage && L.Remote.ReturnLobby==1)))
+            RoomRematch();
+        L.Send();return true;
+    }
     if(L.State==Room::Lobby || L.State==Room::Waiting)
     {
+#if !UE_BUILD_SHIPPING
+        if(Audit && Returning)
+        {
+            static bool Marked=false;
+            if(!Marked && L.Authenticated && L.State==Room::Lobby && !S.PlayingNow &&
+               !L.Local.Ready && S.TossReceiver<0 && !S.Locked[0] && !S.Locked[1])
+            {
+                Marked=true;
+                UE_LOG(LogTemp,Display,TEXT("RoomTest complete seat=%d returned to lobby"),L.Seat());
+                if(!FParse::Param(FCommandLine::Get(),TEXT("RoomTestBarrier")))FPlatformMisc::RequestExit(false);
+                else if(!FFileHelper::SaveStringToFile(TEXT("done"),*(FPaths::ProjectSavedDir()/TEXT("PlayComplete.txt"))))
+                {
+                    UE_LOG(LogTemp,Error,TEXT("RoomTest failed to write completion marker"));
+                    FPlatformMisc::RequestExit(false);
+                }
+            }
+            L.Send();return true;
+        }
+#endif
         using D=Yard::DraftFlow;
         const int Me=L.Seat();
         auto& Draft=S.Draft;
@@ -318,7 +384,7 @@ bool AYardHUD::RoomTick()
         }
         L.Send();return true;
     }
-    if(L.Host)L.Local.Keys.Edge=0;
+    if(L.Host)L.Local.Keys.ClearEdges();
     if(!L.Leaving)
     {
         const bool PendingCatch=L.Local.Keys.CatchPressed();
@@ -369,13 +435,14 @@ bool AYardHUD::RoomTick()
         if(!Finished && Snapped && ((Previous==Room::Dead && Age>6) || (Previous==Room::Live && Age>140)))
         {
             Finished=true;
-            UE_LOG(LogTemp,Display,TEXT("RoomTest complete seat=%d"),L.Seat());
-            if(!FParse::Param(FCommandLine::Get(),TEXT("RoomTestBarrier")))FPlatformMisc::RequestExit(false);
-            else if(!FFileHelper::SaveStringToFile(TEXT("done"),*(FPaths::ProjectSavedDir()/TEXT("PlayComplete.txt"))))
-            {
-                UE_LOG(LogTemp,Error,TEXT("RoomTest failed to write completion marker"));
-                FPlatformMisc::RequestExit(false);
-            }
+        }
+        // Both seats have played. Force a final and require the guest to
+        // request a rematch over the same connection before either passes.
+        if(Finished && !L.Host)L.Local.ReturnLobby=2;
+        if(Finished && L.Host && L.Remote.ReturnLobby==2)
+        {
+            MatchClock.screen=Yard::MatchRules::Final;
+            RoomPublish();return true;
         }
     }
 #endif
@@ -388,9 +455,11 @@ void AYardHUD::RoomDefense()
 {
     if(KickActive || Gathering() || Practice.ended || Contest.Racing || MatchClock.screen!=Yard::MatchRules::Field)return;
     const auto& K=RoomPad(true);
-    if((K.Press(EKeys::Tab)||K.Press(EKeys::Gamepad_FaceButton_Right)) && !CoverMove.Kind)
+    const bool Switch=K.Press(EKeys::Gamepad_FaceButton_Right);
+    const int Aimed=!HasPick() && !CoverMove.Kind?AimSwitch(UserCorner,Switch):-1;
+    if((Aimed>=0 || K.Press(EKeys::Tab) || Switch) && !CoverMove.Kind)
     {
-        const int Next=NearestSelectable(Game.ball,UserCorner,!HasPick(),K.Press(EKeys::Gamepad_FaceButton_Right));
+        const int Next=Aimed>=0?Aimed:NearestSelectable(Game.ball,UserCorner,!HasPick(),Switch);
         if(Next>=0)UserCorner=Next;
     }
     ReadContextControls(true);

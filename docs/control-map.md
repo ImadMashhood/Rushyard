@@ -28,7 +28,7 @@ Choose **Training** on the home screen. Highlight **Running Back** and use left 
 | Skip the walk to the line | Space or Enter | A |
 | Reopen playbook for an audible | N | X |
 | Move defender | WASD | Left stick |
-| Switch defender | Tab for nearest | B to cycle |
+| Switch defender | Tab for nearest | B to cycle, B + left-stick flick to aim |
 | Toggle linebacker / safety | F5 | Y |
 | Move slot inside or reset on a standard pass | M | D-pad left |
 | Change defensive cushion | M | D-pad left |
@@ -71,7 +71,7 @@ After release, a fresh press requests a catch style for the targeted receiver. H
 | Truck / stiff arm | — | Flick RS up / press A |
 | Hold to protect the ball | Left Ctrl | RB |
 | Flourish | L | LB |
-| Switch players on defense during live play | Tab for nearest to the target | B for nearest to the ball |
+| Switch players on defense during live play | Tab for nearest to the target | B for nearest to the ball, B + left-stick flick to aim |
 | Assisted pursuit / controlled wrap | Run into contact | Hold LB / hold A near runner |
 | Hard hit / low dive tackle | — | Flick RS up / down |
 | Strip attempt | — | RB near contact |
@@ -82,7 +82,7 @@ After release, a fresh press requests a catch style for the targeted receiver. H
 
 Release the right stick to center between moves. RT restores full field speed. A stiff arm or truck gives a short leverage advantage at actual contact. A hard hit commits the defender toward the carrier and adds leverage. A low tackle uses the existing dive. Strip attempts briefly increase the fumble chance on that defender's contact. None of these guarantees the outcome.
 
-Press **X** to dive at the QB before release. Before the snap, **B / Circle** cycles through the entire defense, including both linemen. Once the play starts, it selects the eligible defender closest to the ball. It keeps your current defender if you already have the closest one. Live switching skips blocked defenders. Use **LB / L1** to shed a block. Downed players and players committed to a dive or tackle rejoin the rotation when available. **Tab** selects by distance and can stay on the defender closest to the intended receiver. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
+Press **X** to dive at the QB before release. Flick the **left stick** as you press **B / Circle** to pick a defender in that direction on either seat. Holding a direction while running still allows a normal switch. Before the snap, **B / Circle** cycles through the entire defense, including both linemen. Once the play starts, it selects the eligible defender closest to the ball. It keeps your current defender if you already have the closest one. Live switching skips blocked defenders. Use **LB / L1** to shed a block. Downed players and players committed to a dive or tackle rejoin the rotation when available. **Tab** selects by distance and can stay on the defender closest to the intended receiver. **Y / G** requests a two-handed catch. Release the stick to let the defender track the throw. Tips and loose balls use the new ball path.
 
 Agility affects how far a runner cuts and how quickly they finish a spin. The rating follows the player across positions.
 

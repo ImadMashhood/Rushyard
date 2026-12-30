@@ -94,7 +94,7 @@ void AYardHUD::DrawFixture()
         }
         const int Y=Top+(Final?660:214);
         Slab(294,Y,994,66,16,Coal);
-        const FString Tip=Final && MatchNet.Active()?TEXT("ENTER / A    EXIT MATCH"):Final?(UsingPad?TEXT("A    MAIN MENU               MENU    OPTIONS"):TEXT("ENTER    MAIN MENU              ESC    OPTIONS")):
+        const FString Tip=Final && MatchNet.Active()?(YardSony::Active()?TEXT("CROSS    RETURN TO LOBBY"):TEXT("ENTER / A    RETURN TO LOBBY")):Final?(UsingPad?TEXT("A    MAIN MENU               MENU    OPTIONS"):TEXT("ENTER    MAIN MENU              ESC    OPTIONS")):
             Try?(LocalClub!=M.scoring?TEXT("OPPONENT CHOOSING TRY"):UsingPad?TEXT("A   EXTRA POINT             Y   GO FOR TWO"):TEXT("ENTER   EXTRA POINT             2   GO FOR TWO")):
             UsingPad?TEXT("A    CONTINUE"):TEXT("ENTER    CONTINUE");
         Caption(Tip,800,Y+33,23,Paper,true);

@@ -98,11 +98,8 @@ bool AYardHUD::FixtureTick(float Dt)
         if(KickWait<.18f)return true;
         if(M.screen==Rules::Final)
         {
-            if(OK)
-            {
-                if(MatchNet.Active()){MatchNet.Close();RoomExit();}
-                else OpenHome();
-            }
+            // RoomTick handles the final screen for both connected seats.
+            if(OK && !MatchNet.Active())OpenHome();
             return true;
         }
         if(M.screen==Rules::Conversion)
@@ -287,13 +284,17 @@ void AYardHUD::TickKick(float Dt)
     if(!WasDone)
     {
         const bool CycleKick=Key(EKeys::Gamepad_FaceButton_Right);
-        if((PlayCorner || K.stage!=ST::Ready) && (Key(EKeys::Tab)||CycleKick||(!FootballPad() && Key(EKeys::Gamepad_RightThumbstick))))
+        const int AimKick=PlayCorner?AimSwitch(KickUser,CycleKick):-1;
+        if(AimKick>=0)KickUser=AimKick;
+        else if((PlayCorner || K.stage!=ST::Ready) && (Key(EKeys::Tab)||CycleKick||(!FootballPad() && Key(EKeys::Gamepad_RightThumbstick))))
             KickUser=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickUser,PlayCorner,CycleKick);
         if(MatchNet.Active())
         {
             const auto& Other=RoomPad(true);
             const bool CycleOther=Other.Press(EKeys::Gamepad_FaceButton_Right);
-            if(CycleOther || Other.Press(EKeys::Tab))
+            const int AimOther=AimSwitch(KickOther,CycleOther);
+            if(AimOther>=0)KickOther=AimOther;
+            else if(CycleOther || Other.Press(EKeys::Tab))
                 KickOther=NearestSelectable(K.stage==ST::Flight?K.landing:Game.ball,KickOther,true,CycleOther);
         }
         Game.ctrl=KickUser;
