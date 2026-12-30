@@ -54,6 +54,17 @@ struct Scrimmage
                 guard.p=guard.p+guard.v*dt;
                 rush.p=rush.p+rush.v*dt;
                 g.resolveBlocks(dt,j);
+                // Steer the engaged pair off the advancing QB's line while
+                // there is room to turn the block. Keep both pads together.
+                if(!released && g.block[j].other==end && qb.v.y>3.f &&
+                   guard.p.y>qb.p.y && guard.p.y-qb.p.y<3.2f)
+                {
+                    const float lane=qb.p.x+qb.v.x*.18f;
+                    const float side=guard.p.x<lane?-1.f:1.f;
+                    const float slide=side*limit(.95f-mag(guard.p.x-lane),0.f,dt*2.2f);
+                    guard.p.x+=slide;
+                    rush.p.x+=slide;
+                }
                 return;
             }
             const V arm=qb.p+qb.v*.31f;

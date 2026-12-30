@@ -216,7 +216,8 @@ void AYardHUD::AnimatePlayers(float Dt)
         const bool WasHit=PassImpact();
         if (!(PassLab && RepCall && Physical.Tick>=440) && (!PassLab || PassDuel() || Probe) && !(PassLab && Backfield.fumbled && Physical.Tick<0) && (!Playable || (ContactLive && !Contest.Striking() && !Contest.Racing)))
         {
-            Physical.DriveHit=Playable && !Contesting && DuelMoves[1].PowerHit();
+            Physical.DriveHit=Playable && !Contesting && (DuelMoves[1].PowerHit() ||
+                (Physical.Tick>=0 && Physical.Tick<12 && Physical.DriveHit));
             Physical.OneStep(Game,Playable,Contesting && !Practice.loose);
             if(Physical.Tick>=0)
                 for(int J:Physical.Actor) if(J>=0) Physical.Recovery[J]={};

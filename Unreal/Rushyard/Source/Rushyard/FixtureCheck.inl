@@ -113,7 +113,11 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FixtureCheck")) &&
         PutUnit(MatchClock.rival(LocalClub),35*Yard::YardMetres,true);
         StartKick(ST::Kickoff);
         Game.m[Kicks.returner].p={0,Yard::FieldLength+3};
+        CameraChoice[0]=FieldViews::Zoom;CameraChoice[1]=FieldViews::Wide;
+        ViewPitch=67;ViewYaw=52;
         Kicks.take(Game,Kicks.returner);FinishKick();
+        Test(FieldView()==FieldViews::Zoom && ViewPitch==29 && FieldHeading()==180 && FieldRange==0,
+             TEXT("return clears kick camera and uses carrier lens"));
     }
     Tap(EKeys::RightMouseButton,1790);
     if(F==1794)Test(!RepCall && UserSlot()==Game.carrier && DuelMoves[0].Hurdling(),TEXT("end zone kickoff return accepts hurdle"));

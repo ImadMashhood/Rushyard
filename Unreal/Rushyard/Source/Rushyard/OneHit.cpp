@@ -748,7 +748,11 @@ void AYardHUD::DriveRep(float H)
             // Steer into a normal physical wrap or commit to an up-stick hit.
             const auto Aim=(Gap+RB.v*.085f).unit();
             const float Pace=PlayerOwner->IsInputKeyDown(EKeys::Gamepad_RightTrigger)?1.f:.83f;
-            Main=Power ? Aim : (Main*.28f+Aim*.72f).unit()*(Wrap?.78f:Pace);
+            // Throttling to a planted wrap pace lets a fleeing carrier
+            // outrun the defender's arms. Keep sprint speed in pursuit.
+            const bool Trailing=Wrap && Yard::Drive::dot(RB.v,Gap.unit())>2.5f;
+            const float Approach=Trailing?1.f:Wrap?.78f:Pace;
+            Main=Power ? Aim : (Main*.28f+Aim*.72f).unit()*Approach;
         }
         else if(!UserDefense && Power && Main.length()>.2f)Main=Main.unit();
     }
@@ -826,6 +830,12 @@ void AYardHUD::DriveRep(float H)
                 Current={};
             if (!Current.Kind) DuelRequests[0]=FDuelMove::Spin;
         }
+        // A button edge just after first contact should tighten the live
+        // wrap. Restarting the dive here would discard both physical poses.
+        if(!Route && ControlSeat==1 && DuelRequests[1]==FDuelMove::HitStick &&
+           Physical.Tick>=0 && Physical.Tick<12 && !Physical.Grounded &&
+           !Physical.Resumed && !Physical.DefenderDown)
+            Physical.DriveHit=true;
         for (int N=0; N<(Route?1:2); ++N)
         {
             if (DuelRequests[N] && !(N && (DB.down>0 || Game.block[StopperSlot].other>=0 || Contest.Stunned())) &&
@@ -1449,7 +1459,7 @@ void AYardHUD::RepCamera(float Dt)
     const bool Defense=ControlSeat==1;
     // During a contested catch the DB wins possession before the return
     // state is set. Do not let the route-tracking camera fight the orbit.
-    const bool CoverView=PassLab && PlayCorner && !HasPick() && !(Contest.Special() && PickShot.slot>=0);
+    const bool CoverView=PassLab && FieldDefense() && (MatchClock.kickRun || !HasPick()) && !(Contest.Special() && PickShot.slot>=0);
     if(CoverView && Practice.phase!=Yard::PassPractice::Ready)
     {
         // The ball and receiver can pass behind the user without rotating

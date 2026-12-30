@@ -194,7 +194,9 @@ class AYardHUD : public AHUD
     int ControlSeat=0, RepCall=0, InputCase=0, DefenderReady=0;
     float FieldRange=0, RepTime=0;
     int CameraChoice[2]={FieldViews::Standard,FieldViews::Standard};
-    int FieldView() const {return GameFlow && !KickActive ? CameraChoice[PlayCorner?1:0] : FieldViews::Classic;}
+    // Kickoff teams keep their original roster slots when possession flips.
+    bool FieldDefense() const {return MatchClock.kickRun && !KickActive ? ControlSeat==1 : PlayCorner;}
+    int FieldView() const {return GameFlow && !KickActive ? CameraChoice[FieldDefense()?1:0] : FieldViews::Classic;}
     float FieldHeading() const {return FieldView()==FieldViews::Broadcast ? -90.f:ViewYaw;}
     float ViewNotice=0;
     void CycleFieldView(int Side,int Delta);

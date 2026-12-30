@@ -60,6 +60,33 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("TrainingCheck")) &&
         Test(Game.m[3].p.y>Game.spot+1,TEXT("CPU run"));
         Shot(TEXT("Defense"));
     }
+    if(F==359)
+    {
+        const auto Heading=Game.m[3].v.unit();
+        Game.m[8].p=Game.m[3].p-Heading*1.85f;
+        Game.m[8].v=Heading*7.5f;
+        Physical.Samples[8].Delta=0;
+    }
+    if(F==359 || F==366)PlayerOwner->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),
+        A,F==359?IE_Pressed:IE_Released,F==359?1.f:0.f,false,FPlatformTime::Cycles64()));
+    if(F==366)Test(Game.m[8].v.length()>7.3f,TEXT("holding A keeps pursuit speed"));
+    if(F==367)
+    {
+        const auto Heading=Game.m[3].v.unit();
+        Game.m[8].p=Game.m[3].p-Heading*1.55f;
+        Game.m[8].v=Heading*7.5f;
+        Movers[8].Yaw=FMath::RadiansToDegrees(FMath::Atan2(Heading.x,Heading.y));
+        Physical.Samples[8].Delta=0;
+    }
+    Tap(EKeys::Gamepad_FaceButton_Left,367);
+    if(F==369)Test(DuelMoves[1].Diving() && DuelMoves[1].Windup==4 && DuelMoves[1].Speed>9 &&
+                    DuelMoves[1].Axis.y>.85f,TEXT("X launches a closing dive from behind"));
+    if(F==370 && Physical.Socket>=0)
+    {
+        static int Frames=0;
+        if(++Frames<40 && Physical.Wrap.last<40 && !RepCall)--F;
+        else Test(Physical.Wrap.last>=40,TEXT("pursuit dive establishes live hold"));
+    }
     if(F==370){Game.m[8].down=1;RepCall=Yard::Tackle;Practice.ended=true;}
     if(F==373)Test(Training.points==200,TEXT("user tackle"));
     Tap(EKeys::Escape,377);Tap(Down,380);Tap(A,383);

@@ -197,7 +197,16 @@ void AYardHUD::Pursuit(float Dt)
             UE_LOG(LogTemp,Display,TEXT("Return block escort=%d pursuer=%d carrier=%d duration=%.2f"),
                 Guard,Joined,Game.carrier,Game.block[Guard].duration);
     }
-    const int Next=Return?Backfield.pursuer(Game,Old):
+    // A user diving from the second pursuit lane may already be flying
+    // independently. The live pair can sweep that pose until it lands.
+    const int User=UserSlot();
+    const auto& Solo=Physical.Recovery[User];
+    const bool Reaching=ControlSeat==1 && Old!=User && CoverMove.Diving() &&
+        !CoverMove.Landed() && !Solo.Ground && !Solo.Fade && !Solo.Released &&
+        Game.block[User].other<0 && Physical.Tick<0 &&
+        (Game.m[User].p-Game.m[Game.carrier].p).length()<2.15f &&
+        (Game.m[Old].p-Game.m[Game.carrier].p).length()>.95f;
+    const int Next=Reaching?User:Return?Backfield.pursuer(Game,Old):
         Backfield.nearest(Game,Game.carrier,DeepCorner.active,Old);
     const auto Near=(Game.m[Next].p-Game.m[Game.carrier].p).length();
     const auto Far=(Game.m[Old].p-Game.m[Game.carrier].p).length();
@@ -209,7 +218,7 @@ void AYardHUD::Pursuit(float Dt)
         (Physical.Tick>=12 && Physical.Recovering && !Physical.Grounded && Far>1.55f && Near<1.15f &&
          Physical.Result.Body[0].Hip[2]>.74f && !DuelMoves[0].Hurdling());
     if(Old!=Next && !Physical.Grounded && !Backfield.fumbled && Game.m[Next].down<=0 &&
-       !Physical.Recovery[Next].Active() &&
+       (Reaching || !Physical.Recovery[Next].Active()) &&
        ((!Physical.ProneFrames && Physical.Tick<0 && !DuelMoves[1].Kind) || FollowUp) &&
        (Contest.Beat<0 || Contest.Released) && !Contest.Racing)
     {
@@ -370,6 +379,11 @@ void AYardHUD::Traffic(float Dt)
         const bool RouteBump=!PassDuel() && !B.fumbled && !RepCall &&
             (Practice.phase==Yard::PassPractice::Reading || Practice.phase==Yard::PassPractice::Flight) &&
             ((Game.eligible(I) && Yard::defense(J)) || (Game.eligible(J) && Yard::defense(I)));
+        // An independent launch is marked fixed while the pair still tests
+        // its glove sweep. A second separation here pushes the runner past it.
+        if(Primary && PassDuel() && Physical.Socket>=0 && Physical.Tick<0 &&
+           DuelMoves[1].AirTick()>0 && !DuelMoves[1].Landed() && !RepCall && !B.fumbled &&
+           !Physical.Recovery[Physical.Actor[1]].Ground)continue;
         if(Primary && !RouteBump && !Released && !RepCall && !B.fumbled && Physical.Tick<0 &&
            (Physical.Socket>=0 || PassDuel()) && !Fixed[I] && !Fixed[J] &&
            (PassDuel() || Practice.phase==Yard::PassPractice::Reading || Game.passing) &&

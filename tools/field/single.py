@@ -290,7 +290,16 @@ class Single(Pair):
                                (kick or self.coverage or self.slam))
         self.wrap_until = 0
         self.wrap_attempt = self.live_controls and not (kick or self.coverage or self.slam)
+        # Distinguish chasing the runner from brushing across the flank.
+        # Only a measured touch can reach this path or form an anchor.
+        self.rear_wrap = bool(self.wrap_attempt and not (self.hurdles & 1) and
+                              velocity[0] @ normal < -max(1.7, .64*np.linalg.norm(velocity[0])) and
+                              velocity[1] @ normal < -1.5)
         self.squeeze = np.clip(.20+.80*self.strength,.78,1.48)
+        if self.wrap_attempt and self.rating is not None and not (self.hurdles & 1):
+            self.squeeze *= 1.04
+            if self.rear_wrap:
+                self.advantage = max(-1., self.advantage-.18)
         if self.drive_hit:
             self.squeeze *= 1.065
         elif self.reach_wrap:
@@ -386,7 +395,7 @@ class Single(Pair):
             # A shoulder can pinch the jersey while the hands close. Only
             # accept an actual pad/body contact, never a head or foot.
             diving = self.reach_wrap and self.tick < 26
-            if ((self.square or self.drive_hit or diving) and self.tick<8 and not self.grips and
+            if ((self.square or self.drive_hit or self.rear_wrap or diving) and self.tick<8 and not self.grips and
                 a in (1,4,7,10,20,30,23,33,40,48) and b-53 in (1,4,7,10,20,30,23,33)):
                 self.grips[2]=(a,b,*(d.xmat[i].reshape(3,3).T@(p-d.xpos[i]) for i in (a,b)))
                 self.square=False
@@ -396,14 +405,14 @@ class Single(Pair):
                 continue
             arm = int(b-53>=34)
             current[arm] = self.previous.get(arm,0)+1
-            required = 1 if diving or self.drive_hit else 2
+            required = 1 if diving or self.drive_hit or self.rear_wrap else 2
             if current[arm]>=required and arm not in self.grips:
                 def anchor(i):
                     return d.xmat[i].reshape(3,3).T @ (p-d.xpos[i])
                 self.hand_only=False
                 self.grips[arm] = (a,b,anchor(a),anchor(b))
                 if self.wrap_attempt:
-                    self.wrap_until = self.tick+(15 if diving else 9 if self.drive_hit else 5)
+                    self.wrap_until = self.tick+(19 if self.rear_wrap else 15 if diving else 9 if self.drive_hit else 5)
         self.previous = current
         if scan is None:
             floor=d.contact
@@ -443,7 +452,7 @@ class Single(Pair):
             if np.linalg.norm(gap)>.46 or np.linalg.norm(aim-d.xpos[shoulder])>.78:
                 continue
             push = 510*gap - 9*(d.cvel[wrist,3:]-d.cvel[shoulder,3:])
-            push *= min(self.squeeze,115/max(.01,np.linalg.norm(push))) * (1. if self.drive_hit or self.reach_wrap else 0.5)
+            push *= min(self.squeeze,115/max(.01,np.linalg.norm(push))) * (1. if self.drive_hit or self.reach_wrap or self.rear_wrap else 0.5)
             d.xfrc_applied[wrist,:3] += push
             d.xfrc_applied[shoulder,:3] -= push
 
@@ -732,6 +741,13 @@ class Single(Pair):
             # supply live intent, including zero on release. The recovery
             # motors follow it after separation without rewriting qvel.
             self.intent = cmd[4:6].copy()
+        # X may arrive a few frames after the first automatic touch. Accept
+        # the drive once, without re-probing or reviving a broken grip.
+        if (cmd[0]==4 and self.tick<12 and self.rear_wrap and not self.drive_hit and
+                not cmd[2] and cmd[9]>=8194 and (int(cmd[9])-2) & 8192 and self.downed[1]==999 and
+                (self.grips or self.tick-self.last_touch<=2)):
+            self.drive_hit=True
+            self.squeeze *= 1.065
         if cmd[0]==4 and flags & 16384 and self.live_controls and self.downed[0]==999:
             self.d.qvel[:2] += np.clip(cmd[6:8],-4.5,4.5)
             # A second impact must unload before a new balance window.

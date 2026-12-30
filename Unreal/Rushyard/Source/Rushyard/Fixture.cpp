@@ -197,17 +197,23 @@ void AYardHUD::FinishKick()
         LiveRun(K.winner,K.receiving);
         Backfield.interceptedBy=-1;
         Backfield.turn=1;
+        ViewPitch=29;
+        ChaseView=Aiming=false;
+        ChaseTurn=0;
+        ViewYaw=K.receiving?180.f:0.f;
         if(K.receiving!=PlayCorner)
         {
             const int Free=NearestSelectable(Game.ball,-1,PlayCorner);
             if(Free>=0)
             {
                 if(PlayCorner)UserCorner=Free;else Backfield.chosen=Free;
-                const auto To=Game.ball-Game.m[Free].p;
-                ViewYaw=FMath::RadiansToDegrees(FMath::Atan2(To.x,To.y));
+                if(FieldView()==FieldViews::Classic)
+                {
+                    const auto To=Game.ball-Game.m[Free].p;
+                    ViewYaw=FMath::RadiansToDegrees(FMath::Atan2(To.x,To.y));
+                }
             }
         }
-        else ViewYaw=K.receiving?180.f:0.f;
         FieldRange=0;
         Game.ctrl=UserSlot();
         return;

@@ -113,6 +113,21 @@ struct FDuelMove
         const float Distance=Gap.length();
         const float Lead=FMath::Clamp((Distance-.55f)/12.f,0.f,.23f);
         const auto Aim=(Gap+Target.v*Lead).unit();
+        // A trailing tackler needs closing speed even inside hit-stick range.
+        // Commit once, without following a runner who cuts after the plant.
+        const auto Along=Gap.unit();
+        const float Pace=Target.v.length();
+        const float Chase=Yard::Drive::dot(Tackler.v,Along);
+        if(!Chain() && Distance<3.5f && Pace>2.5f && Chase>1.5f &&
+           Yard::Drive::dot(Target.v,Along)>.68f*Pace &&
+           (Stick.length()<.2f || Yard::Drive::dot(Stick.unit(),Aim)>.45f))
+        {
+            const float Reach=FMath::Clamp((Distance-.55f)/4.f,.09f,.32f);
+            Begin(Dive,(Gap+Target.v*Reach).unit(),Tackler.v,ViewYaw,StartYaw);
+            Windup=4;
+            Speed=FMath::Clamp(7.9f+.45f*Chase,8.5f,11.6f);
+            return;
+        }
         if(Distance>1.95f || Chain())
         {
             if(Stick.length()<.2f)Stick=Aim;

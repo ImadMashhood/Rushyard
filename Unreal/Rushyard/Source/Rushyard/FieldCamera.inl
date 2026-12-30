@@ -3,7 +3,7 @@
 void AYardHUD::CycleFieldView(int Side,int Delta)
 {
     CameraChoice[Side]=FieldViews::step(CameraChoice[Side],Delta);
-    if(Side==int(PlayCorner))
+    if(Side==int(FieldDefense()))
     {
         FieldRange=0;
         ViewNotice=2.75f;
@@ -29,7 +29,7 @@ void AYardHUD::FrameField(float Dt,const FVector& Forward,FVector& Focus,float& 
     if(!Overview && (Practice.ended || Practice.phase==P::Miss))return;
     const bool Air=Game.passing && Practice.airborne && !Practice.ended;
     const bool Pocket=!PassDuel() && Practice.phase<=P::Flight;
-    const bool Cover=PlayCorner && !HasPick();
+    const bool Cover=FieldDefense() && (MatchClock.kickRun || !HasPick());
     const bool Close=Mode==FieldViews::Zoom;
     const bool Wide=Mode==FieldViews::Wide;
     const auto Point=[&](int Slot)

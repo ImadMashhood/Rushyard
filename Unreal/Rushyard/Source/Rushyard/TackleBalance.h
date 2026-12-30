@@ -58,7 +58,7 @@ inline bool shedOffline(Drive& g,int runner,int defender,bool diving,bool evadin
     const float edge=lo(1.f,speed/5.f)*(1.f-alignment);
     const float advantage=.46f*edge-.21f+.019f*tackleMatchup(g,runner,defender)+.037f*(speed-4.f)
                            -.055f*closing-.18f*alignment;
-    if(speed<1.25f || advantage+(evading?.16f:0.f)<(diving?.57f:.42f))return false;
+    if(speed<1.25f || advantage+(evading?.16f:0.f)<(diving?.60f:.45f))return false;
     r.v=r.v*limit(.81f-.035f*closing,.46f,.81f);
     r.contact=.18f;
     d.v={};
