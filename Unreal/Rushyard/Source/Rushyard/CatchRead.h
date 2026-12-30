@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Drive.h"
 
 namespace Yard
@@ -55,7 +56,7 @@ struct CatchRead
     static V brake(V gap,V velocity,float time,V steer,float dt)
     {
         const float distance=gap.length();
-        const float stopping=__builtin_sqrtf(2*24.f*distance);
+        const float stopping=std::sqrt(2*24.f*distance);
         const float speed=lo(8.35f,lo(stopping,distance/hi(.058f,time-.05f)));
         const V change=gap.unit()*speed+steer*.82f-velocity;
         const float accel=Drive::dot(change,velocity)<0?33.f:23.f;

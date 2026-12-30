@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "ReceiverFilm.h"
 #include "Drive.h"
 #include "BallMotion.h"
@@ -166,7 +167,7 @@ struct PassPractice : BallMotion
         {
             // Pause briefly for the handoff, then run a swing into the flat.
             const float t=hi(0,time-swingStart);
-            const float s=lo(14.f,7.6f*(t-.32f*(1-__builtin_expf(-t/.32f))));
+            const float s=lo(14.f,7.6f*(t-.32f*(1-std::exp(-t/.32f))));
             return swingOrigin+V{-side*.88f*s,.46f*s};
         }
         const int route=conceptFor(player);
@@ -174,7 +175,7 @@ struct PassPractice : BallMotion
         static constexpr V after[]={{0,1},{-0.76f,.65f},{1,.04f},{-1,.06f},
             {-.62f,.785f},{.48f,.877f},{-.23f,-.60f},{-.98f,.19f}};
         static constexpr float finish[]={36,29,14,32,36,30,17,25};
-        const float s=lo(finish[route],7.95f*(time-.32f*(1-__builtin_expf(-time/.32f))));
+        const float s=lo(finish[route],7.95f*(time-.32f*(1-std::exp(-time/.32f))));
         const float turn=s-cut[route];
         const float beyond=turn<-1?0:turn>1?turn:.25f*(turn+1)*(turn+1);
         const float sign=player==2?-side:side;
@@ -285,7 +286,7 @@ struct PassPractice : BallMotion
         for(int i=0;i<12;++i) t=seconds((target(hand,g.clock+t)-hand).length());
         // Align the intended meeting with a physics tick. The receiver
         // may choose a different interception time after the ball leaves.
-        t=__builtin_ceilf(t*60)/60.f;
+        t=std::ceil(t*60)/60.f;
         g.aim=target(hand,g.clock+t);
         const float depthFactor=limit(((g.aim-hand).length()-9.f)/16.f,0,1);
         targetZ=type==Bullet?1.41f:type==Touch?1.48f+.10f*depthFactor:1.54f+.21f*depthFactor;
@@ -303,7 +304,7 @@ struct PassPractice : BallMotion
             intent=AutoCatch;
             t=.65f;
             const float angle=(grid/RushCatch::Window::Forms%RushCatch::Window::Sectors)*.7853981634f;
-            V direction{__builtin_sinf(angle),__builtin_cosf(angle)};
+            V direction{std::sin(angle),std::cos(angle)};
             targetZ=RushCatch::Window::ReviewHeight[grid%RushCatch::Window::Forms];
             g.aim=path(g.clock+t)+direction*.5f;
             g.from=g.ball=hand=g.aim+direction*13.f;
@@ -335,7 +336,7 @@ struct PassPractice : BallMotion
     V landingPoint(const Drive& g) const
     {
         const float drop=hi(0,launchZ-Turf);
-        return g.from+velocity*((vz+__builtin_sqrtf(vz*vz+2*Gravity*drop))/Gravity);
+        return g.from+velocity*((vz+std::sqrt(vz*vz+2*Gravity*drop))/Gravity);
     }
     void planCatch(const Drive& g)
     {
@@ -452,7 +453,7 @@ struct PassPractice : BallMotion
         discard=false; loose=chasing=true; tipped=swat || tipped; dropped=!swat;read={}; shortPass=false;
         deflection(velocity,speed,lift);
         lastImpact=originTime=g.travel;g.from=g.ball;launchZ=g.z;velocity=speed;vz=lift;
-        g.duration=g.travel+(lift+__builtin_sqrtf(lift*lift+2*Gravity*hi(0,g.z-Turf)))/Gravity;
+        g.duration=g.travel+(lift+std::sqrt(lift*lift+2*Gravity*hi(0,g.z-Turf)))/Gravity;
         g.aim=pointAt(g,g.duration);
         intent=AutoCatch;jump=0;
         catchTime=g.travel;meet=g.ball;contactShift=correction;

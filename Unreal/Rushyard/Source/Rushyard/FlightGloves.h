@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Cornerback.h"
 #include "AirDivePlan.h"
 
@@ -13,7 +14,7 @@ struct FlightGloves
         Gap operator-(Gap b) const {return {xy-b.xy,z-b.z};}
         Gap operator+(Gap b) const {return {xy+b.xy,z+b.z};}
         Gap operator*(float t) const {return {xy*t,z*t};}
-        float distance() const {return __builtin_sqrtf(dot(*this));}
+        float distance() const {return std::sqrt(dot(*this));}
     };
     struct AirSweep
     {
@@ -97,7 +98,7 @@ struct FlightGloves
         if(c<=0)return 0;
         const float b=a.dot(v), q=v.dot(v), det=b*b-q*c;
         if(b>=0 || q<.0000001f || det<0)return 2;
-        return (-b-__builtin_sqrtf(det))/q;
+        return (-b-std::sqrt(det))/q;
     }
     int first(int falling) const
     {

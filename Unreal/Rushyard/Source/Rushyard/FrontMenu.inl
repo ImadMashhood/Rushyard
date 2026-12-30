@@ -357,7 +357,7 @@ void AYardHUD::DrawFront()
         auto Identity=[&](int R){return Draft?PoolPage*10+R:PendingSquads.pool[0][Picking?R:PendingSquads.starter[0][Unit][R]];};
         for(int R=0;R<Total;++R)
         {
-            const int Id=Identity(R),Owner=PendingSquads.owner(Id);
+            const int Id=Identity(R),RosterOwner=PendingSquads.owner(Id);
             FString Label=Draft?FString::Printf(TEXT("#%02d"),Yard::Players[Id/10][Id%10].jersey):Picking?FString():FString(UTF8_TO_TCHAR(Yard::MatchSquads::Roles[Unit][R]));
             if(Picking)
             {
@@ -372,7 +372,7 @@ void AYardHUD::DrawFront()
             Caption(UTF8_TO_TCHAR(Yard::NativePosition[Id]),Draft?762:773,Y,18,C,true);
             if(Draft)
             {
-                if(Owner>=0)Caption(Owner?TEXT("CPU"):TEXT("YOURS"),888,Y,20,MenuRow==R?Coal:Gold,true);
+                if(RosterOwner>=0)Caption(RosterOwner?TEXT("CPU"):TEXT("YOURS"),888,Y,20,MenuRow==R?Coal:Gold,true);
                 else Caption(TEXT("AVAILABLE"),888,Y,18,MenuRow==R?Coal:Volt,true);
             }
             else if(Picking)

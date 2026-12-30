@@ -49,8 +49,8 @@ void react(int i, V push, bool low, float strength, float pad=0)
     // Keep this estimate independent of render-rate IK and animation LOD.
     float strideWeight=limit(speed/6.f,0,1);
     const float footCycle=supportPhase[i]*6.28318531f;
-    r.input[3]=strideWeight*.86f*__builtin_cosf(footCycle);
-    r.input[4]=-strideWeight*.79f*__builtin_cosf(footCycle-1.12f);
+    r.input[3]=strideWeight*.86f*FMath::Cos(footCycle);
+    r.input[4]=-strideWeight*.79f*FMath::Cos(footCycle-1.12f);
     r.input[5]=limit(speed/8.f,0,1);
     r.drift=r.drift+net*.86f;
     r.pad=pad;

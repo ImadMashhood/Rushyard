@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "Drive.h"
 #include "Perimeter.h"
 
@@ -20,14 +21,14 @@ struct BallMotion
     {
         // Support function for a prolate spheroid. A vertical ball contacts
         // the turf with its centre higher than one lying across the grass.
-        const float s=__builtin_sinf(tumble*Rad);
-        return s==0 ? Radius : __builtin_sqrtf(Radius*Radius+(Nose*Nose-Radius*Radius)*s*s);
+        const float s=std::sin(tumble*Rad);
+        return s==0 ? Radius : std::sqrt(Radius*Radius+(Nose*Nose-Radius*Radius)*s*s);
     }
     void resetMotion(){*this={};}
     void pointAxis(V v,float vertical)
     {
-        yaw=__builtin_atan2f(v.x,v.y)/Rad;
-        tumble=__builtin_atan2f(vertical,v.length())/Rad;
+        yaw=std::atan2(v.x,v.y)/Rad;
+        tumble=std::atan2(vertical,v.length())/Rad;
     }
     void flight(float dt)
     {
@@ -58,9 +59,9 @@ struct BallMotion
     {
         ++count;
         const float speed=v.length(), fall=hi(0,-up);
-        const float s=__builtin_sinf(tumble*Rad), c=__builtin_cosf(tumble*Rad);
+        const float s=std::sin(tumble*Rad), c=std::cos(tumble*Rad);
         const float nose=mag(s);
-        const V axis{__builtin_sinf(yaw*Rad),__builtin_cosf(yaw*Rad)};
+        const V axis{std::sin(yaw*Rad),std::cos(yaw*Rad)};
         const V across{axis.y,-axis.x};
         // Lever arm from centre to the eccentric turf contact, projected
         // onto the plane. A transverse slip reverses with the spiral.
@@ -74,7 +75,7 @@ struct BallMotion
         const float hop=fall*stiffness+mag(axial)*nose*(count==1?.16f:.055f);
         const float kick=limit(.19f*fall*bias,-1.75f,1.75f);
         v=axis*(axial*(.79f-.28f*nose)+kick-.13f*turn)
-           +across*(lateral*.87f-(slip<0?-friction:friction)+.09f*fall*nose*__builtin_sinf(spiral*Rad));
+           +across*(lateral*.87f-(slip<0?-friction:friction)+.09f*fall*nose*std::sin(spiral*Rad));
         up=lo(6.f,hop);
         // Rotation can redirect energy but cannot accelerate the ball on
         // successive rebounds, even under fast spiral or low-incidence hits.
@@ -82,7 +83,7 @@ struct BallMotion
         const float ratio=budget*budget*(fall*fall+speed*speed)/hi(.00001f,up*up+Drive::dot(v,v));
         if(ratio<1)
         {
-            const float scale=__builtin_sqrtf(ratio);
+            const float scale=std::sqrt(ratio);
             v=v*scale;up*=scale;
         }
         rollRate=limit(rollRate*.51f+fall*bias*61-axial*(17+22*nose),-1080.f,1080.f);
@@ -95,10 +96,10 @@ struct BallMotion
     {
         // Smoothly flatten the long axis. Friction drains lateral slip
         // while laces continue rotating with the remaining roll distance.
-        const float flat=180.f*__builtin_roundf(tumble/180.f);
+        const float flat=180.f*std::round(tumble/180.f);
         rollRate+=(-190*(tumble-flat)-22*rollRate)*dt;
         yawRate*=hi(0,1-5*dt);
-        const V across{__builtin_cosf(yaw*Rad),-__builtin_sinf(yaw*Rad)};
+        const V across{std::cos(yaw*Rad),-std::sin(yaw*Rad)};
         const float speed=v.length();
         const float drag=2.4f+1.8f*speed;
         v=v*hi(0,1-drag*dt/hi(.0001f,speed));
