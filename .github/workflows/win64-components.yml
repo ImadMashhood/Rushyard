@@ -1,0 +1,37 @@
+name: Verify Win64 multiplayer and SOMA components
+on:
+  push:
+    branches: [build/pileup-win64-check]
+permissions:
+  contents: read
+jobs:
+  components:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/field
+            tools/match-link
+            art/Field/Controller
+            Training/releases/tackle-01
+            Unreal/Rushyard/Source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and test native recovery
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+          python -m pip install --only-binary=:all: --require-hashes -r tools\field\requirements-win64.lock || exit /b 1
+          python tools\field\fast_scan.py || exit /b 1
+          python tools\field\recover_step.py || exit /b 1
+          python tools\field\test_settled_recovery.py || exit /b 1
+          python tools\field\test_live_tackles.py || exit /b 1
+      - name: Compile and test relay
+        shell: cmd
+        run: |
+          cargo build --locked --release --manifest-path tools\match-link\Cargo.toml --target-dir tools\match-link\target || exit /b 1
+          python tools\match-link\check.py || exit /b 1
