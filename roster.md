@@ -1,6 +1,6 @@
 # National Dogfighter's Football Association
 
-[All 218 player aliases](aliases.md) · [Search and filter rosters](players.html)
+[All 378 player aliases](aliases.md) · [Search and filter rosters](players.html)
 
 **Commissioner** — Micheal Dick
 
