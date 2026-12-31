@@ -168,14 +168,29 @@ class RecoveryPool:
             sim.landing.rising.clear()
             sim.landing.active[:] = False
             sim.raw_control = None
+            sim.light_ticks = 0
         sim = self.active[actor]
+        # The hold field is only used on launch. On continuation -1 is a
+        # per-tick permit from the field predictor. Fail closed on a new body.
+        continuation = not mode and sim.phase >= 9
+        sim.cpu_background = (continuation and cmd[6] == -3
+                              and (not sim.passive_fall or sim.landing.active[0]))
+        sim.allow_light = sim.cpu_background or (continuation and cmd[6] == -1
+                           and sim.ground_ticks >= 6 and sim.landing.active[0])
+        # Keep the current body, rise clock and floor contacts on a second
+        # collision. Advance the motor even between normal decision ticks.
+        sim.rise_hit = (continuation and cmd[6] == -2
+                        and (not sim.passive_fall or sim.landing.active[0]))
+        if sim.rise_hit:
+            sim.d.qvel[:2] += np.clip(cmd[3:5], -3., 3.)
+            mj.mj_forward(sim.m, sim.d)
         sim.defer_step = self.native is not None
         sim.phase += 1
         # Active pair contact stays at 480 Hz. Independent recovery worlds
         # have no cross-body contacts. Reduce substeps under pile-up load
         # once the pads settle, keeping motor policy and output at full rate.
         sim.half_steps = count >= 3 and sim.ground_ticks >= 6
-        if sim.defer_step and sim.landing.active[0] and sim.phase>9:
+        if sim.defer_step and sim.landing.active[0] and sim.phase>9 and not (sim.allow_light or sim.light_ticks or sim.rise_hit):
             # After the first rise frame there is no more launch, input
             # tracking, or impulse work. Keep both support solves per tick.
             sim.tick = sim.phase

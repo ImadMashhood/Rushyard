@@ -35,7 +35,10 @@ def main():
         os.environ['OMP_NUM_THREADS'] = os.environ['OPENBLAS_NUM_THREADS'] = '1'
         sys.path.insert(0, str(base))
         from contact import serve
-        serve(pipe, cuda=False, possession=True, verify=True)
+        cuda = '--cuda' in sys.argv[4:]
+        if '--study' in sys.argv[4:]:
+            os.environ['RUSH_WORKER_TIMING'] = '1'
+        serve(pipe, cuda=cuda, possession=True, require_cuda=cuda, verify=True)
     except Exception:
         traceback.print_exc()
         sys.exit(1)

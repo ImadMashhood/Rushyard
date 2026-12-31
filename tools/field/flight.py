@@ -23,6 +23,10 @@ class Flight(Pair):
         self.raw_control=None
         self.independent=independent
         self.half_steps=False
+        self.light_ticks=0
+        self.allow_light=False
+        self.cpu_background=False
+        self.rise_hit=False
         self.defer_step=False
         self.passive_fall=False
         self.helmet=self.m.body("p0_Head").id
@@ -132,20 +136,42 @@ class Flight(Pair):
         if rise is not None:
             rise.prepare(self,self.landing.goal[0])
         # Keep inference at 30 Hz and integrate the joints at 480 Hz.
-        if new.any() or self.raw_control is None or self.tick%2==0:
+        # Keep the same MuJoCo world, joints, ground reactions and rise
+        # clock. A safe late rise fades the neural residual over six steps.
+        # A threat forces fresh inference immediately, even on an odd tick.
+        light = (self.independent and self.allow_light and not self.rise_hit
+                 and (self.cpu_background or (rise is not None and rise.elapsed > 12))
+                 and self.raw_control is not None and not new.any())
+        wake = self.rise_hit or (self.light_ticks > 0 and not light)
+        self.light_ticks = min(6,self.light_ticks+1) if light else 0
+        if not light and (wake or new.any() or self.raw_control is None or self.tick%2==0):
             yield self, self.landing if rise is not None else None
             self.raw_control=self.d.ctrl.copy()
         elif self.independent:
             yield None
         if not self.independent or rise is None:
-            self.d.ctrl[:]=.52*self.raw_control+.48*track[:,7:].ravel()
+            # Independent misses keep their authored fall target and the
+            # physical floor. Do not touch the main solver's arithmetic.
+            if light:
+                w=.52*(1.-self.light_ticks/6.)
+                self.d.ctrl[:]=w*self.raw_control+(1.-w)*track[:,7:].ravel()
+            else:
+                self.d.ctrl[:]=.52*self.raw_control+.48*track[:,7:].ravel()
         if rise is not None:
-            self.d.ctrl[:52]=.27*self.raw_control[:52]+.73*self.landing.goal[0]
+            if light:
+                w=.27*(1.-self.light_ticks/6.)
+                self.d.ctrl[:52]=w*self.raw_control[:52]+(1.-w)*self.landing.goal[0]
+            else:
+                self.d.ctrl[:52]=.27*self.raw_control[:52]+.73*self.landing.goal[0]
         elif solo and phase[0]>9:
             # Damp the pitch impulse and tuck the knees as the pads land.
             v[0,3:6]=np.clip(v[0,3:6]*.88,-3.,3.)
             if phase[0]>=20:
-                self.d.ctrl[36:52]=.8*track[0,43:59]+.2*self.raw_control[36:52]
+                if light:
+                    w=.2*(1.-self.light_ticks/6.)
+                    self.d.ctrl[36:52]=(1.-w)*track[0,43:59]+w*self.raw_control[36:52]
+                else:
+                    self.d.ctrl[36:52]=.8*track[0,43:59]+.2*self.raw_control[36:52]
         substeps=8
         if self.independent:
             substeps=4 if self.half_steps else 8

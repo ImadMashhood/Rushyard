@@ -103,7 +103,7 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("FieldCameraCheck")) &&
     }
     if(Frame==313){LoadPreferences();PassReset(true);}
     Tap(EKeys::Escape,317);
-    Tap(EKeys::Down,321);Tap(EKeys::Down,324);Tap(EKeys::Enter,327);
+    Tap(EKeys::Down,321);Tap(EKeys::Enter,327);
     if(Frame==342){Expect(Overlay==EOverlay::Settings,TEXT("camera settings menu"));Take(TEXT("Lens-Settings"));}
     if(Frame==349)
     {

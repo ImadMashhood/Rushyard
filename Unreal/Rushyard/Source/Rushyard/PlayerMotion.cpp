@@ -110,6 +110,11 @@ static FRunTrial& MotionTrial()
 // Keep the per-athlete pose solver optimized in packaged Windows builds.
 void AYardHUD::AnimatePlayers(float Dt,bool Defer)
 {
+    if(Physical.CpuLocal)
+    {
+        Physical.ProtectedUser=UserSlot();
+        Physical.ProtectLoose=Backfield.fumbled || (PassLab && Practice.loose);
+    }
     for(int I=0;I<16;++I)
     {
         auto& S=Equipment.Suit[I];
@@ -261,6 +266,12 @@ void AYardHUD::FinishPairMotion(bool Playable,bool Contesting,bool WasHit)
 
 void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddling,bool TrialActive)
 {
+    // The deferred pair may have changed possession since its request.
+    if(Physical.CpuLocal)
+    {
+        Physical.ProtectedUser=UserSlot();
+        Physical.ProtectLoose=Backfield.fumbled || (PassLab && Practice.loose);
+    }
     auto& Trial=MotionTrial();
     const auto& Performance=Personality.now;
     float GloveShow=0;
@@ -2628,8 +2639,34 @@ void AYardHUD::PoseEquipment(int I)
 
 // Both locally animated players and received poses must skin the print
 // against the same torso bones. No extra network data is required.
+void AYardHUD::FlushShirts()
+{
+    TGuardValue<bool> Immediate(DeferShirts,false);
+    // Use the final view after camera cuts, possession changes and guest snapshots.
+    // Test the animated chest with room for both sleeves and a frame of motion.
+    const FVector Eye=Follow->GetActorLocation(), Axis=Follow->GetActorForwardVector();
+    int Updated=0,Behind=0;
+    for(int I=0;I<Yard::lineupSize();++I)
+    {
+        const uint32 Bit=1u<<I;
+        if(!(DirtyShirts&Bit))continue;
+        const auto* Body=Bodies[I];
+        if(!Body || !Body->IsVisible()){DirtyShirts&=~Bit;continue;}
+        const auto& Bones=Body->GetComponentSpaceTransforms();
+        if(!Bones.IsValidIndex(JointIndex[14]))continue;
+        const FVector Chest=Body->GetComponentTransform().TransformPosition(Bones[JointIndex[14]].GetLocation());
+        if(FVector::DotProduct(Chest-Eye,Axis)<-150.){++Behind;continue;}
+        SkinShirt(I,Bones);
+        ++Updated;
+    }
+    static const bool Study=FParse::Param(FCommandLine::Get(),TEXT("ShirtStudy"));
+    if(Study)UE_LOG(LogTemp,Display,TEXT("Shirts updated=%d behind=%d"),Updated,Behind);
+}
+
 void AYardHUD::SkinShirt(int I,TConstArrayView<FTransform> PoseBones)
 {
+    if(DeferShirts){DirtyShirts|=1u<<I;return;}
+    DirtyShirts&=~(1u<<I);
     const auto Relative=[&](int J)
     {
         return (RefLocal[J]*ParentBind[J]).Inverse()*PoseBones[JointIndex[J]];

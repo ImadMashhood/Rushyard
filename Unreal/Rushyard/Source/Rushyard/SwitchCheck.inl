@@ -399,6 +399,17 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
         Replica.Id=(Replica.Id+1)%10;
         RoomApply();
         TestCamera(Print[0]->IsVisible() && KitIDs[0]==Replica.Id,TEXT("guest restores new player's jersey"));
+        // Exercise the actual presentation barrier. Off-camera work stays
+        // dirty, then the latest pose must be ready on the first visible frame.
+        const auto ViewBefore=Follow->GetActorTransform();
+        const auto ChestAt=Bodies[0]->GetComponentLocation();
+        Follow->SetActorLocationAndRotation(ChestAt+FVector(1000,0,0),FRotator::ZeroRotator);
+        FlushShirts();
+        TestCamera(!DeferShirts || (DirtyShirts&1u),TEXT("behind-camera print stays pending"));
+        Follow->SetActorLocation(ChestAt-FVector(1000,0,0));
+        FlushShirts();
+        TestCamera(!(DirtyShirts&1u),TEXT("camera reentry updates jersey"));
+        Follow->SetActorTransform(ViewBefore);
         FVector PreviousInk[6]{};
         for(int S=0;S<6;++S)
             if(Shirt[0][S].Deformed.Num())PreviousInk[S]=Shirt[0][S].Deformed[0];
@@ -406,6 +417,9 @@ if(GameFlow && FParse::Param(FCommandLine::Get(),TEXT("SwitchCheck")) &&
         Spine.AddToTranslation(FVector(8,0,0));
         Replica.Bones[12].Store(Spine);
         RoomApply();
+        Follow->SetActorLocationAndRotation(ChestAt-FVector(1000,0,0),FRotator::ZeroRotator);
+        FlushShirts();
+        Follow->SetActorTransform(ViewBefore);
         for(int S=0;S<6;++S)
         {
             const auto* Section=Print[0]->GetProcMeshSection(S);

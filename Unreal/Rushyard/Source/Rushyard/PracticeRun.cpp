@@ -435,6 +435,14 @@ void AYardHUD::Traffic(float Dt)
         const bool Brush=Direct && Touch.brush;
         const auto N=Entry.depth>0?Entry.normal:Direct?Touch.normal:Gap.length()>.005f?Gap.unit():B.havePrior && Prior.length()>.005f?Prior.unit():Yard::V{1,0};
         const float Depth=Direct?FMath::Min(.125f,Touch.depth):Core;
+        if(!Iter && !Brush && Physical.Adaptive)
+        {
+            // A real pad hit during a previously assisted rise re-engages the
+            // same independent world without stealing the carrier's tackle.
+            const float Approach=Yard::Drive::dot(A.v-D.v,N);
+            Physical.Recovery[I].OnRiseHit(N*(-1.f),Approach);
+            Physical.Recovery[J].OnRiseHit(N,Approach);
+        }
         if(Fixed[I] && Fixed[J])
         {
             // Keep paired bodies in the same simulation. Only translate

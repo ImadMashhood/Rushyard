@@ -516,15 +516,50 @@ void AYardHUD::ClearSightline()
     }
 }
 
+#include "CpuPresentation.inl"
+
 void AYardHUD::Tick(float DT)
 {
+    if(CpuFrames.Drawn) DrawCpuPose(1.f);
     Super::Tick(DT);
     ProfileContactFrame();
 #if PLATFORM_WINDOWS
     if(!Physical.CheckWorker())return;
+#elif PLATFORM_LINUX
+    // Explicit CPU trials must not silently benchmark the fallback after a disconnect.
+    static const bool RequireCpu=FParse::Param(FCommandLine::Get(),TEXT("CpuFirst")) ||
+        FParse::Param(FCommandLine::Get(),TEXT("CpuBaseline"));
+    if(RequireCpu && Physical.Socket<0)
+    {
+        UE_LOG(LogTemp,Error,TEXT("SOMA Linux CPU trial lost its worker"));
+        FPlatformMisc::RequestExitWithStatus(false,1);
+        return;
+    }
 #endif
     if (!Follow || !PlayerOwner)
         return;
+    static const bool FullShirts=FParse::Param(FCommandLine::Get(),TEXT("FullShirts"));
+    DeferShirts=!FullShirts;
+    ON_SCOPE_EXIT { DeferShirts=false; if(DirtyShirts)FlushShirts(); };
+    // Limit this experiment to the local live broadcast. Networked matches
+    // continue to use the original host clock and recovery eligibility.
+    Physical.CpuLocal=Physical.CpuMode && !MatchNet.Active() && !Training.active() &&
+        !OneFrames && !OneCheck && !PassFilm && !KickActive;
+    bool ShowCpuPose=false;
+    ON_SCOPE_EXIT
+    {
+        auto& F=CpuFrames;
+        if(!Physical.CpuLocal || !ShowCpuPose || Physical.Socket<0 || Game.serial!=F.Key.Play ||
+           Game.phase!=Yard::Live || Game.carrier!=F.Key.Carrier || Game.passing || Backfield.fumbled ||
+           F.Key.Runner!=Physical.Actor[0] || F.Key.Stopper!=Physical.Actor[1] ||
+           F.Key.Help!=Physical.Helper || Physical.Tick!=F.Key.Step || HaveContactFrame ||
+           BigHit.Active() || PickShot.active() || Backfield.highlight>0)
+        {
+            F.Valid=false;
+            F.Key={};
+        }
+        else if(F.Valid) DrawCpuPose(RushCpu::Fraction(FPlatformTime::Seconds()-F.Start));
+    };
     if(Physical.Contact.Pending)
     {
         // The process runs the full solver while Unreal presents the last
@@ -532,18 +567,21 @@ void AYardHUD::Tick(float DT)
         auto& D=DeferredDuel;
         if(!Physical.ContactReady())
         {
-            D.Elapsed+=DT;
+            ShowCpuPose=Physical.Contact.Pending;
+            if(Physical.Contact.Pending) D.Elapsed+=DT;
+            else D={};
             return;
         }
         static const bool Timing=FParse::Param(FCommandLine::Get(),TEXT("DrillTiming"));
         if(Timing)UE_LOG(LogTemp,Display,TEXT("PairCommit tick=%d latency=%.3f"),Physical.Tick+1,
             (FPlatformTime::Seconds()-Physical.Contact.Started)*1000.);
         Physical.FinishOne(Game);
-        if(Physical.Socket<0)return;
+        if(Physical.Socket<0){D={};return;}
         if(Physical.Tick>=0)for(int J:Physical.Actor)if(J>=0)Physical.Recovery[J]={};
         FinishPairMotion(D.Playable,D.Contesting,D.WasHit);
         PosePlayers(1.f/60,D.Ready,D.Dead,D.Reset,D.Huddling,D.TrialActive);
         FinishDuel(D.Runner,D.Stopper,D.WasResumed,false);
+        if(Physical.CpuLocal)SaveCpuPose();
         DT+=D.Elapsed;
         D={};
     }
@@ -598,6 +636,7 @@ void AYardHUD::Tick(float DT)
     if(GameFlow && CallTick(DT))return;
     if(KickActive || MatchClock.screen!=Yard::MatchRules::Field)return;
     OneTick(DT);
+    ShowCpuPose=true;
 }
 
 void AYardHUD::UpdateKit(int I)

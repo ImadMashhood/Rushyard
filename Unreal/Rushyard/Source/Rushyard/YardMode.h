@@ -28,6 +28,7 @@
 #include "SpecialTeams.h"
 #include "MatchRules.h"
 #include "ExpressionPlan.h"
+#include "CpuTackle.h"
 #include "YardMode.generated.h"
 
 class UProceduralMeshComponent;
@@ -217,6 +218,15 @@ class AYardHUD : public AHUD
         bool Ready=false,Dead=false,Reset=false,Huddling=false,TrialActive=false;
         float Elapsed=0;
     } DeferredDuel;
+    struct FCpuFrames
+    {
+        FContactPicture Before,After;
+        RushCpu::FrameKey Key;
+        double Start=0;
+        bool Valid=false,Drawn=false;
+    } CpuFrames;
+    void SaveCpuPose();
+    void DrawCpuPose(float T);
     void ProfileContactFrame();
     float Shake = 0;
     int FocusTeam = 0;
@@ -227,6 +237,10 @@ class AYardHUD : public AHUD
         TArray<FVector> Bind, Deformed;
     };
     FShirtPatch Shirt[16][6];
+    // Presentation only. Never replicate camera-dependent visibility.
+    uint32 DirtyShirts=0;
+    bool DeferShirts=false;
+    void FlushShirts();
     void SkinShirt(int I,TConstArrayView<FTransform> PoseBones);
     TArray<uint8> Letters, Badges;
     UProceduralMeshComponent *HelmetMark[16]{};

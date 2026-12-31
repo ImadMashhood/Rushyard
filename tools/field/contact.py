@@ -3,6 +3,8 @@ Each packet advances the shared MuJoCo world to an absolute 60 Hz tick.
 Only the two entry poses are kinematic. Thereafter only forces change motion.
 """
 import argparse
+from concurrent.futures import Future, ThreadPoolExecutor
+from threading import get_ident
 from contextlib import contextmanager
 from functools import lru_cache
 import os
@@ -549,10 +551,86 @@ def serve(path,cuda,possession=False,require_cuda=False,verify=False):
     return serve_ready(path, pair, verified, possession)
 
 
+class JointInference:
+    """Optional CPU experiment for one pair and one independent batch.
+
+    A controller can skip a neural decision on any step. Both lanes must
+    signal completion even on a skipped decision or a failed simulation.
+    Never wait for input from a later game tick.
+    """
+    def __init__(self, net):
+        self.net = net
+        self.main = get_ident()
+        self.active = False
+        self.merged = 0
+
+    def run(self, keys, feed):
+        if not self.active or keys != ['joint_pos_targets']:
+            return self.net.run(keys, feed)
+        if get_ident() != self.main:
+            self.request.set_result(feed)
+            reply = self.answer.result()
+            return [reply] if reply is not None else self.net.run(keys, feed)
+        extra = self.request.result()
+        if extra is None:
+            return self.net.run(keys, feed)
+        split = len(feed['current_ground_heights'])
+        combined = {key: np.concatenate((row, extra[key])) for key, row in feed.items()}
+        result = self.net.run(keys, combined)[0]
+        self.answer.set_result(result[split:])
+        self.merged += 1
+        return [result[:split]]
+
+    def rise(self, pool, rows):
+        try:
+            return pool.batch(rows)
+        finally:
+            if not self.request.done():
+                self.request.set_result(None)
+
+
+def paired_step(pair, raw, executor, write):
+    """Op 9 carries a tick of an existing pair and independent rises only."""
+    split = (1+361)*4
+    if not (split+4 < len(raw) <= split+4+16*181*4) or (len(raw)-split-4)%(181*4):
+        raise ValueError("invalid parallel packet length")
+    cmd = np.frombuffer(raw,dtype='<f4')
+    if cmd[1]!=4 or cmd[362]!=7 or int(cmd[13]) & 65536 or not np.isfinite(cmd).all():
+        raise ValueError("expected continuing pair and recoveries")
+    rows = cmd[363:].reshape(-1,181)
+    for row in rows:
+        sim = pair.recoveries.active.get(int(row[1]))
+        if row[0]!=6 or row[2]!=0 or sim is None or sim.phase<9 or not sim.landing.active[0]:
+            raise ValueError("recovery needs a current launch or tracking pose")
+    # Only this thread writes the pipe. Always join before a session reset,
+    # including on disconnect. Never queue a second pending batch.
+    joint = pair.net if isinstance(pair.net, JointInference) else None
+    if joint:
+        joint.request, joint.answer = Future(), Future()
+        joint.active = True
+        result = executor.submit(joint.rise, pair.recoveries, rows)
+    else:
+        result = executor.submit(pair.recoveries.batch, rows)
+    try:
+        state = pair.packet(raw[4:split])
+        write(state.tobytes())
+    finally:
+        if joint:
+            joint.active = False
+            if not joint.answer.done():
+                joint.answer.set_result(None)
+        recovery = result.result()
+    write(recovery.tobytes())
+    return state
+
+
 def serve_ready(path, pair, verified, possession):
     # Compile both collision profiles before the time-limited game socket
     # opens. Toggling between side and live views never recompiles a model.
     from single import Single
+    if verified < 0 and os.getenv("RUSH_FUSE") == "1":
+        pair.net = JointInference(pair.net)
+        print("Experimental combined inference enabled", flush=True)
     pair.singles={match:Single(pair.net,match=match) for match in (False,True)}
     from fast_scan import scan_pairs
     print('SOMA native scan', bool(scan_pairs), flush=True)
@@ -563,7 +641,7 @@ def serve_ready(path, pair, verified, possession):
     pair.recoveries=RecoveryPool(pair.net, reserve=16 if possession else 2)
     if possession:
         pair.receiver=Pair(pair.net,world(2,knee_pads))
-    with packet_listener(path) as accept:
+    with packet_listener(path) as accept, ThreadPoolExecutor(max_workers=1,thread_name_prefix='rise') as executor:
         print('READY',flush=True)
         profile = os.getenv('RUSH_WORKER_TIMING') == '1'
         # Keep the warmed worker alive if the game retires a connection.
@@ -575,13 +653,28 @@ def serve_ready(path, pair, verified, possession):
                     write = conn.send_bytes if os.name == 'nt' else conn.sendall
                     while raw:=read(16384):
                         t = time.perf_counter()
-                        if verified and raw == b'\x00\x00\x00\x41\x00\x00\x80\x3f':
-                            write(np.array([8,1,verified],dtype='<f4').tobytes())
+                        cmd = np.frombuffer(raw,dtype='<f4')
+                        if verified and cmd.size==2 and cmd[0]==8 and (cmd[1] in (1,2) or (verified<0 and cmd[1]==3)):
+                            write(np.array([8,cmd[1],verified],dtype='<f4').tobytes())
                             continue
-                        out = pair.packet(raw)
-                        write(out.tobytes())
+                        if not cmd.size:
+                            raise ValueError("empty command")
+                        op = int(cmd[0])
+                        if op==9:
+                            if verified>=0:
+                                raise ValueError("parallel processing requires CPU inference")
+                            out = paired_step(pair,raw,executor,write)
+                        else:
+                            out = pair.packet(raw)
+                            write(out.tobytes())
                         if profile:
-                            op = int(np.frombuffer(raw, '<f4', count=1)[0])
+                            if op==9 and isinstance(pair.net,JointInference):
+                                print("Merged decisions",pair.net.merged,flush=True)
+                            if op in (7,9):
+                                rows=cmd[363 if op==9 else 1:].reshape(-1,181)
+                                print("Rise batch", len(rows), "light", int(np.sum((rows[:,6]==-1)|(rows[:,6]==-3))),
+                                      "background", int(np.sum(rows[:,6]==-3)),
+                                      "impact", int(np.sum(rows[:,6]==-2)), flush=True)
                             print('SOMA timing', op, len(out) if op==7 else 1,
                                   round(1000*(time.perf_counter()-t),3), flush=True)
                         if out.ndim==1 and out.size>=180 and out[0]%10==0:
@@ -602,8 +695,9 @@ if __name__=='__main__':
     parser.add_argument('socket',type=Path)
     parser.add_argument('--cpu',action='store_true')
     parser.add_argument('--require-cuda',action='store_true')
+    parser.add_argument('--verify',action='store_true',help='verify the requested backend during warmup')
     parser.add_argument('--possession',action='store_true')
     args = parser.parse_args()
     if args.cpu and args.require_cuda:
         parser.error('--cpu and --require-cuda are mutually exclusive')
-    serve(args.socket,not args.cpu,args.possession,args.require_cuda)
+    serve(args.socket,not args.cpu,args.possession,args.require_cuda,verify=args.verify)

@@ -26,9 +26,20 @@ struct FPhysicalPair
     {
         FPhysicalPose Pose{}, Previous{};
         Yard::V Offset{}; // Field separation from other independent bodies.
-        int Mode=0, Age=0, Hold=0, Ground=0, Fade=0;
+        int Mode=0, Age=0, Hold=0, Ground=0, Fade=0, Rise=0, ClearFrames=0;
+        bool Assisted=false;
+        Yard::V RiseHit{};
+        int NextHit=0;
+        // One impulse per contact, even if the standing body keeps pushing.
+        void OnRiseHit(Yard::V Normal,float Closing)
+        {
+            if(!Assisted || Fade || Age<NextHit || Closing<2.5f)return;
+            RiseHit=Normal*Yard::lo(3.f,.32f*Closing);
+            NextHit=Age+18;
+            ClearFrames=-1;
+        }
         float Weight=0;
-        bool Released=false;
+        bool Released=false,Passive=false;
         bool Active() const {return Mode || Age;}
     } Recovery[16];
     FPhysicalPose PreviousStopper{},PreviousRunner{};
@@ -39,7 +50,10 @@ struct FPhysicalPair
     TArray<FAnswer> Answers;
     uint32 PendingMask=0, ReadyMask=0;
     bool ReadRecoveries();
-    void AdvanceRecoveries(Yard::Drive& G,bool Prefetch=false);
+    bool Parallel=false,Adaptive=false;
+    bool CpuMode=false,CpuLocal=false,ProtectLoose=false;
+    int ProtectedUser=-1;
+    void AdvanceRecoveries(Yard::Drive& G,bool Prefetch=false,const void* PairStep=nullptr);
     // A released tackler can still overlap the same runner for a few frames.
     // Track that specific pair across solver reassignments, never the whole team.
     struct FRelease { int Runner=-1; float Until=0; } Releases[16];
@@ -105,6 +119,12 @@ struct FPhysicalPair
         float Limit=0, Load=0, PriorResume=0;
         double Started=0;
     } Contact;
+#if PLATFORM_LINUX
+    // A combined response consists of two separate SOCK_SEQPACKET messages.
+    // Hold the first privately until the independent body packet is available.
+    float StagedPair[272+27]{};
+    int StagedBytes=0;
+#endif
     bool ContactReady();
     void FinishOne(Yard::Drive& G,bool Sent=true);
     void ResetOne(int Runner=3,int Defender=10,bool KeepSamples=false);

@@ -1,7 +1,9 @@
 #include "PhysicalPair.h"
+#include "CpuTackle.h"
 #include "TackleBalance.h"
 #if PLATFORM_LINUX
 #include <sys/socket.h>
+#include <cerrno>
 #include <sys/un.h>
 #include <unistd.h>
 #elif PLATFORM_WINDOWS
@@ -54,7 +56,15 @@ int64 FPhysicalPair::SendPacket(const void* Data,SIZE_T Bytes)
 int64 FPhysicalPair::ReceivePacket(void* Data,SIZE_T Capacity)
 {
 #if PLATFORM_LINUX
-    return ::recv(Socket,Data,Capacity,0);
+    if(StagedBytes)
+    {
+        const SIZE_T Bytes=SIZE_T(StagedBytes);
+        StagedBytes=0;
+        if(Bytes>Capacity)return -1;
+        FMemory::Memcpy(Data,StagedPair,Bytes);
+        return int64(Bytes);
+    }
+    return ::recv(Socket,Data,Capacity,MSG_TRUNC);
 #elif PLATFORM_WINDOWS
     return PipePacket(WorkerPipe,Data,Capacity,false);
 #else
@@ -66,6 +76,7 @@ void FPhysicalPair::Close()
 {
     Contact={};
 #if PLATFORM_LINUX
+    StagedBytes=0;
     if (Socket>=0) ::close(Socket);
 #elif PLATFORM_WINDOWS
     if(WorkerPipe)::CloseHandle(WorkerPipe);
@@ -78,13 +89,15 @@ void FPhysicalPair::Close()
         WorkerProcess.Reset();
     }
 #endif
-    Socket=-1; PendingMask=ReadyMask=0;
+    Socket=-1; PendingMask=ReadyMask=0; Parallel=Adaptive=CpuMode=CpuLocal=false;
 }
 #if PLATFORM_WINDOWS
 bool FPhysicalPair::LaunchWorker(FString& Path)
 {
     const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../SOMA"));
-    const FString Python=Root/TEXT("runtime/python.exe");
+    const FString Alternate=Root/TEXT("runtime-gpu/python.exe");
+    const FString Python=FParse::Param(FCommandLine::Get(),TEXT("SomaGPU")) && FPaths::FileExists(Alternate)
+        ? Alternate : Root/TEXT("runtime/python.exe");
     const FString Entry=Root/TEXT("tools/field/windows_worker.py");
     const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
     WorkerLog=FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/(TEXT("SOMA-")+Id+TEXT(".log")));
@@ -95,8 +108,10 @@ bool FPhysicalPair::LaunchWorker(FString& Path)
         return false;
     }
     Path=TEXT("\\\\.\\pipe\\LOCAL\\Rushyard-SOMA-")+Id;
-    const FString Args=FString::Printf(TEXT("-I -B -u \"%s\" \"%s\" \"%s\" %u"),
+    FString Args=FString::Printf(TEXT("-I -B -u \"%s\" \"%s\" \"%s\" %u"),
         *Entry,*WorkerLog,*Path,FPlatformProcess::GetCurrentProcessId());
+    if(FParse::Param(FCommandLine::Get(),TEXT("SomaGPU")))Args+=TEXT(" --cuda");
+    if(FParse::Param(FCommandLine::Get(),TEXT("StepStudy")))Args+=TEXT(" --study");
     WorkerProcess=FPlatformProcess::CreateProc(*Python,*Args,false,true,true,nullptr,0,*Root,nullptr);
     if(!WorkerProcess.IsValid())return false;
     UE_LOG(LogTemp,Display,TEXT("Starting SOMA. Worker log: %s"),*WorkerLog);
@@ -161,6 +176,27 @@ void FPhysicalPair::Connect()
         UE_LOG(LogTemp,Warning,TEXT("SOMA offline, using local balance controller"));
         return;
     }
+    // Ordinary Linux launches keep the original wire protocol. Trial runs
+    // require a warmed CPU worker, including the synchronous reference.
+    const bool Trial=FParse::Param(FCommandLine::Get(),TEXT("CpuFirst"));
+    if(Trial || FParse::Param(FCommandLine::Get(),TEXT("CpuBaseline")))
+    {
+        const float Probe[]={8.f,3.f};
+        float Reply[3]{};
+        if(SendPacket(Probe,sizeof(Probe))!=int64(sizeof(Probe)) ||
+           ReceivePacket(Reply,sizeof(Reply))!=int64(sizeof(Reply)) ||
+           Reply[0]!=8.f || Reply[1]!=3.f || !FMath::IsFinite(Reply[2]) || Reply[2]>-1.f)
+        {
+            Close();
+            UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm the CPU backend and protocol 3"));
+            return;
+        }
+        CpuMode=Trial && !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
+        Parallel=CpuMode && !FParse::Param(FCommandLine::Get(),TEXT("SerialSoma"));
+        Adaptive=CpuMode && !FParse::Param(FCommandLine::Get(),TEXT("FullRise"));
+        UE_LOG(LogTemp,Display,TEXT("SOMA CPU warmup confirmed: %.0f CPU operations"),-Reply[2]);
+        if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU-first tackle pipeline enabled"));}
+    }
     UE_LOG(LogTemp,Display,TEXT("SOMA contact channel connected"));
 #elif PLATFORM_WINDOWS
     FString Path;
@@ -179,19 +215,33 @@ void FPhysicalPair::Connect()
         return;
     }
     WorkerPipe=Pipe;
-    // A negative count is a profiled CPU warmup from the bundled SOMA worker.
-    const float Probe[]={8.f,1.f};
+    // External diagnostic workers retain v1. v2 can receive a pair + a
+    // separate recovery batch in one message and returns two ordered replies.
+    const bool Version2=WorkerProcess.IsValid();
+    const bool GPU=FParse::Param(FCommandLine::Get(),TEXT("SomaGPU"));
+    // v3 adds one-tick permission for an independent post-launch body.
+    const bool CpuRequested=Version2 && !GPU && FParse::Param(FCommandLine::Get(),TEXT("CpuFirst")) &&
+        !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
+    const float Probe[]={8.f,CpuRequested?3.f:Version2?2.f:1.f};
     float Reply[3]{};
     if(FPlatformProperties::RequiresCookedData() &&
         (SendPacket(Probe,sizeof(Probe))!=sizeof(Probe) || ReceivePacket(Reply,sizeof(Reply))!=sizeof(Reply) ||
-         Reply[0]!=8.f || Reply[1]!=1.f || !FMath::IsFinite(Reply[2]) || Reply[2]>-1))
+         Reply[0]!=8.f || Reply[1]!=Probe[1] || !FMath::IsFinite(Reply[2]) || (GPU?Reply[2]<1:Reply[2]>-1)))
     {
-        UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm CPU inference"));
+        UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm the requested backend or protocol"));
         Close();
         return;
     }
+    Parallel=Version2 && !GPU && !FParse::Param(FCommandLine::Get(),TEXT("SerialSoma"));
+    Adaptive=Version2 && !FParse::Param(FCommandLine::Get(),TEXT("FullRise"));
+    CpuMode=CpuRequested;
+    if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU-first tackle pipeline enabled"));}
     if(FPlatformProperties::RequiresCookedData())
-        UE_LOG(LogTemp,Display,TEXT("SOMA CPU warmup confirmed: %.0f CPU operations"),-Reply[2]);
+    {
+        if(GPU){UE_LOG(LogTemp,Display,TEXT("SOMA CUDA warmup confirmed: %.0f CUDA operations"),Reply[2]);}
+        else {UE_LOG(LogTemp,Display,TEXT("SOMA CPU warmup confirmed: %.0f CPU operations"),-Reply[2]);}
+        UE_LOG(LogTemp,Display,TEXT("SOMA parallel=%d adaptive=%d"),int(Parallel),int(Adaptive));
+    }
     Socket=0;
     UE_LOG(LogTemp,Display,TEXT("SOMA contact channel connected"));
 #else
@@ -345,13 +395,44 @@ void FPhysicalPair::ResetOne(int Runner,int Defender,bool KeepSamples)
 
 bool FPhysicalPair::ContactReady()
 {
-#if PLATFORM_WINDOWS
+#if PLATFORM_LINUX
     if(Contact.Pending)
     {
-        DWORD Available=0;
-        if(WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,nullptr))
+        // Do not spin, change the descriptor flags, or consume a partial
+        // batch. No other request can use the socket until FinishOne.
+        bool Failed=false;
+        if(!StagedBytes)
         {
-            if(Available)return true;
+            const auto N=::recv(Socket,StagedPair,sizeof(StagedPair),MSG_DONTWAIT|MSG_TRUNC);
+            if(N>0 && SIZE_T(N)<=sizeof(StagedPair))StagedBytes=int(N);
+            else Failed=N>=0 || (errno!=EAGAIN && errno!=EWOULDBLOCK && errno!=EINTR);
+        }
+        if(StagedBytes)
+        {
+            if(!PendingMask)return true;
+            // Linux returns the full record length with MSG_TRUNC. Leave the
+            // second message in place for the existing recovery validator.
+            char Head{};
+            const auto N=::recv(Socket,&Head,1,MSG_DONTWAIT|MSG_PEEK|MSG_TRUNC);
+            if(N>0 && SIZE_T(N)==sizeof(FAnswer)*FMath::CountBits(PendingMask))return true;
+            Failed=N>=0 || (errno!=EAGAIN && errno!=EWOULDBLOCK && errno!=EINTR);
+        }
+        if(!Failed && FPlatformTime::Seconds()-Contact.Started<2.0)return false;
+        UE_LOG(LogTemp,Error,TEXT("SOMA asynchronous contact failed at tick %d"),Tick);
+        Close();
+        return false;
+    }
+#elif PLATFORM_WINDOWS
+    if(Contact.Pending)
+    {
+        DWORD Available=0,FirstBytes=0;
+        if(WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,&FirstBytes))
+        {
+            // For a combined op 9, the first message contains just the pair.
+            // Wait for the matching prefetch as well before the next tick
+            // can trip over a blocking ReadRecoveries on the game thread.
+            const bool Joined=CpuLocal && PendingMask;
+            if(Available && (!Joined || Available>FirstBytes))return true;
             // A scheduler hiccup is not proof of worker failure. The process
             // health check still detects a closed pipe on every render.
             if(FPlatformTime::Seconds()-Contact.Started<2.0)return false;
@@ -458,9 +539,15 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering,bool Defe
     check(!Contact.Pending);
     static const bool MeasurePair=FParse::Param(FCommandLine::Get(),TEXT("StepStudy"));
     const double Started=MeasurePair?FPlatformTime::Seconds():0.;
-    const bool Sent=ReadRecoveries() && SendPacket(&Q,RequestSize)==int64(RequestSize);
+    const bool Drained=ReadRecoveries();
+    if(Drained && Parallel && (!CpuMode || CpuLocal) && Playable && Tick>=0 && !Triple && !Covering && !Securing &&
+       !Kick && !Slam && !KickLive && !G.passing && !PendingMask && !ReadyMask)
+        AdvanceRecoveries(G,true,&Q);
+    const bool Sent=Drained && Socket>=0 && (PendingMask || SendPacket(&Q,RequestSize)==int64(RequestSize));
     Contact={Sent,Playable,Covering,TestPressure,Triple,Q.Pressure[0],Q.Pressure[1],Q.Header[2],FPlatformTime::Seconds()};
-#if PLATFORM_WINDOWS
+#if PLATFORM_LINUX
+    if(CpuLocal && Defer && Sent)return;
+#elif PLATFORM_WINDOWS
     if(Defer && Sent)return;
 #endif
     FinishOne(G,Sent);
@@ -687,7 +774,7 @@ void FPhysicalPair::Detach(int I,int Delay,bool PassiveFall)
 {
     if(Socket<0 || I<0 || Recovery[I].Active() || Samples[I].Delta<=0)return;
     auto& R=Recovery[I];
-    R.Mode=PassiveFall?3:2; R.Hold=Delay; R.Released=true;
+    R.Mode=PassiveFall?3:2; R.Hold=Delay; R.Released=true; R.Passive=PassiveFall;
     const int Role=Actor[0]==I?0:1;
     const bool Solved=Tick>=0 && Actor[Role]==I;
     R.Pose=Solved?Result.Body[Role]:Samples[I].Last;
@@ -727,7 +814,44 @@ bool FPhysicalPair::ReadRecoveries()
     return true;
 }
 
-void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
+// Simulation relevance is independent of the camera. Predict the closest
+// approach over 0.4 s, including crossing runners, returns and reversals.
+static bool IsolatedRise(const Yard::Drive& G,int I)
+{
+    const auto& Body=G.m[I];
+    if(G.phase!=Yard::Live || G.passing || G.carrier==I || G.ctrl==I ||
+       G.block[I].other>=0 || Body.contact>0 || (G.ball-Body.p).length()<6.f)return false;
+    for(int J=0;J<Yard::lineupSize();++J)if(J!=I)
+    {
+        const auto Delta=G.m[J].p-Body.p, V=G.m[J].v-Body.v;
+        const float T=FMath::Clamp(-Yard::Drive::dot(Delta,V)/FMath::Max(.001f,Yard::Drive::dot(V,V)),0.f,.4f);
+        const auto Nearest=Delta+V*T;
+        if(Yard::Drive::dot(Nearest,Nearest)<3.25f*3.25f)return false;
+    }
+    return true;
+}
+
+// A grounded teammate is not an incoming hit. Keep full control for the
+// ball, a live tackle, the selected player and any possible crossing runner.
+static bool BackgroundRecovery(const FPhysicalPair& Pair,const Yard::Drive& G,int I)
+{
+    const auto& B=G.m[I];
+    if(Pair.ProtectLoose || G.phase!=Yard::Live || G.passing || Pair.Securing ||
+       I==G.carrier || I==G.ctrl || I==Pair.ProtectedUser || I==Pair.Helper ||
+       I==Pair.Actor[0] || I==Pair.Actor[1] || G.block[I].other>=0 ||
+       B.contact>0 || (B.p-G.ball).length()<5.f)return false;
+    for(int J=0; J<Yard::lineupSize(); ++J)if(J!=I)
+    {
+        const bool Primary=J==G.carrier || J==Pair.Actor[0] || J==Pair.Actor[1] ||
+            J==Pair.Helper || J==G.ctrl || J==Pair.ProtectedUser;
+        const auto D=G.m[J].p-B.p,V=G.m[J].v-B.v;
+        if(!Primary && Pair.Recovery[J].Ground>=6 && V.length()<.5f)continue;
+        if(RushCpu::Approaches(D.x,D.y,V.x,V.y,Primary?4.5f:2.5f))return false;
+    }
+    return true;
+}
+
+void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* PairStep)
 {
 #if PLATFORM_LINUX || PLATFORM_WINDOWS
 #if !UE_BUILD_SHIPPING
@@ -745,6 +869,12 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
         UE_LOG(LogTemp,Error,TEXT("SOMA recovery read failed"));
         Close(); ClearRecoveries(); return;
     }
+    // Once rising, the worker no longer reads any animation target. Earlier
+    // rows require this frame's final skeleton. Never split a batch because
+    // its original count controls integration precision.
+    if(PairStep)
+        for(const auto& R:Recovery)
+            if(R.Active() && !R.Fade && !R.Mode && R.Age>=9 && !R.Rise)return;
     struct FRequest {float Header[7];FPhysicalPose Before,Now;};
     struct FBatch {float Op; FRequest Row[16];};
     static_assert(sizeof(FRequest)==181*sizeof(float) && sizeof(FAnswer)==93*sizeof(float));
@@ -774,15 +904,43 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
         if((ReadyMask & (1u<<I)) && R.Age && !R.Mode) continue;
         const auto Delta=(R.Pose.Center()-R.Previous.Center())*.6;
         const bool Released=R.Mode>=2;
+        // An idle row can use its existing rise targets in place of neural
+        // correction. Keep the body simulated, including both support solves.
+        // Once threatened, stay on full control for the rest of this rise.
+        const bool Clear=Adaptive && (!CpuMode || CpuLocal) && !R.Mode && (CpuLocal ?
+            (R.Age>=9 && (!R.Passive || R.Rise) && BackgroundRecovery(*this,G,I)) :
+            (R.Rise>=12 && R.Ground>=6 && I!=Actor[0] && I!=Actor[1] && I!=Helper && IsolatedRise(G,I)));
+        const bool Light=RushCpu::Permit(Clear,R.Assisted,R.ClearFrames,CpuLocal?3:6);
+        if(Light)R.Assisted=true;
+        // Continuations no longer need the launch velocity. A -2 request
+        // uses those slots for a bounded change of velocity in worker axes.
+        const bool Impact=!R.Mode && (CpuLocal || R.Rise) && R.RiseHit.length()>.01f;
+        const float Forward=Released?FMath::Clamp(float(Delta.X),-8.f,8.f):M.v.y;
+        const float Left=Released?FMath::Clamp(float(-Delta.Y),-8.f,8.f):-M.v.x;
         Request.Row[Count++]={{6,float(I),float(R.Mode),
-            Released?FMath::Clamp(float(Delta.X),-8.f,8.f):M.v.y,
-            Released?FMath::Clamp(float(-Delta.Y),-8.f,8.f):-M.v.x,
-            S.Delta,float(R.Hold)},Released?R.Previous:S.Older,Released?R.Pose:S.Last};
+            Impact?R.RiseHit.y:Forward,Impact?-R.RiseHit.x:Left,
+            S.Delta,Impact?-2.f:Light?(CpuLocal?-3.f:-1.f):float(R.Hold)},Released?R.Previous:S.Older,Released?R.Pose:S.Last};
+        R.RiseHit={};
         PendingMask|=1u<<I;
     }
     if(Count)
     {
         const auto Bytes=sizeof(float)+Count*sizeof(FRequest);
+        if(PairStep)
+        {
+            // Op 9 = marker, 361 floats of continuing pair, standard op 7.
+            // Consume the pair as usual, then ReadRecoveries on the next step.
+            constexpr SIZE_T PairBytes=361*sizeof(float);
+            uint8 Combined[sizeof(float)+PairBytes+sizeof(FBatch)];
+            static_assert(sizeof(Combined)<=16384);
+            const float Op=9;
+            FMemory::Memcpy(Combined,&Op,sizeof(Op));
+            FMemory::Memcpy(Combined+sizeof(Op),PairStep,PairBytes);
+            FMemory::Memcpy(Combined+sizeof(Op)+PairBytes,&Request,Bytes);
+            const SIZE_T Size=sizeof(Op)+PairBytes+Bytes;
+            if(SendPacket(Combined,Size)!=int64(Size)){Close();ClearRecoveries();}
+            return;
+        }
         if(SendPacket(&Request,Bytes)!=int64(Bytes) || (!Prefetch && !ReadRecoveries()))
         {
             UE_LOG(LogTemp,Error,TEXT("SOMA recovery batch failed"));
@@ -816,6 +974,7 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch)
         R.Pose.Hip[1]-=R.Offset.x;
         R.Age=int(Answer.Age);
         R.Ground=int(Answer.Ground);
+        R.Rise=int(Answer.Rise);
         R.Weight=Released || R.Weight>=1 ? 1.f:FMath::SmoothStep(0.f,8.f,Answer.Age);
         R.Mode=0;
         R.Pose.Hip[0]=FMath::Clamp(R.Pose.Hip[0],-Yard::BackLine,Yard::FieldLength+Yard::BackLine);

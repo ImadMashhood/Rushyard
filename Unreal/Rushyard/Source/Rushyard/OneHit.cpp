@@ -597,7 +597,12 @@ void AYardHUD::OneTick(float Dt)
             // contest and online paths keep their existing ordering.
             static const bool AsyncEnabled=(FParse::Param(FCommandLine::Get(),TEXT("AsyncSoma")) ||
                 FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) && !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
-            const bool Defer=AsyncEnabled && !MatchNet.Active() && !Training.active() &&
+            // A cheap entry probe can finish synchronously. Only an established
+            // live solver gets a pipelined step, including a third tackler.
+            const bool Pipeline=Physical.CpuLocal && Physical.Tick>=0 && Game.phase==Yard::Live &&
+                !Backfield.fumbled && !(PassLab && Practice.loose) &&
+                !Physical.Kick && !Physical.Slam && !Physical.KickLive;
+            const bool Defer=(AsyncEnabled || Pipeline) && !MatchNet.Active() && !Training.active() &&
                 !OneFrames && !OneCheck && (!PassCheck || LiveRate || FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) &&
                 !PassFilm && !Contest.Special() && !Game.passing && !Physical.Securing;
             const double MotionStart=TimedSteps?FPlatformTime::Seconds():0.;
