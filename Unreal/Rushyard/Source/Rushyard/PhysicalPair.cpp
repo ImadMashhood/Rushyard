@@ -195,7 +195,7 @@ void FPhysicalPair::Connect()
         Parallel=CpuMode && !FParse::Param(FCommandLine::Get(),TEXT("SerialSoma"));
         Adaptive=CpuMode && !FParse::Param(FCommandLine::Get(),TEXT("FullRise"));
         UE_LOG(LogTemp,Display,TEXT("SOMA CPU warmup confirmed: %.0f CPU operations"),-Reply[2]);
-        if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU-first tackle pipeline enabled"));}
+        if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU recovery budget enabled"));}
     }
     UE_LOG(LogTemp,Display,TEXT("SOMA contact channel connected"));
 #elif PLATFORM_WINDOWS
@@ -235,7 +235,7 @@ void FPhysicalPair::Connect()
     Parallel=Version2 && !GPU && !FParse::Param(FCommandLine::Get(),TEXT("SerialSoma"));
     Adaptive=Version2 && !FParse::Param(FCommandLine::Get(),TEXT("FullRise"));
     CpuMode=CpuRequested;
-    if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU-first tackle pipeline enabled"));}
+    if(CpuMode){UE_LOG(LogTemp,Display,TEXT("CPU recovery budget enabled"));}
     if(FPlatformProperties::RequiresCookedData())
     {
         if(GPU){UE_LOG(LogTemp,Display,TEXT("SOMA CUDA warmup confirmed: %.0f CUDA operations"),Reply[2]);}
@@ -781,39 +781,6 @@ void FPhysicalPair::Detach(int I,int Delay,bool PassiveFall)
     R.Previous=Solved?(Role?PreviousStopper:PreviousRunner):Samples[I].Older;
 }
 
-// A standalone prefetch can still be running at the next render. Check
-// the whole record before any simulation callback can block on its read.
-// Combined requests are ordered and handled exclusively by ContactReady.
-bool FPhysicalPair::RecoveryReady()
-{
-    if(!PendingMask || Contact.Pending)return true;
-#if PLATFORM_LINUX || PLATFORM_WINDOWS
-    const auto Bytes=sizeof(FAnswer)*FMath::CountBits(PendingMask);
-    bool Waiting=false;
-#if PLATFORM_LINUX
-    char Head{};
-    const auto N=::recv(Socket,&Head,1,MSG_DONTWAIT|MSG_PEEK|MSG_TRUNC);
-    if(N>0 && SIZE_T(N)==Bytes)return true;
-    Waiting=N<0 && (errno==EAGAIN || errno==EWOULDBLOCK || errno==EINTR);
-#else
-    DWORD Available=0;
-    if(WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,nullptr))
-    {
-        if(Available>=Bytes)return true;
-        Waiting=true;
-    }
-#endif
-    if(!Waiting || FPlatformTime::Seconds()-RecoveryStarted>=2.)
-    {
-        UE_LOG(LogTemp,Error,TEXT("SOMA asynchronous recovery failed"));
-        Close(); ClearRecoveries();
-    }
-    return false;
-#else
-    return true;
-#endif
-}
-
 bool FPhysicalPair::ReadRecoveries()
 {
 #if PLATFORM_LINUX || PLATFORM_WINDOWS
@@ -999,7 +966,6 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
             if(SendPacket(Combined,Size)!=int64(Size)){Close();ClearRecoveries();}
             return;
         }
-        if(Prefetch)RecoveryStarted=FPlatformTime::Seconds();
         if(SendPacket(&Request,Bytes)!=int64(Bytes) || (!Prefetch && !ReadRecoveries()))
         {
             UE_LOG(LogTemp,Error,TEXT("SOMA recovery batch failed"));

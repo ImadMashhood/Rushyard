@@ -432,7 +432,8 @@ void AYardHUD::OneTick(float Dt)
             UE_LOG(LogTemp,Display,TEXT("Pick orbit finish slot=%d user=%d yaw=%.1f"),PickShot.slot,UserSlot(),ViewYaw);
     }
     FollowPick();
-    const float Rate=OneCheck ? 1.f : FMath::Min(SlowLab?.33f:1.f,BigHit.Rate());
+    // The slow-motion toggle belongs to the standalone contact lab only.
+    const float Rate=OneCheck ? 1.f : FMath::Min((SlowLab && !PassLab && !GameFlow)?.33f:1.f,BigHit.Rate());
     const float CatchRate=PassLab ? FMath::Min(PickShot.rate(),Backfield.replaySpeed()) : 1.f;
     if(PassLab) Backfield.highlight=FMath::Max(0.f,Backfield.highlight-RealStep);
     if(TimedSteps)
@@ -593,16 +594,16 @@ void AYardHUD::OneTick(float Dt)
         const bool WasResumed=Physical.Resumed;
         if (!Settled)
         {
-            // Only this branch owns the live ball carrier. The catch, kick,
-            // contest and online paths keep their existing ordering.
-            static const bool AsyncEnabled=(FParse::Param(FCommandLine::Get(),TEXT("AsyncSoma")) ||
-                FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) && !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
-            // A cheap entry probe can finish synchronously. Only an established
-            // live solver gets a pipelined step, including a third tackler.
+            // CPU recovery budgeting is independent of render-frame deferral.
+            // Keep the fixed-step loop authoritative by default on both hosts
+            // and local games. Experiments may queue only the final due tick.
+            static const bool AsyncRequested=FParse::Param(FCommandLine::Get(),TEXT("AsyncSoma")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"));
+            static const bool ForceSync=FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
             const bool Pipeline=Physical.CpuLocal && Physical.Tick>=0 && Game.phase==Yard::Live &&
                 !Backfield.fumbled && !(PassLab && Practice.loose) &&
                 !Physical.Kick && !Physical.Slam && !Physical.KickLive;
-            const bool Defer=(AsyncEnabled || Pipeline) &&
+            const bool Defer=RushCpu::CanDefer(AsyncRequested,ForceSync,BalanceDebt,H) &&
                 (!MatchNet.Active() || (MatchNet.Host && Pipeline && !MatchNet.Leaving)) && !Training.active() &&
                 !OneFrames && !OneCheck && (!PassCheck || LiveRate || FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) &&
                 !PassFilm && !Contest.Special() && !Game.passing && !Physical.Securing;
@@ -612,15 +613,7 @@ void AYardHUD::OneTick(float Dt)
                 PassFrame,(FPlatformTime::Seconds()-MotionStart)*1000.,int(Physical.Tick>=0),int(Physical.Contact.Pending));
             if(Physical.Contact.Pending)
             {
-                // A late controller must not accumulate an unbounded queue of
-                // old input. Keep at most two outstanding time intervals.
-                // Each actual controller request still advances exactly one tick.
-                if(BalanceDebt>2*H)
-                {
-                    static const bool ReportDebt=FParse::Param(FCommandLine::Get(),TEXT("DrillTiming"));
-                    if(ReportDebt)UE_LOG(LogTemp,Display,TEXT("PairOverrun ms=%.3f"),(BalanceDebt-2*H)*1000);
-                    BalanceDebt=2*H;
-                }
+                check(BalanceDebt<H);
                 DeferredDuel.Runner=RunnerSlot;
                 DeferredDuel.Stopper=StopperSlot;
                 DeferredDuel.WasResumed=WasResumed;

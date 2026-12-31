@@ -219,7 +219,6 @@ class AYardHUD : public AHUD
         float Elapsed=0;
     } DeferredDuel;
     FMatchLink::Pad PendingHostPad{};
-    float RecoveryDebt=0;
     struct FCpuFrames
     {
         FContactPicture Before,After;

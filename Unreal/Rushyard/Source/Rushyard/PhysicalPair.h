@@ -50,8 +50,6 @@ struct FPhysicalPair
     TArray<FAnswer> Answers;
     uint32 PendingMask=0, ReadyMask=0;
     bool ReadRecoveries();
-    double RecoveryStarted=0.;
-    bool RecoveryReady();
     bool Parallel=false,Adaptive=false;
     bool CpuMode=false,CpuLocal=false,ProtectLoose=false;
     int ProtectedUser=-1,ProtectedOpponent=-1;

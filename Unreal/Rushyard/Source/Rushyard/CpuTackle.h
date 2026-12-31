@@ -39,6 +39,13 @@ namespace RushCpu
         return Mask;
     }
 
+    // Called after subtracting the current fixed tick. A queued contact
+    // ends this render's simulation loop, so only the last tick may defer.
+    inline bool CanDefer(bool Requested,bool Sync,float Remaining,float Step)
+    {
+        return Requested && !Sync && Remaining<Step;
+    }
+
     struct FrameKey
     {
         int Play=-1,Carrier=-1,Runner=-1,Stopper=-1,Help=-1,Step=-1;

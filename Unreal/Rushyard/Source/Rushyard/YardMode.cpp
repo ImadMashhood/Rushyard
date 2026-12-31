@@ -559,15 +559,8 @@ void AYardHUD::Tick(float DT)
         }
         else if(F.Valid) DrawCpuPose(RushCpu::Fraction(FPlatformTime::Seconds()-F.Start));
     };
-    if(Physical.CpuLocal && !Physical.RecoveryReady())
-    {
-        if(MatchNet.Active() && MatchNet.Host)PendingHostPad.Read(PlayerOwner);
-        RecoveryDebt=FMath::Min(2.f/60,RecoveryDebt+DT);
-        ShowCpuPose=Physical.Socket>=0;
-        return;
-    }
-    DT+=RecoveryDebt;
-    RecoveryDebt=0;
+    // A prefetched get-up is consumed by AdvanceRecoveries at its normal
+    // simulation boundary. It must never veto input, networking or the clock.
     if(Physical.Contact.Pending)
     {
         // The process runs the full solver while Unreal presents the last
