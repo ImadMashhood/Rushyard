@@ -1,6 +1,6 @@
-# NDFA · All 218 player aliases
+# NDFA · All 378 player aliases
 
-**160 in the top 10 · 58 outside the top 10**
+**320 in the top 10 · 58 outside the top 10**
 
 [View current rosters](top-10.md) · [Search players](players.html)
 
@@ -277,3 +277,219 @@
 - LG — **Logan Call** (Logan Taylor) · Outside top 10
 - C — **Chief Slaughter** (Jake Slaughter) · Outside top 10
 - RG — **Kayode Aswastika** (Kayode Awosika) · Outside top 10
+
+## NFD East
+
+### 17. Dallas Indias
+
+- WR — **BigDee Lambs** (CeeDee Lamb) · Rank 1
+- DT — **Quinnen Squilliams** (Quinnen Williams) · Rank 2
+- QB — **Dank Cumquat** (Dak Prescott) · Rank 3
+- LG — **Tyler Dick** (Tyler Smith) · Rank 4
+- WR — **Cotton Pickens** (George Pickens) · Rank 5
+- CB — **Joey Farter Jr** (Joey Porter Jr.) · Rank 6
+- RB — **Javonte Davis** (Javonte Williams) · Rank 7
+- RG — **Tyler Booker T** (Tyler Booker) · Rank 8
+- SS — **Jalen Cumson** (Jalen Thompson) · Rank 9
+- SS — **Touch Downs** (Caleb Downs) · Rank 10
+
+### 18. New York Concrete Jungles Where Dreams are made of
+
+- LT — **Andrew Johnson** (Andrew Thomas) · Rank 1
+- EDGE — **Abdul El Sayed** (Abdul Carter) · Rank 2
+- EDGE — **Brian Cums** (Brian Burns) · Rank 3
+- TE — **Isiah Unlikley** (Isaiah Likely) · Rank 4
+- FS — **Jevon Netherlands** (Jevon Holland) · Rank 5
+- WR — **Malik Nieghbors** (Malik Nabers) · Rank 6
+- OLB — **Pieces Reese** (Arvell Reese) · Rank 7
+- DT — **BJ Heater** (D.J. Reader) · Rank 8
+- CB — **Deonte Shanks** (Deonte Banks) · Rank 9
+- QB — **Jaxson Fart** (Jaxson Dart) · Rank 10
+
+### 19. Philadelphia Dogs
+
+- OLB — **Zack Cum** (Zack Baun) · Rank 1
+- WR — **Devonta Dicks** (DeVonta Smith) · Rank 2
+- LT — **Jordan Micocka** (Jordan Mailata) · Rank 3
+- TE — **Dallas Dickhurt** (Dallas Goedert) · Rank 4
+- CB — **Quinyon Dickshell** (Quinyon Mitchell) · Rank 5
+- RB — **Saquon Fartly** (Saquon Barkley) · Rank 6
+- DT — **Jalen Cummer** (Jalen Carter) · Rank 7
+- CB — **Copper JimmyDean** (Cooper DeJean) · Rank 8
+- EDGE — **Jonathan Greentard** (Jonathan Greenard) · Rank 9
+- QB — **Jalen Squirts** (Jalen Hurts) · Rank 10
+
+### 20. Washington Redskins
+
+- LT — **Laremy Tonsil** (Laremy Tunsil) · Rank 1
+- RG — **Sam Suukomi** (Sam Cosmi) · Rank 2
+- WR — **Terry McLovin** (Terry McLaurin) · Rank 3
+- DT — **Max Pain** (Daron Payne) · Rank 4
+- WR — **Stefon Dicks** (Stefon Diggs) · Rank 5
+- QB — **Jayden Danifantom** (Jayden Daniels) · Rank 6
+- MLB — **Sonny Files** (Sonny Styles) · Rank 7
+- OLB — **Frankie Luv** (Frankie Luvu) · Rank 8
+- SS — **Jesus Cross** (Nick Cross) · Rank 9
+- CB — **Amik Cockertson** (Amik Robertson) · Rank 10
+
+## NFD North
+
+### 21. Chicago O Blocks
+
+- DT — **Jerffy Cummons** (Jeffery Simmons) · Rank 1
+- LG — **Joe Cummy** (Joe Thuney) · Rank 2
+- QB — **Caleb Squilliams** (Caleb Williams) · Rank 3
+- RT — **Darnell Wread** (Darnell Wright) · Rank 4
+- RB — **D'Andre Dick** (D'Andre Swift) · Rank 5
+- OLB — **Hairy Bush** (Devin Bush) · Rank 6
+- CB — **Jaylon Cockson** (Jaylon Johnson) · Rank 7
+- WR — **Istanbul Ocumze** (Rome Odunze) · Rank 8
+- RG — **Jonah Hill** (Jonah Jackson) · Rank 9
+- WR — **Luther Vandross III** (Luther Burden III) · Rank 10
+
+### 22. Detroit Arabs
+
+- RB — **Jahmir Dicks** (Jahmyr Gibbs) · Rank 1
+- LT — **Penial Swell** (Penei Sewell) · Rank 2
+- WR — **Amon Ra Street Black** (Amon-Ra St. Brown) · Rank 3
+- EDGE — **Aidan Dickinson** (Aidan Hutchinson) · Rank 4
+- SS — **Brian Squanch** (Brian Branch) · Rank 5
+- TE — **Sam LaCocka** (Sam LaPorta) · Rank 6
+- QB — **Jared Cough** (Jared Goff) · Rank 7
+- MLB — **Bobby Waggoner** (Bobby Wagner) · Rank 8
+- DT — **Alim McSqueel** (Alim McNeill) · Rank 9
+- FS — **Kerby Joseph** (Kerby Joseph) · Rank 10
+
+### 23. Green Bay Fudge Packers
+
+- EDGE — **Mica Cocksons** (Micah Parsons) · Rank 1
+- SS — **Xavier McCockenney** (Xavier McKinney) · Rank 2
+- QB — **Jordon Makinluv** (Jordan Love) · Rank 3
+- WR — **Chrstian Cockson** (Christian Watson) · Rank 4
+- FS — **Evan Dickenhim** (Evan Williams) · Rank 5
+- RB — **Josh Dicobs** (Josh Jacobs) · Rank 6
+- TE — **Sucker Kraft'Mc'Kencheese** (Tucker Kraft) · Rank 7
+- RT — **Zach Sucko-Suckele** (Zach Bako-Bewele) · Rank 8
+- WR — **Matthen Holden** (Matthew Golden) · Rank 9
+- EDGE — **Lock van Nessmonster** (Lukas Van Ness) · Rank 10
+
+### 24. Mogadishu Vikings
+
+- WR — **Justin Suckerson** (Justin Jefferson) · Rank 1
+- MLB — **Black Cockman** (Blake Cashman) · Rank 2
+- CB — **Byron Squirty Jr** (Byron Murphy Jr.) · Rank 3
+- LT — **Christian Darricok** (Christian Darrisaw) · Rank 4
+- RT — **Brian O'Kneel** (Brian O'Neill) · Rank 5
+- CB — **Isiah Rodgers** (Isaiah Rodgers) · Rank 6
+- FS — **Harrison Dicks** (Harrison Smith) · Rank 7
+- EDGE — **Andrew Van Squirtel** (Andrew Van Ginkel) · Rank 8
+- DT — **Jalen Redcock** (Jalen Redmond) · Rank 9
+- QB — **Kirk Pakistani** (Kirk Cousins) · Rank 10
+
+## NFD South
+
+### 25. Atlanta Lemon Peppers
+
+- RB — **Blowjob Cockinson** (Bijan Robinson) · Rank 1
+- RG — **Chris Dickstorm** (Chris Lindstrom) · Rank 2
+- WR — **Drake Birmingham** (Drake London) · Rank 3
+- CB — **BJ Suckkell Jr** (A.J. Terrell Jr.) · Rank 4
+- LT — **Jack FatChews** (Jake Matthews) · Rank 5
+- DT — **Gervon Sexter Sr** (Gervon Dexter Sr.) · Rank 6
+- LG — **Matthew Suckeron** (Matthew Bergeron) · Rank 7
+- EDGE — **Jalon Squirtter** (Jalon Walker) · Rank 8
+- EDGE — **James Fears Jr** (James Pearce Jr.) · Rank 9
+- QB — **Micheal Penis Jr** (Michael Penix Jr.) · Rank 10
+
+### 26. Carolina Carolina
+
+- DT — **Derrick Black** (Derrick Brown) · Rank 1
+- RB — **Chuba Bubba** (Chuba Hubbard) · Rank 2
+- WR — **Tetairoanoake McSquillin** (Tetairoa McMillan) · Rank 3
+- LG — **Damien Poopis** (Damien Lewis) · Rank 4
+- OLB — **Devin A. Void** (Devin Lloyd) · Rank 5
+- CB — **Jaycee Horny** (Jaycee Horn) · Rank 6
+- QB — **Bryce Hung** (Bryce Young) · Rank 7
+- RT — **Taylor Cream** (Taylor Moton) · Rank 8
+- EDGE — **Jaelon Succkups** (Jaelan Phillips) · Rank 9
+- MLB — **Bobby Okiedokie** (Bobby Okereke) · Rank 10
+
+### 27. New Orleans Jiggers
+
+- EDGE — **Chase Old** (Chase Young) · Rank 1
+- WR — **Chris Oldhead** (Chris Olave) · Rank 2
+- C — **Erik McCock** (Erik McCoy) · Rank 3
+- OLB — **Kaden Suckiss** (Kaden Elliss) · Rank 4
+- RB — **Travis Ecreamme Jr** (Travis Etienne Jr.) · Rank 5
+- TE — **Juwan More Johnson** (Juwan Johnson) · Rank 6
+- RB — **Alvin Cumara** (Alvin Kamara) · Rank 7
+- EDGE — **Cameron Cockdan** (Cameron Jordan) · Rank 8
+- EDGE — **Carl Hangyerson** (Carl Granderson) · Rank 9
+- QB — **Tyler Shagh** (Tyler Shough) · Rank 10
+
+### 28. Tampa Bay Somalis
+
+- LT — **Tristan Wharfs** (Tristan Wirfs) · Rank 1
+- FS — **Antoine Windthief Jr.** (Antoine Winfield Jr.) · Rank 2
+- DT — **Vita Davy Jones** (Vita Vea) · Rank 3
+- RB — **Bucky Buccaneer** (Bucky Irving) · Rank 4
+- C — **Graham Blackbarton** (Graham Barton) · Rank 5
+- RT — **Luke Golddeck** (Luke Goedeke) · Rank 6
+- CB — **Zyon McPlunder** (Zyon McCollum) · Rank 7
+- CB — **Jacob Parrot** (Jacob Parrish) · Rank 8
+- OLB — **Alex Anchorsalone** (Alex Anzalone) · Rank 9
+- QB — **Captain Baker Maytide** (Baker Mayfield) · Rank 10
+
+## NFD West
+
+### 29. Arizona Dickcissels
+
+- TE — **Trey Cuminmyeye** (Trey McBride) · Rank 1
+- SS — **Budda Hater** (Budda Baker) · Rank 2
+- LT — **Paris France Jr** (Paris Johnson Jr.) · Rank 3
+- C — **HJalte Fuckholdt** (Hjalte Froholdt) · Rank 4
+- EDGE — **Josh Sweathaib** (Josh Sweat) · Rank 5
+- WR — **Michael Killson** (Michael Wilson) · Rank 6
+- MLB — **Mack Killson Sr** (Mack Wilson Sr.) · Rank 7
+- RB — **Tyler Algeria** (Tyler Allgeier) · Rank 8
+- RB — **Jeremiyah Makinluv** (Jeremiyah Love) · Rank 9
+- QB — **Gardner Dickshew II** (Gardner Minshew II) · Rank 10
+
+### 30. Los Angeles Beans
+
+- EDGE — **Myles High Club** (Myles Garrett) · Rank 1
+- WR — **Puka Nuke Ya** (Puka Nacua) · Rank 2
+- CB — **Trent McCockie** (Trent McDuffie) · Rank 3
+- QB — **Matthew Stifford** (Matthew Stafford) · Rank 4
+- DT — **Aaron McDonald** (Aaron Donald) · Rank 5
+- WR — **Davante Adams Apple** (Davante Adams) · Rank 6
+- RG — **Kevin Thotson** (Kevin Dotson) · Rank 7
+- RB — **Blake Decorumm** (Blake Corum) · Rank 8
+- LT — **Alaric Jacksoff** (Alaric Jackson) · Rank 9
+- EDGE — **Byron Hung** (Byron Young) · Rank 10
+
+### 31. San Francisco 69ers
+
+- MLB — **Fred Wanker** (Fred Warner) · Rank 1
+- RB — **Christian McCalfCramp** (Christian McCaffrey) · Rank 2
+- TE — **George Dickkle** (George Kittle) · Rank 3
+- LT — **Trent WillYams** (Trent Williams) · Rank 4
+- QB — **Brock Hard Purdy** (Brock Purdy) · Rank 5
+- EDGE — **Nick Bofa** (Nick Bosa) · Rank 6
+- WR — **Mike Heavens** (Mike Evans) · Rank 7
+- DT — **Deforestation Cucker** (DeForest Buckner) · Rank 8
+- FB — **Kyle Juice Check** (Kyle Juszczyk) · Rank 9
+- RG — **Dominick Punani** (Dominick Puni) · Rank 10
+
+### 32. Seattle Peecocks
+
+- WR — **Jaxon Smith Njigber** (Jaxon Smith-Njigba) · Rank 1
+- LG — **Quenton Full Nelson** (Quenton Nelson) · Rank 2
+- CB — **Devon Witherspork** (Devon Witherspoon) · Rank 3
+- DT — **Leonard Willies** (Leonard Williams) · Rank 4
+- EDGE — **DeMarcus Lawnmower** (DeMarcus Lawrence) · Rank 5
+- SS — **Nick Emmanworry** (Nick Emmanwori) · Rank 6
+- DT — **Byron Burpee II** (Byron Murphy II) · Rank 7
+- MLB — **Ernest Moans IV** (Ernest Jones IV) · Rank 8
+- FS — **Julian Lust** (Julian Love) · Rank 9
+- QB — **Sam Darnit** (Sam Darnold) · Rank 10
