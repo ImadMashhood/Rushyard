@@ -15,7 +15,7 @@ from contact import WIDTH, BIND, INDEX, predict_group, coordinates, FUTURE
 # Fixed wrist bind correction. Only the live body of each isolated
 # recovery contributes a pose. q * rotation_x(-bind) in XYZW order.
 _C, _S = np.cos(-BIND/2), np.sin(-BIND/2)
-_JOINTS = INDEX+1
+_JOINTS = np.asarray(INDEX+1, dtype=np.int32)
 
 
 def pack(sims, out):
@@ -75,6 +75,34 @@ def predict_solo(requests):
         sim.calls[0] += 1
 
 
+def animate_rise(sim):
+    """Drive the existing side-specific get-up curve without integrating a world."""
+    d, m = sim.d, sim.m
+    rise = sim.landing.rising[0]
+    previous = d.qpos.copy()
+    # Ease into the authored pose, including the shortest quaternion arc.
+    blend = min(1., sim.animated / 18.)
+    goal = previous.copy()
+    goal[2] = rise.height
+    goal[3:7] = rise.target
+    goal[7:] = sim.landing.goal[0]
+    mj.mj_differentiatePos(m, d.qvel, 1., previous, goal)
+    d.qvel[2] = np.clip(d.qvel[2], -.055/blend, .055/blend)
+    np.clip(d.qvel[3:], -.20/blend, .20/blend, out=d.qvel[3:])
+    mj.mj_integratePos(m, d.qpos, d.qvel, blend)
+    # Correct turf penetration before publishing the pose. No force solve.
+    mj.mj_fwdPosition(m, d)
+    if d.ncon:
+        lift = max(0., -float(d.contact.dist.min()))
+        if lift:
+            d.qpos[2] = min(d.qpos[2]+lift, previous[2]+.062)
+            mj.mj_kinematics(m, d)
+    mj.mj_differentiatePos(m, d.qvel, 1./60, previous, d.qpos)
+    d.qacc_warmstart.fill(0.)
+    d.xfrc_applied.fill(0.)
+    d.ctrl[:] = d.qpos[7:]
+
+
 class RecoveryPool:
     def __init__(self, net, reserve=2):
         self.net = net
@@ -88,6 +116,8 @@ class RecoveryPool:
         self.native = load()
         self.pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 and not self.native else None
         self.steps = (Job*16)()
+        for row in self.steps:
+            row.joints, row.cosine, row.sine = _JOINTS.ctypes.data, _C.ctypes.data, _S.ctypes.data
 
     @staticmethod
     def finish(job):
@@ -126,11 +156,19 @@ class RecoveryPool:
                 for i, cmd in enumerate(commands)]
         requests = [next(job) for job in jobs]
         predict_solo([r for r in requests if r is not None])
+        out = np.empty((len(actors), 6+WIDTH), dtype="<f4")
         if self.native:
             # The generator retains each rise target until this barrier completes.
-            for actor, job, row in zip(actors, jobs, self.steps):
+            for actor, job, row, answer in zip(actors, jobs, self.steps, out):
                 sim = self.active[actor]
                 row.steps, rise = next(job)
+                if not row.steps:
+                    if (sim.m.nq, sim.m.nv, sim.m.nu) != (59,58,52):
+                        raise ValueError("Unexpected get-up skeleton")
+                    row.goal = sim.landing.goal[0].ctypes.data
+                    row.blend = min(1., sim.animated / 18.)
+                row.rotations = answer[9:].ctypes.data
+                sim.native_row = row
                 row.model, row.data = sim.m._address, sim.d._address
                 row.target = rise.target.ctypes.data if rise else None
                 if rise:
@@ -140,9 +178,9 @@ class RecoveryPool:
             results = list(self.pool.map(self.finish, jobs))
         else:
             results = [self.finish(job) for job in jobs]
-        out = np.empty((len(actors), 6+WIDTH), dtype='<f4')
         out[:,:9] = results
-        pack([self.active[k] for k in actors], out)
+        if not self.native:
+            pack([self.active[k] for k in actors], out)
         for actor, row in zip(actors, results):
             if row[4]:
                 self.free.append(self.active.pop(actor))
@@ -168,7 +206,7 @@ class RecoveryPool:
             sim.landing.rising.clear()
             sim.landing.active[:] = False
             sim.raw_control = None
-            sim.light_ticks = 0
+            sim.light_ticks = sim.animated = sim.settled = 0
         sim = self.active[actor]
         # The hold field is only used on launch. On continuation -1 is a
         # per-tick permit from the field predictor. Fail closed on a new body.
@@ -181,6 +219,16 @@ class RecoveryPool:
         # collision. Advance the motor even between normal decision ticks.
         sim.rise_hit = (continuation and cmd[6] == -2
                         and (not sim.passive_fall or sim.landing.active[0]))
+        # -4 is a revocable grant from the authoritative game. Never use
+        # it during launch, a roll, or a new impact, even on a malformed grant.
+        animate = (continuation and cmd[6] == -4 and sim.landing.active[0]
+                   and sim.landing.rising[0].elapsed >= 12
+                   and (sim.animated or sim.settled >= 6))
+        if sim.animated and not animate:
+            sim.animated = sim.settled = 0
+            # Rebuild velocity/contact caches from the last displayed pose.
+            # light_ticks forces inference even between normal decision ticks.
+            mj.mj_forward(sim.m, sim.d)
         if sim.rise_hit:
             sim.d.qvel[:2] += np.clip(cmd[3:5], -3., 3.)
             mj.mj_forward(sim.m, sim.d)
@@ -189,8 +237,20 @@ class RecoveryPool:
         # Active pair contact stays at 480 Hz. Independent recovery worlds
         # have no cross-body contacts. Reduce substeps under pile-up load
         # once the pads settle, keeping motor policy and output at full rate.
-        sim.half_steps = count >= 3 and sim.ground_ticks >= 6
-        if sim.defer_step and sim.landing.active[0] and sim.phase>9 and not (sim.allow_light or sim.light_ticks or sim.rise_hit):
+        sim.half_steps = count >= 3 and sim.ground_ticks >= 6 and not sim.rise_hit
+        if animate:
+            sim.tick = sim.phase
+            rise = sim.landing.rising[0]
+            rise.prepare(sim, sim.landing.goal[0])
+            sim.animated += 1
+            yield None
+            if sim.defer_step:
+                yield 0, rise
+            else:
+                animate_rise(sim)
+            sim.last[0] = sim.phase
+            sim.light_ticks = 6
+        elif sim.defer_step and sim.landing.active[0] and sim.phase>9 and not (sim.allow_light or sim.light_ticks or sim.rise_hit):
             # After the first rise frame there is no more launch, input
             # tracking, or impulse work. Keep both support solves per tick.
             sim.tick = sim.phase
@@ -217,13 +277,18 @@ class RecoveryPool:
             args[4:6], args[8], args[10], args[12] = cmd[3:5], cmd[5], sim.phase, 32768
             yield from sim.advance_flight(poses, args, track, prior)
         # Count actual contact with the turf, only after the launch.
-        if sim.detached or sim.phase > 12:
+        if not animate and (sim.detached or sim.phase > 12):
             contacts = sim.d.contact
             floor = False
-            if sim.d.ncon and sim.d.qpos[2] < .68:
+            if sim.defer_step:
+                floor = sim.native_row.grounded
+            elif sim.d.ncon and sim.d.qpos[2] < .68:
                 a, b = contacts.geom.T
                 floor = np.any(((a == 0) | (b == 0)) &
                                (sim.owner[np.maximum(a,b)] == 0) & (contacts.dist <= .003))
+            stable = (floor and np.linalg.norm(sim.d.qvel[:3]) < 1.2
+                      and np.linalg.norm(sim.d.qvel[3:6]) < 3.)
+            sim.settled = sim.settled + 1 if stable else 0
             if floor:
                 sim.ground_ticks += 1
         rise = sim.landing.rising.get(0)

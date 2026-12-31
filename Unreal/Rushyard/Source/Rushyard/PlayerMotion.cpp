@@ -113,6 +113,7 @@ void AYardHUD::AnimatePlayers(float Dt,bool Defer)
     if(Physical.CpuLocal)
     {
         Physical.ProtectedUser=UserSlot();
+        Physical.ProtectedOpponent=MatchNet.Active()?UserCorner:-1;
         Physical.ProtectLoose=Backfield.fumbled || (PassLab && Practice.loose);
     }
     for(int I=0;I<16;++I)
@@ -270,6 +271,7 @@ void AYardHUD::PosePlayers(float Dt,bool Ready,bool Dead,bool Reset,bool Huddlin
     if(Physical.CpuLocal)
     {
         Physical.ProtectedUser=UserSlot();
+        Physical.ProtectedOpponent=MatchNet.Active()?UserCorner:-1;
         Physical.ProtectLoose=Backfield.fumbled || (PassLab && Practice.loose);
     }
     auto& Trial=MotionTrial();

@@ -389,7 +389,13 @@ bool AYardHUD::RoomTick()
         }
         L.Send();return true;
     }
-    if(L.Host)L.Local.Keys.ClearEdges();
+    if(L.Host)
+    {
+        L.Local.Keys.ClearEdges();
+        L.Local.Keys.Edge=PendingHostPad.Edge;
+        L.Local.Keys.KeepFlick(PendingHostPad.FlickX,PendingHostPad.FlickY);
+        PendingHostPad={};
+    }
     if(!L.Leaving)
     {
         const bool PendingCatch=L.Local.Keys.CatchPressed();

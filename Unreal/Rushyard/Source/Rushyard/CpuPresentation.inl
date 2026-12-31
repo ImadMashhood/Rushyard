@@ -1,8 +1,8 @@
-// Only the completed local contact is sampled. Rendered bones are restored
+// Only the completed authoritative contact is sampled. Rendered bones are restored
 // before the next contact sweep, menu, camera probe or gameplay callback.
 void AYardHUD::SaveCpuPose()
 {
-    if(!Physical.CpuMode || MatchNet.Active() || Physical.Tick<0 ||
+    if(!Physical.CpuMode || (MatchNet.Active() && !MatchNet.Host) || Physical.Tick<0 ||
        Game.phase!=Yard::Live || Game.passing || Backfield.fumbled ||
        Physical.Securing || HaveContactFrame || Contest.Special() ||
        BigHit.Active() || PickShot.active() || Backfield.highlight>0)

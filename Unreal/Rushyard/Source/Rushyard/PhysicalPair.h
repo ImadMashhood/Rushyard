@@ -50,9 +50,11 @@ struct FPhysicalPair
     TArray<FAnswer> Answers;
     uint32 PendingMask=0, ReadyMask=0;
     bool ReadRecoveries();
+    double RecoveryStarted=0.;
+    bool RecoveryReady();
     bool Parallel=false,Adaptive=false;
     bool CpuMode=false,CpuLocal=false,ProtectLoose=false;
-    int ProtectedUser=-1;
+    int ProtectedUser=-1,ProtectedOpponent=-1;
     void AdvanceRecoveries(Yard::Drive& G,bool Prefetch=false,const void* PairStep=nullptr);
     // A released tackler can still overlap the same runner for a few frames.
     // Track that specific pair across solver reassignments, never the whole team.

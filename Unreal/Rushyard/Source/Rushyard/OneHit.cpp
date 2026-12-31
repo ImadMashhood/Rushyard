@@ -602,7 +602,8 @@ void AYardHUD::OneTick(float Dt)
             const bool Pipeline=Physical.CpuLocal && Physical.Tick>=0 && Game.phase==Yard::Live &&
                 !Backfield.fumbled && !(PassLab && Practice.loose) &&
                 !Physical.Kick && !Physical.Slam && !Physical.KickLive;
-            const bool Defer=(AsyncEnabled || Pipeline) && !MatchNet.Active() && !Training.active() &&
+            const bool Defer=(AsyncEnabled || Pipeline) &&
+                (!MatchNet.Active() || (MatchNet.Host && Pipeline && !MatchNet.Leaving)) && !Training.active() &&
                 !OneFrames && !OneCheck && (!PassCheck || LiveRate || FParse::Param(FCommandLine::Get(),TEXT("AsyncCheck"))) &&
                 !PassFilm && !Contest.Special() && !Game.passing && !Physical.Securing;
             const double MotionStart=TimedSteps?FPlatformTime::Seconds():0.;

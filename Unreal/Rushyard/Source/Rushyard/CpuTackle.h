@@ -19,6 +19,26 @@ namespace RushCpu
         return Frames>=Required;
     }
 
+    // The soft cap only replaces safe, established get-ups. Live impacts
+    // and nearby threats can exceed it. Keep admitted animations stable as
+    // other players finish or a new tackler becomes the primary defender.
+    inline unsigned AnimateMask(unsigned Eligible,unsigned Continuing,
+                                const float* Distance,int Active,int Budget)
+    {
+        unsigned Mask=Eligible & Continuing;
+        for(unsigned Bits=Mask;Bits;Bits&=Bits-1)--Active;
+        while(Active>Budget)
+        {
+            int Best=-1;
+            for(int I=0;I<16;++I)
+                if((Eligible & ~Mask & (1u<<I)) && (Best<0 || Distance[I]>Distance[Best]))Best=I;
+            if(Best<0)break;
+            Mask|=1u<<Best;
+            --Active;
+        }
+        return Mask;
+    }
+
     struct FrameKey
     {
         int Play=-1,Carrier=-1,Runner=-1,Stopper=-1,Help=-1,Step=-1;

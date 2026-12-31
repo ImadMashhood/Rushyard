@@ -541,9 +541,8 @@ void AYardHUD::Tick(float DT)
     static const bool FullShirts=FParse::Param(FCommandLine::Get(),TEXT("FullShirts"));
     DeferShirts=!FullShirts;
     ON_SCOPE_EXIT { DeferShirts=false; if(DirtyShirts)FlushShirts(); };
-    // Limit this experiment to the local live broadcast. Networked matches
-    // continue to use the original host clock and recovery eligibility.
-    Physical.CpuLocal=Physical.CpuMode && !MatchNet.Active() && !Training.active() &&
+    // Only the authority can own an in-flight simulation step.
+    Physical.CpuLocal=Physical.CpuMode && (!MatchNet.Active() || MatchNet.Host) && !Training.active() &&
         !OneFrames && !OneCheck && !PassFilm && !KickActive;
     bool ShowCpuPose=false;
     ON_SCOPE_EXIT
@@ -560,6 +559,15 @@ void AYardHUD::Tick(float DT)
         }
         else if(F.Valid) DrawCpuPose(RushCpu::Fraction(FPlatformTime::Seconds()-F.Start));
     };
+    if(Physical.CpuLocal && !Physical.RecoveryReady())
+    {
+        if(MatchNet.Active() && MatchNet.Host)PendingHostPad.Read(PlayerOwner);
+        RecoveryDebt=FMath::Min(2.f/60,RecoveryDebt+DT);
+        ShowCpuPose=Physical.Socket>=0;
+        return;
+    }
+    DT+=RecoveryDebt;
+    RecoveryDebt=0;
     if(Physical.Contact.Pending)
     {
         // The process runs the full solver while Unreal presents the last
@@ -568,7 +576,13 @@ void AYardHUD::Tick(float DT)
         if(!Physical.ContactReady())
         {
             ShowCpuPose=Physical.Contact.Pending;
-            if(Physical.Contact.Pending) D.Elapsed+=DT;
+            if(Physical.Contact.Pending)
+            {
+                D.Elapsed+=DT;
+                // Preserve short host presses. Remote edges stay queued in
+                // the ordered socket until RoomTick consumes the next input.
+                if(MatchNet.Active() && MatchNet.Host)PendingHostPad.Read(PlayerOwner);
+            }
             else D={};
             return;
         }
@@ -582,6 +596,8 @@ void AYardHUD::Tick(float DT)
         PosePlayers(1.f/60,D.Ready,D.Dead,D.Reset,D.Huddling,D.TrialActive);
         FinishDuel(D.Runner,D.Stopper,D.WasResumed,false);
         if(Physical.CpuLocal)SaveCpuPose();
+        // Publish committed bones before another simulation step can start.
+        if(MatchNet.Active() && MatchNet.Host)RoomPublish();
         DT+=D.Elapsed;
         D={};
     }
@@ -608,7 +624,7 @@ void AYardHUD::Tick(float DT)
 #include "EmotionCheck.inl"
     ON_SCOPE_EXIT { MenuMusic(); };
     if(RoomTick())return;
-    ON_SCOPE_EXIT { if(MatchNet.Active() && MatchNet.Host)RoomPublish(); };
+    ON_SCOPE_EXIT { if(MatchNet.Active() && MatchNet.Host && !Physical.Contact.Pending)RoomPublish(); };
     if (!MatchNet.Active() && HandlePause(DT)) return;
     ON_SCOPE_EXIT
     {

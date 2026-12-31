@@ -25,16 +25,16 @@ struct Scrimmage
     int seals=0;
     // One opportunity per half-second at the 60 Hz simulation rate.
     int protectionTicks=0;
-    template<class Draw> int tripProtection(Drive& g,int busy,Draw draw)
+    template<class Draw> int tripProtection(Drive& g,int busy,Draw rollIndex)
     {
         if(++protectionTicks<30)return -1;
         protectionTicks=0;
-        if(draw(4)!=0)return -1;
+        if(rollIndex(4)!=0)return -1;
         int eligible[3],count=0;
         for(int j:{4,5,6})
             if(enabled(j) && !(busy&(1<<j)) && g.m[j].down<=0)eligible[count++]=j;
         if(!count)return -1;
-        const int j=eligible[draw(count)];
+        const int j=eligible[rollIndex(count)];
         g.detach(j,.18f);
         g.m[j].down=.85f;
         g.m[j].v={};

@@ -181,14 +181,14 @@ void FPhysicalPair::Connect()
     const bool Trial=FParse::Param(FCommandLine::Get(),TEXT("CpuFirst"));
     if(Trial || FParse::Param(FCommandLine::Get(),TEXT("CpuBaseline")))
     {
-        const float Probe[]={8.f,3.f};
+        const float Probe[]={8.f,4.f};
         float Reply[3]{};
         if(SendPacket(Probe,sizeof(Probe))!=int64(sizeof(Probe)) ||
            ReceivePacket(Reply,sizeof(Reply))!=int64(sizeof(Reply)) ||
-           Reply[0]!=8.f || Reply[1]!=3.f || !FMath::IsFinite(Reply[2]) || Reply[2]>-1.f)
+           Reply[0]!=8.f || Reply[1]!=4.f || !FMath::IsFinite(Reply[2]) || Reply[2]>-1.f)
         {
             Close();
-            UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm the CPU backend and protocol 3"));
+            UE_LOG(LogTemp,Error,TEXT("SOMA did not confirm the CPU backend and protocol 4"));
             return;
         }
         CpuMode=Trial && !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
@@ -219,10 +219,10 @@ void FPhysicalPair::Connect()
     // separate recovery batch in one message and returns two ordered replies.
     const bool Version2=WorkerProcess.IsValid();
     const bool GPU=FParse::Param(FCommandLine::Get(),TEXT("SomaGPU"));
-    // v3 adds one-tick permission for an independent post-launch body.
-    const bool CpuRequested=Version2 && !GPU && FParse::Param(FCommandLine::Get(),TEXT("CpuFirst")) &&
+    // v4 grants interruptible animation to settled secondary bodies.
+    const bool CpuRequested=Version2 && !GPU && !FParse::Param(FCommandLine::Get(),TEXT("CpuBaseline")) &&
         !FParse::Param(FCommandLine::Get(),TEXT("SyncSoma"));
-    const float Probe[]={8.f,CpuRequested?3.f:Version2?2.f:1.f};
+    const float Probe[]={8.f,CpuRequested?4.f:Version2?2.f:1.f};
     float Reply[3]{};
     if(FPlatformProperties::RequiresCookedData() &&
         (SendPacket(Probe,sizeof(Probe))!=sizeof(Probe) || ReceivePacket(Reply,sizeof(Reply))!=sizeof(Reply) ||
@@ -540,7 +540,7 @@ void FPhysicalPair::OneStep(Yard::Drive& G,bool Playable,bool Covering,bool Defe
     static const bool MeasurePair=FParse::Param(FCommandLine::Get(),TEXT("StepStudy"));
     const double Started=MeasurePair?FPlatformTime::Seconds():0.;
     const bool Drained=ReadRecoveries();
-    if(Drained && Parallel && (!CpuMode || CpuLocal) && Playable && Tick>=0 && !Triple && !Covering && !Securing &&
+    if(Drained && Parallel && (!CpuMode || CpuLocal) && Playable && Tick>=0 && (!Triple || CpuLocal) && !Covering && !Securing &&
        !Kick && !Slam && !KickLive && !G.passing && !PendingMask && !ReadyMask)
         AdvanceRecoveries(G,true,&Q);
     const bool Sent=Drained && Socket>=0 && (PendingMask || SendPacket(&Q,RequestSize)==int64(RequestSize));
@@ -781,6 +781,39 @@ void FPhysicalPair::Detach(int I,int Delay,bool PassiveFall)
     R.Previous=Solved?(Role?PreviousStopper:PreviousRunner):Samples[I].Older;
 }
 
+// A standalone prefetch can still be running at the next render. Check
+// the whole record before any simulation callback can block on its read.
+// Combined requests are ordered and handled exclusively by ContactReady.
+bool FPhysicalPair::RecoveryReady()
+{
+    if(!PendingMask || Contact.Pending)return true;
+#if PLATFORM_LINUX || PLATFORM_WINDOWS
+    const auto Bytes=sizeof(FAnswer)*FMath::CountBits(PendingMask);
+    bool Waiting=false;
+#if PLATFORM_LINUX
+    char Head{};
+    const auto N=::recv(Socket,&Head,1,MSG_DONTWAIT|MSG_PEEK|MSG_TRUNC);
+    if(N>0 && SIZE_T(N)==Bytes)return true;
+    Waiting=N<0 && (errno==EAGAIN || errno==EWOULDBLOCK || errno==EINTR);
+#else
+    DWORD Available=0;
+    if(WorkerPipe && ::PeekNamedPipe(WorkerPipe,nullptr,0,nullptr,&Available,nullptr))
+    {
+        if(Available>=Bytes)return true;
+        Waiting=true;
+    }
+#endif
+    if(!Waiting || FPlatformTime::Seconds()-RecoveryStarted>=2.)
+    {
+        UE_LOG(LogTemp,Error,TEXT("SOMA asynchronous recovery failed"));
+        Close(); ClearRecoveries();
+    }
+    return false;
+#else
+    return true;
+#endif
+}
+
 bool FPhysicalPair::ReadRecoveries()
 {
 #if PLATFORM_LINUX || PLATFORM_WINDOWS
@@ -837,13 +870,13 @@ static bool BackgroundRecovery(const FPhysicalPair& Pair,const Yard::Drive& G,in
 {
     const auto& B=G.m[I];
     if(Pair.ProtectLoose || G.phase!=Yard::Live || G.passing || Pair.Securing ||
-       I==G.carrier || I==G.ctrl || I==Pair.ProtectedUser || I==Pair.Helper ||
+       I==G.carrier || I==G.ctrl || I==Pair.ProtectedUser || I==Pair.ProtectedOpponent || I==Pair.Helper ||
        I==Pair.Actor[0] || I==Pair.Actor[1] || G.block[I].other>=0 ||
        B.contact>0 || (B.p-G.ball).length()<5.f)return false;
     for(int J=0; J<Yard::lineupSize(); ++J)if(J!=I)
     {
         const bool Primary=J==G.carrier || J==Pair.Actor[0] || J==Pair.Actor[1] ||
-            J==Pair.Helper || J==G.ctrl || J==Pair.ProtectedUser;
+            J==Pair.Helper || J==G.ctrl || J==Pair.ProtectedUser || J==Pair.ProtectedOpponent;
         const auto D=G.m[J].p-B.p,V=G.m[J].v-B.v;
         if(!Primary && Pair.Recovery[J].Ground>=6 && V.length()<.5f)continue;
         if(RushCpu::Approaches(D.x,D.y,V.x,V.y,Primary?4.5f:2.5f))return false;
@@ -881,12 +914,36 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
     FBatch Request;
     Request.Op=7;
     int Count=0;
+    uint32 Animate=0;
+    if(Adaptive && CpuLocal)
+    {
+        static const int Budget=[](){
+            int Limit=4;
+            FParse::Value(FCommandLine::Get(),TEXT("SomaBudget="),Limit);
+            return FMath::Clamp(Limit,0,16);
+        }();
+        int Active=Tick>=0?(Helper>=0?3:2):0;
+        float Distance[16]{};
+        uint32 Eligible=0, Continuing=0;
+        for(int I=0;I<16;++I)
+        {
+            const auto& R=Recovery[I];
+            if(!R.Active() || R.Fade || (Tick>=0 && (I==Actor[0] || I==Actor[1] || I==Helper)))continue;
+            ++Active;
+            if(R.Mode || R.Rise<12 || R.Ground<6 || R.ClearFrames<0 ||
+               R.RiseHit.length()>.01f || !BackgroundRecovery(*this,G,I))continue;
+            Eligible|=1u<<I;
+            Distance[I]=(G.m[I].p-G.ball).length();
+            if(R.Assisted)Continuing|=1u<<I;
+        }
+        Animate=RushCpu::AnimateMask(Eligible,Continuing,Distance,Active,Budget);
+    }
     for(int I=0; I<16; ++I)
     {
         auto& R=Recovery[I];
         if(!R.Active())continue;
         if(Prefetch && (R.Mode || R.Fade || R.Age<9))continue;
-        if(Socket<0 || (Tick>=0 && (Actor[0]==I || Actor[1]==I)))
+        if(Socket<0 || (Tick>=0 && (Actor[0]==I || Actor[1]==I || Helper==I)))
         {
             if(!Prefetch) R={};
             continue;
@@ -904,11 +961,11 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
         if((ReadyMask & (1u<<I)) && R.Age && !R.Mode) continue;
         const auto Delta=(R.Pose.Center()-R.Previous.Center())*.6;
         const bool Released=R.Mode>=2;
-        // An idle row can use its existing rise targets in place of neural
-        // correction. Keep the body simulated, including both support solves.
+        // CPU-first grants animation only after landing. Other protocols
+        // retain their existing residual controller.
         // Once threatened, stay on full control for the rest of this rise.
         const bool Clear=Adaptive && (!CpuMode || CpuLocal) && !R.Mode && (CpuLocal ?
-            (R.Age>=9 && (!R.Passive || R.Rise) && BackgroundRecovery(*this,G,I)) :
+            ((Animate & (1u<<I))!=0) :
             (R.Rise>=12 && R.Ground>=6 && I!=Actor[0] && I!=Actor[1] && I!=Helper && IsolatedRise(G,I)));
         const bool Light=RushCpu::Permit(Clear,R.Assisted,R.ClearFrames,CpuLocal?3:6);
         if(Light)R.Assisted=true;
@@ -919,7 +976,7 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
         const float Left=Released?FMath::Clamp(float(-Delta.Y),-8.f,8.f):-M.v.x;
         Request.Row[Count++]={{6,float(I),float(R.Mode),
             Impact?R.RiseHit.y:Forward,Impact?-R.RiseHit.x:Left,
-            S.Delta,Impact?-2.f:Light?(CpuLocal?-3.f:-1.f):float(R.Hold)},Released?R.Previous:S.Older,Released?R.Pose:S.Last};
+            S.Delta,Impact?-2.f:Light?(CpuLocal?-4.f:-1.f):float(R.Hold)},Released?R.Previous:S.Older,Released?R.Pose:S.Last};
         R.RiseHit={};
         PendingMask|=1u<<I;
     }
@@ -928,10 +985,11 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
         const auto Bytes=sizeof(float)+Count*sizeof(FRequest);
         if(PairStep)
         {
-            // Op 9 = marker, 361 floats of continuing pair, standard op 7.
+            // Op 9 = marker, continuing pair or triple, standard op 7.
             // Consume the pair as usual, then ReadRecoveries on the next step.
-            constexpr SIZE_T PairBytes=361*sizeof(float);
-            uint8 Combined[sizeof(float)+PairBytes+sizeof(FBatch)];
+            constexpr SIZE_T MaxContact=537*sizeof(float);
+            const SIZE_T PairBytes=Helper>=0?MaxContact:361*sizeof(float);
+            uint8 Combined[sizeof(float)+MaxContact+sizeof(FBatch)];
             static_assert(sizeof(Combined)<=16384);
             const float Op=9;
             FMemory::Memcpy(Combined,&Op,sizeof(Op));
@@ -941,6 +999,7 @@ void FPhysicalPair::AdvanceRecoveries(Yard::Drive& G,bool Prefetch,const void* P
             if(SendPacket(Combined,Size)!=int64(Size)){Close();ClearRecoveries();}
             return;
         }
+        if(Prefetch)RecoveryStarted=FPlatformTime::Seconds();
         if(SendPacket(&Request,Bytes)!=int64(Bytes) || (!Prefetch && !ReadRecoveries()))
         {
             UE_LOG(LogTemp,Error,TEXT("SOMA recovery batch failed"));

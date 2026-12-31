@@ -16,5 +16,7 @@ else{& "$PSScriptRoot\stage-msvc-windows.ps1" -Windows $Windows}
 $worker="$Windows\SOMA\tools\field"
 & "$runtime\python.exe" -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv[1]);runpy.run_module('fast_scan',run_name='__main__')" $worker
 if($LASTEXITCODE){throw 'Run from an x64 Visual Studio developer shell to build scan.dll'}
+& "$runtime\python.exe" -I -B -c "import runpy,sys;sys.path.insert(0,sys.argv[1]);runpy.run_module('recover_step',run_name='__main__')" $worker
+if($LASTEXITCODE){throw 'Native recovery build failed'}
 & "$PSScriptRoot\verify-soma-windows.ps1" -Windows $Windows
 

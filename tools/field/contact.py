@@ -590,14 +590,16 @@ class JointInference:
 
 
 def paired_step(pair, raw, executor, write):
-    """Op 9 carries a tick of an existing pair and independent rises only."""
-    split = (1+361)*4
+    """Op 9 carries an established contact and independent rises."""
+    cmd = np.frombuffer(raw,dtype='<f4')
+    if cmd.size < 14 or not np.isfinite(cmd).all():
+        raise ValueError("invalid contact header")
+    split = (1+(537 if int(cmd[13]) & 65536 else 361))*4
     if not (split+4 < len(raw) <= split+4+16*181*4) or (len(raw)-split-4)%(181*4):
         raise ValueError("invalid parallel packet length")
-    cmd = np.frombuffer(raw,dtype='<f4')
-    if cmd[1]!=4 or cmd[362]!=7 or int(cmd[13]) & 65536 or not np.isfinite(cmd).all():
+    if cmd[1]!=4 or cmd[split//4]!=7:
         raise ValueError("expected continuing pair and recoveries")
-    rows = cmd[363:].reshape(-1,181)
+    rows = cmd[split//4+1:].reshape(-1,181)
     for row in rows:
         sim = pair.recoveries.active.get(int(row[1]))
         if row[0]!=6 or row[2]!=0 or sim is None or sim.phase<9 or not sim.landing.active[0]:
@@ -639,6 +641,7 @@ def serve_ready(path, pair, verified, possession):
     pair.triple.warm()
     from recovery import RecoveryPool
     pair.recoveries=RecoveryPool(pair.net, reserve=16 if possession else 2)
+    print("SOMA native recovery", bool(pair.recoveries.native), flush=True)
     if possession:
         pair.receiver=Pair(pair.net,world(2,knee_pads))
     with packet_listener(path) as accept, ThreadPoolExecutor(max_workers=1,thread_name_prefix='rise') as executor:
@@ -654,7 +657,7 @@ def serve_ready(path, pair, verified, possession):
                     while raw:=read(16384):
                         t = time.perf_counter()
                         cmd = np.frombuffer(raw,dtype='<f4')
-                        if verified and cmd.size==2 and cmd[0]==8 and (cmd[1] in (1,2) or (verified<0 and cmd[1]==3)):
+                        if verified and cmd.size==2 and cmd[0]==8 and (cmd[1] in (1,2) or (verified<0 and cmd[1] in (3,4))):
                             write(np.array([8,cmd[1],verified],dtype='<f4').tobytes())
                             continue
                         if not cmd.size:
@@ -671,9 +674,11 @@ def serve_ready(path, pair, verified, possession):
                             if op==9 and isinstance(pair.net,JointInference):
                                 print("Merged decisions",pair.net.merged,flush=True)
                             if op in (7,9):
-                                rows=cmd[363 if op==9 else 1:].reshape(-1,181)
+                                start = (539 if int(cmd[13]) & 65536 else 363) if op==9 else 1
+                                rows=cmd[start:].reshape(-1,181)
                                 print("Rise batch", len(rows), "light", int(np.sum((rows[:,6]==-1)|(rows[:,6]==-3))),
                                       "background", int(np.sum(rows[:,6]==-3)),
+                                      "animation permits", int(np.sum(rows[:,6]==-4)),
                                       "impact", int(np.sum(rows[:,6]==-2)), flush=True)
                             print('SOMA timing', op, len(out) if op==7 else 1,
                                   round(1000*(time.perf_counter()-t),3), flush=True)
