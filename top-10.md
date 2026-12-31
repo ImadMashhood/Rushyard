@@ -1,8 +1,8 @@
 # NDFA · Top 10 players per team
 
-[All 218 player aliases](aliases.md) · [Search and filter rosters](players.html)
+[All 378 player aliases](aliases.md) · [Search and filter rosters](players.html)
 
-**32 teams · 320 players · 160 renamed · 160 awaiting names**
+**32 teams · 320 players · 320 renamed · 0 awaiting names**
 
 Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.com/games/madden-nfl/ratings) Week 15 overall rating, checked December 24, 2026. Each team has at least one quarterback. Special teams are excluded. Ties favor existing aliases, then the order on the source page. Each NFL team name links to its ratings.
 
@@ -266,61 +266,61 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Dallas Cowboys](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/dallas-cowboys/11)
 
-1. WR — CeeDee Lamb
-2. DT — Quinnen Williams
-3. QB — Dak Prescott
-4. LG — Tyler Smith
-5. WR — George Pickens
-6. CB — Joey Porter Jr.
-7. RB — Javonte Williams
-8. RG — Tyler Booker
-9. SS — Jalen Thompson
-10. SS — Caleb Downs
+1. WR — **BigDee Lambs** (CeeDee Lamb)
+2. DT — **Quinnen Squilliams** (Quinnen Williams)
+3. QB — **Dank Cumquat** (Dak Prescott)
+4. LG — **Tyler Dick** (Tyler Smith)
+5. WR — **Cotton Pickens** (George Pickens)
+6. CB — **Joey Farter Jr** (Joey Porter Jr.)
+7. RB — **Javonte Davis** (Javonte Williams)
+8. RG — **Tyler Booker T** (Tyler Booker)
+9. SS — **Jalen Cumson** (Jalen Thompson)
+10. SS — **Touch Downs** (Caleb Downs)
 
 #### 18. New York Concrete Jungles Where Dreams are made of
 
 [New York Giants](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/ny-giants/16)
 
-1. LT — Andrew Thomas
-2. EDGE — Abdul Carter
-3. EDGE — Brian Burns
-4. TE — Isaiah Likely
-5. FS — Jevon Holland
-6. WR — Malik Nabers
-7. OLB — Arvell Reese
-8. DT — D.J. Reader
-9. CB — Deonte Banks
-10. QB† — Jaxson Dart
+1. LT — **Andrew Johnson** (Andrew Thomas)
+2. EDGE — **Abdul El Sayed** (Abdul Carter)
+3. EDGE — **Brian Cums** (Brian Burns)
+4. TE — **Isiah Unlikley** (Isaiah Likely)
+5. FS — **Jevon Netherlands** (Jevon Holland)
+6. WR — **Malik Nieghbors** (Malik Nabers)
+7. OLB — **Pieces Reese** (Arvell Reese)
+8. DT — **BJ Heater** (D.J. Reader)
+9. CB — **Deonte Shanks** (Deonte Banks)
+10. QB† — **Jaxson Fart** (Jaxson Dart)
 
 #### 19. Philadelphia Dogs
 
 [Philadelphia Eagles](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/philadelphia-eagles/13)
 
-1. OLB — Zack Baun
-2. WR — DeVonta Smith
-3. LT — Jordan Mailata
-4. TE — Dallas Goedert
-5. CB — Quinyon Mitchell
-6. RB — Saquon Barkley
-7. DT — Jalen Carter
-8. CB — Cooper DeJean
-9. EDGE — Jonathan Greenard
-10. QB — Jalen Hurts
+1. OLB — **Zack Cum** (Zack Baun)
+2. WR — **Devonta Dicks** (DeVonta Smith)
+3. LT — **Jordan Micocka** (Jordan Mailata)
+4. TE — **Dallas Dickhurt** (Dallas Goedert)
+5. CB — **Quinyon Dickshell** (Quinyon Mitchell)
+6. RB — **Saquon Fartly** (Saquon Barkley)
+7. DT — **Jalen Cummer** (Jalen Carter)
+8. CB — **Copper JimmyDean** (Cooper DeJean)
+9. EDGE — **Jonathan Greentard** (Jonathan Greenard)
+10. QB — **Jalen Squirts** (Jalen Hurts)
 
 #### 20. Washington Redskins
 
 [Washington Commanders](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/washington-commanders/26)
 
-1. LT — Laremy Tunsil
-2. RG — Sam Cosmi
-3. WR — Terry McLaurin
-4. DT — Daron Payne
-5. WR — Stefon Diggs
-6. QB — Jayden Daniels
-7. MLB — Sonny Styles
-8. OLB — Frankie Luvu
-9. SS — Nick Cross
-10. CB — Amik Robertson
+1. LT — **Laremy Tonsil** (Laremy Tunsil)
+2. RG — **Sam Suukomi** (Sam Cosmi)
+3. WR — **Terry McLovin** (Terry McLaurin)
+4. DT — **Max Pain** (Daron Payne)
+5. WR — **Stefon Dicks** (Stefon Diggs)
+6. QB — **Jayden Danifantom** (Jayden Daniels)
+7. MLB — **Sonny Files** (Sonny Styles)
+8. OLB — **Frankie Luv** (Frankie Luvu)
+9. SS — **Jesus Cross** (Nick Cross)
+10. CB — **Amik Cockertson** (Amik Robertson)
 
 ### NFD North
 
@@ -328,61 +328,61 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Chicago Bears](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/chicago-bears/1)
 
-1. DT — Jeffery Simmons
-2. LG — Joe Thuney
-3. QB — Caleb Williams
-4. RT — Darnell Wright
-5. RB — D'Andre Swift
-6. OLB — Devin Bush
-7. CB — Jaylon Johnson
-8. WR — Rome Odunze
-9. RG — Jonah Jackson
-10. WR — Luther Burden III
+1. DT — **Jerffy Cummons** (Jeffery Simmons)
+2. LG — **Joe Cummy** (Joe Thuney)
+3. QB — **Caleb Squilliams** (Caleb Williams)
+4. RT — **Darnell Wread** (Darnell Wright)
+5. RB — **D'Andre Dick** (D'Andre Swift)
+6. OLB — **Hairy Bush** (Devin Bush)
+7. CB — **Jaylon Cockson** (Jaylon Johnson)
+8. WR — **Istanbul Ocumze** (Rome Odunze)
+9. RG — **Jonah Hill** (Jonah Jackson)
+10. WR — **Luther Vandross III** (Luther Burden III)
 
 #### 22. Detroit Arabs
 
 [Detroit Lions](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/detroit-lions/19)
 
-1. RB — Jahmyr Gibbs
-2. LT — Penei Sewell
-3. WR — Amon-Ra St. Brown
-4. EDGE — Aidan Hutchinson
-5. SS — Brian Branch
-6. TE — Sam LaPorta
-7. QB — Jared Goff
-8. MLB — Bobby Wagner
-9. DT — Alim McNeill
-10. FS — Kerby Joseph
+1. RB — **Jahmir Dicks** (Jahmyr Gibbs)
+2. LT — **Penial Swell** (Penei Sewell)
+3. WR — **Amon Ra Street Black** (Amon-Ra St. Brown)
+4. EDGE — **Aidan Dickinson** (Aidan Hutchinson)
+5. SS — **Brian Squanch** (Brian Branch)
+6. TE — **Sam LaCocka** (Sam LaPorta)
+7. QB — **Jared Cough** (Jared Goff)
+8. MLB — **Bobby Waggoner** (Bobby Wagner)
+9. DT — **Alim McSqueel** (Alim McNeill)
+10. FS — **Kerby Joseph** (Kerby Joseph)
 
 #### 23. Green Bay Fudge Packers
 
 [Green Bay Packers](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/green-bay-packers/20)
 
-1. EDGE — Micah Parsons
-2. SS — Xavier McKinney
-3. QB — Jordan Love
-4. WR — Christian Watson
-5. FS — Evan Williams
-6. RB — Josh Jacobs
-7. TE — Tucker Kraft
-8. RT — Zach Bako-Bewele
-9. WR — Matthew Golden
-10. EDGE — Lukas Van Ness
+1. EDGE — **Mica Cocksons** (Micah Parsons)
+2. SS — **Xavier McCockenney** (Xavier McKinney)
+3. QB — **Jordon Makinluv** (Jordan Love)
+4. WR — **Chrstian Cockson** (Christian Watson)
+5. FS — **Evan Dickenhim** (Evan Williams)
+6. RB — **Josh Dicobs** (Josh Jacobs)
+7. TE — **Sucker Kraft'Mc'Kencheese** (Tucker Kraft)
+8. RT — **Zach Sucko-Suckele** (Zach Bako-Bewele)
+9. WR — **Matthen Holden** (Matthew Golden)
+10. EDGE — **Lock van Nessmonster** (Lukas Van Ness)
 
 #### 24. Mogadishu Vikings
 
 [Minnesota Vikings](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/minnesota-vikings/31)
 
-1. WR — Justin Jefferson
-2. MLB — Blake Cashman
-3. CB — Byron Murphy Jr.
-4. LT — Christian Darrisaw
-5. RT — Brian O'Neill
-6. CB — Isaiah Rodgers
-7. FS — Harrison Smith
-8. EDGE — Andrew Van Ginkel
-9. DT — Jalen Redmond
-10. QB† — Kirk Cousins
+1. WR — **Justin Suckerson** (Justin Jefferson)
+2. MLB — **Black Cockman** (Blake Cashman)
+3. CB — **Byron Squirty Jr** (Byron Murphy Jr.)
+4. LT — **Christian Darricok** (Christian Darrisaw)
+5. RT — **Brian O'Kneel** (Brian O'Neill)
+6. CB — **Isiah Rodgers** (Isaiah Rodgers)
+7. FS — **Harrison Dicks** (Harrison Smith)
+8. EDGE — **Andrew Van Squirtel** (Andrew Van Ginkel)
+9. DT — **Jalen Redcock** (Jalen Redmond)
+10. QB† — **Kirk Pakistani** (Kirk Cousins)
 
 ### NFD South
 
@@ -390,61 +390,61 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Atlanta Falcons](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/atlanta-falcons/14)
 
-1. RB — Bijan Robinson
-2. RG — Chris Lindstrom
-3. WR — Drake London
-4. CB — A.J. Terrell Jr.
-5. LT — Jake Matthews
-6. DT — Gervon Dexter Sr.
-7. LG — Matthew Bergeron
-8. EDGE — Jalon Walker
-9. EDGE — James Pearce Jr.
-10. QB† — Michael Penix Jr.
+1. RB — **Blowjob Cockinson** (Bijan Robinson)
+2. RG — **Chris Dickstorm** (Chris Lindstrom)
+3. WR — **Drake Birmingham** (Drake London)
+4. CB — **BJ Suckkell Jr** (A.J. Terrell Jr.)
+5. LT — **Jack FatChews** (Jake Matthews)
+6. DT — **Gervon Sexter Sr** (Gervon Dexter Sr.)
+7. LG — **Matthew Suckeron** (Matthew Bergeron)
+8. EDGE — **Jalon Squirtter** (Jalon Walker)
+9. EDGE — **James Fears Jr** (James Pearce Jr.)
+10. QB† — **Micheal Penis Jr** (Michael Penix Jr.)
 
 #### 26. Carolina Carolina
 
 [Carolina Panthers](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/carolina-panthers/21)
 
-1. DT — Derrick Brown
-2. RB — Chuba Hubbard
-3. WR — Tetairoa McMillan
-4. LG — Damien Lewis
-5. OLB — Devin Lloyd
-6. CB — Jaycee Horn
-7. QB — Bryce Young
-8. RT — Taylor Moton
-9. EDGE — Jaelan Phillips
-10. MLB — Bobby Okereke
+1. DT — **Derrick Black** (Derrick Brown)
+2. RB — **Chuba Bubba** (Chuba Hubbard)
+3. WR — **Tetairoanoake McSquillin** (Tetairoa McMillan)
+4. LG — **Damien Poopis** (Damien Lewis)
+5. OLB — **Devin A. Void** (Devin Lloyd)
+6. CB — **Jaycee Horny** (Jaycee Horn)
+7. QB — **Bryce Hung** (Bryce Young)
+8. RT — **Taylor Cream** (Taylor Moton)
+9. EDGE — **Jaelon Succkups** (Jaelan Phillips)
+10. MLB — **Bobby Okiedokie** (Bobby Okereke)
 
 #### 27. New Orleans Jiggers
 
 [New Orleans Saints](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/new-orleans-saints/27)
 
-1. EDGE — Chase Young
-2. WR — Chris Olave
-3. C — Erik McCoy
-4. OLB — Kaden Elliss
-5. RB — Travis Etienne Jr.
-6. TE — Juwan Johnson
-7. RB — Alvin Kamara
-8. EDGE — Cameron Jordan
-9. EDGE — Carl Granderson
-10. QB† — Tyler Shough
+1. EDGE — **Chase Old** (Chase Young)
+2. WR — **Chris Oldhead** (Chris Olave)
+3. C — **Erik McCock** (Erik McCoy)
+4. OLB — **Kaden Suckiss** (Kaden Elliss)
+5. RB — **Travis Ecreamme Jr** (Travis Etienne Jr.)
+6. TE — **Juwan More Johnson** (Juwan Johnson)
+7. RB — **Alvin Cumara** (Alvin Kamara)
+8. EDGE — **Cameron Cockdan** (Cameron Jordan)
+9. EDGE — **Carl Hangyerson** (Carl Granderson)
+10. QB† — **Tyler Shagh** (Tyler Shough)
 
 #### 28. Tampa Bay Somalis
 
 [Tampa Bay Buccaneers](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/tampa-bay-buccaneers/6)
 
-1. LT — Tristan Wirfs
-2. FS — Antoine Winfield Jr.
-3. DT — Vita Vea
-4. RB — Bucky Irving
-5. C — Graham Barton
-6. RT — Luke Goedeke
-7. CB — Zyon McCollum
-8. CB — Jacob Parrish
-9. OLB — Alex Anzalone
-10. QB† — Baker Mayfield
+1. LT — **Tristan Wharfs** (Tristan Wirfs)
+2. FS — **Antoine Windthief Jr.** (Antoine Winfield Jr.)
+3. DT — **Vita Davy Jones** (Vita Vea)
+4. RB — **Bucky Buccaneer** (Bucky Irving)
+5. C — **Graham Blackbarton** (Graham Barton)
+6. RT — **Luke Golddeck** (Luke Goedeke)
+7. CB — **Zyon McPlunder** (Zyon McCollum)
+8. CB — **Jacob Parrot** (Jacob Parrish)
+9. OLB — **Alex Anchorsalone** (Alex Anzalone)
+10. QB† — **Captain Baker Maytide** (Baker Mayfield)
 
 ### NFD West
 
@@ -452,58 +452,58 @@ Players are ranked across offense and defense by [Madden NFL 27](https://www.ea.
 
 [Arizona Cardinals](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/arizona-cardinals/7)
 
-1. TE — Trey McBride
-2. SS — Budda Baker
-3. LT — Paris Johnson Jr.
-4. C — Hjalte Froholdt
-5. EDGE — Josh Sweat
-6. WR — Michael Wilson
-7. MLB — Mack Wilson Sr.
-8. RB — Tyler Allgeier
-9. RB — Jeremiyah Love
-10. QB† — Gardner Minshew II
+1. TE — **Trey Cuminmyeye** (Trey McBride)
+2. SS — **Budda Hater** (Budda Baker)
+3. LT — **Paris France Jr** (Paris Johnson Jr.)
+4. C — **HJalte Fuckholdt** (Hjalte Froholdt)
+5. EDGE — **Josh Sweathaib** (Josh Sweat)
+6. WR — **Michael Killson** (Michael Wilson)
+7. MLB — **Mack Killson Sr** (Mack Wilson Sr.)
+8. RB — **Tyler Algeria** (Tyler Allgeier)
+9. RB — **Jeremiyah Makinluv** (Jeremiyah Love)
+10. QB† — **Gardner Dickshew II** (Gardner Minshew II)
 
 #### 30. Los Angeles Beans
 
 [Los Angeles Rams](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/los-angeles-rams/24)
 
-1. EDGE — Myles Garrett
-2. WR — Puka Nacua
-3. CB — Trent McDuffie
-4. QB — Matthew Stafford
-5. DT — Aaron Donald
-6. WR — Davante Adams
-7. RG — Kevin Dotson
-8. RB — Blake Corum
-9. LT — Alaric Jackson
-10. EDGE — Byron Young
+1. EDGE — **Myles High Club** (Myles Garrett)
+2. WR — **Puka Nuke Ya** (Puka Nacua)
+3. CB — **Trent McCockie** (Trent McDuffie)
+4. QB — **Matthew Stifford** (Matthew Stafford)
+5. DT — **Aaron McDonald** (Aaron Donald)
+6. WR — **Davante Adams Apple** (Davante Adams)
+7. RG — **Kevin Thotson** (Kevin Dotson)
+8. RB — **Blake Decorumm** (Blake Corum)
+9. LT — **Alaric Jacksoff** (Alaric Jackson)
+10. EDGE — **Byron Hung** (Byron Young)
 
 #### 31. San Francisco 69ers
 
 [San Francisco 49ers](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/san-francisco-49ers/15)
 
-1. MLB — Fred Warner
-2. RB — Christian McCaffrey
-3. TE — George Kittle
-4. LT — Trent Williams
-5. QB — Brock Purdy
-6. EDGE — Nick Bosa
-7. WR — Mike Evans
-8. DT — DeForest Buckner
-9. FB — Kyle Juszczyk
-10. RG — Dominick Puni
+1. MLB — **Fred Wanker** (Fred Warner)
+2. RB — **Christian McCalfCramp** (Christian McCaffrey)
+3. TE — **George Dickkle** (George Kittle)
+4. LT — **Trent WillYams** (Trent Williams)
+5. QB — **Brock Hard Purdy** (Brock Purdy)
+6. EDGE — **Nick Bofa** (Nick Bosa)
+7. WR — **Mike Heavens** (Mike Evans)
+8. DT — **Deforestation Cucker** (DeForest Buckner)
+9. FB — **Kyle Juice Check** (Kyle Juszczyk)
+10. RG — **Dominick Punani** (Dominick Puni)
 
 #### 32. Seattle Peecocks
 
 [Seattle Seahawks](https://www.ea.com/games/madden-nfl/ratings/teams-ratings/seattle-seahawks/28)
 
-1. WR — Jaxon Smith-Njigba
-2. LG — Quenton Nelson
-3. CB — Devon Witherspoon
-4. DT — Leonard Williams
-5. EDGE — DeMarcus Lawrence
-6. SS — Nick Emmanwori
-7. DT — Byron Murphy II
-8. MLB — Ernest Jones IV
-9. FS — Julian Love
-10. QB† — Sam Darnold
+1. WR — **Jaxon Smith Njigber** (Jaxon Smith-Njigba)
+2. LG — **Quenton Full Nelson** (Quenton Nelson)
+3. CB — **Devon Witherspork** (Devon Witherspoon)
+4. DT — **Leonard Willies** (Leonard Williams)
+5. EDGE — **DeMarcus Lawnmower** (DeMarcus Lawrence)
+6. SS — **Nick Emmanworry** (Nick Emmanwori)
+7. DT — **Byron Burpee II** (Byron Murphy II)
+8. MLB — **Ernest Moans IV** (Ernest Jones IV)
+9. FS — **Julian Lust** (Julian Love)
+10. QB† — **Sam Darnit** (Sam Darnold)
